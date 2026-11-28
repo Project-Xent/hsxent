@@ -20,10 +20,18 @@ module Xent.Runtime
   , Window (..)
   , defaultWindow
   , run
+  , Session
+  , sessionModel
+  , runSession
+  , invokeOn
+  , swapSession
+  , drainSession
+  , forceEl
   ) where
 
 import Control.Concurrent (runInBoundThread)
-import Control.Exception (SomeException, bracket, catch, onException, throwIO)
+import Control.Concurrent.MVar (newEmptyMVar, putMVar, takeMVar)
+import Control.Exception (SomeException, bracket, catch, finally, onException, throwIO)
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.Bits (shiftL, testBit, (.|.))
 import Data.IORef
@@ -38,9 +46,10 @@ import Data.Word (Word32, Word64, Word8)
 import Foreign.C.String (withCWString)
 import Foreign.C.Types (CDouble, CInt)
 import Foreign.Marshal.Array (allocaArray, peekArray)
-import Foreign.Ptr (FunPtr, Ptr, castPtr, nullFunPtr, nullPtr)
+import Foreign.Ptr (FunPtr, Ptr, castPtr, freeHaskellFunPtr, nullFunPtr, nullPtr)
 import Foreign.StablePtr
 import System.IO (hPutStrLn, stderr)
+import Unsafe.Coerce (unsafeCoerce)
 import Xent.FFI
 
 class XEnum a where
@@ -396,8 +405,22 @@ data Window = Window {title :: String, width :: Int, height :: Int, theme :: The
 defaultWindow :: Window
 defaultWindow = Window "hsxent" 960 640 ThemeSystem
 
+data Session model msg = Session
+  { sRt :: Rt msg
+  , sScene :: Ptr XtkScene
+  , sRoot :: Word64
+  , sModel :: IORef model
+  , sTree :: IORef (Maybe (Node msg))
+  , sUpdate :: IORef (msg -> model -> model)
+  , sView :: IORef (model -> El msg)
+  , sInvoked :: IORef [FunPtr FrameFn]
+  }
+
 run :: Window -> model -> (msg -> model -> model) -> (model -> El msg) -> IO ()
-run w model0 upd view = runInBoundThread . withCWString (title w) $ \t -> do
+run w model0 upd view = runSession w model0 upd view (\_ -> pure ())
+
+runSession :: Window -> model -> (msg -> model -> model) -> (model -> El msg) -> (Session model msg -> IO ()) -> IO ()
+runSession w model0 upd view ready = runInBoundThread . withCWString (title w) $ \t -> do
   let mode = case theme w of
         ThemeSystem -> themeSystem
         ThemeLight -> themeLight
@@ -413,37 +436,88 @@ run w model0 upd view = runInBoundThread . withCWString (title w) $ \t -> do
       rt <- Rt <$> newIORef [] <*> newIORef True <*> newIORef app <*> newIORef nullFunPtr
       eventFp <- mkEventFn (trampoline rt)
       writeIORef (rtEventFn rt) eventFp
-      modelRef <- newIORef model0
-      treeRef <- newIORef Nothing
-      frameFp <- mkFrameFn (\_ -> frame rt scene root modelRef treeRef `catch` report)
+      s <- Session rt scene root <$> newIORef model0 <*> newIORef Nothing <*> newIORef upd <*> newIORef view <*> newIORef []
+      frameFp <- mkFrameFn (\_ -> frame s `catch` report)
       appOnFrame app frameFp nullPtr
       appRedraw app
+      ready s
       _ <- appRun app
       appOnFrame app nullFunPtr nullPtr
       writeIORef (rtApp rt) nullPtr
       hostDestroy host
       appDestroy app
       sceneFree scene
-      readIORef treeRef >>= mapM_ release
-    frame rt scene root modelRef treeRef = do
-      msgs <- atomicModifyIORef' (rtQueue rt) (\q -> ([], reverse q))
-      modifyIORef' modelRef (\m -> foldl (flip upd) m msgs)
-      dirty <- readIORef (rtDirty rt)
-      tree <- readIORef treeRef
-      unless (null msgs && not dirty && isJust tree) $ do
-        writeIORef (rtDirty rt) False
-        top <- view <$> readIORef modelRef
-        txn <- txnBegin scene
-        when (txn == nullPtr) (throwIO (userError "begin transaction failed"))
-        grave <- newIORef []
-        let ctx = Ctx rt txn grave
-        nodes <- reconcileKids ctx (maybeToList tree) [top] root `onException` (txnAbort txn >> writeIORef (rtDirty rt) True)
-        allocaArray 3 $ \diag -> do
-          res <- txnCommit txn diag
-          when (res == nullPtr) $ do
-            d <- peekArray 3 diag
-            throwIO (userError ("commit failed: stage/error/op " ++ show d))
-          node <- resolve res (head nodes)
-          resultDestroy res
-          writeIORef treeRef (Just node)
-        readIORef grave >>= mapM_ release
+      readIORef (sTree s) >>= mapM_ release
+      readIORef (sInvoked s) >>= mapM_ freeHaskellFunPtr
+
+sessionModel :: Session model msg -> IORef model
+sessionModel = sModel
+
+drainSession :: Session model msg -> IO Bool
+drainSession s = do
+  msgs <- atomicModifyIORef' (rtQueue (sRt s)) (\q -> ([], reverse q))
+  upd <- readIORef (sUpdate s)
+  modifyIORef' (sModel s) (\m -> foldl (flip upd) m msgs)
+  pure (not (null msgs))
+
+frame :: Session model msg -> IO ()
+frame s = do
+  drained <- drainSession s
+  let rt = sRt s
+  dirty <- readIORef (rtDirty rt)
+  tree <- readIORef (sTree s)
+  unless (not drained && not dirty && isJust tree) $ do
+    writeIORef (rtDirty rt) False
+    view <- readIORef (sView s)
+    top <- view <$> readIORef (sModel s)
+    txn <- txnBegin (sScene s)
+    when (txn == nullPtr) (throwIO (userError "begin transaction failed"))
+    grave <- newIORef []
+    let ctx = Ctx rt txn grave
+    nodes <- reconcileKids ctx (maybeToList tree) [top] (sRoot s) `onException` (txnAbort txn >> writeIORef (rtDirty rt) True)
+    allocaArray 3 $ \diag -> do
+      res <- txnCommit txn diag
+      when (res == nullPtr) $ do
+        d <- peekArray 3 diag
+        throwIO (userError ("commit failed: stage/error/op " ++ show d))
+      node <- resolve res (head nodes)
+      resultDestroy res
+      writeIORef (sTree s) (Just node)
+    readIORef grave >>= mapM_ release
+
+invokeOn :: Session model msg -> IO () -> IO Bool
+invokeOn s act = do
+  app <- readIORef (rtApp (sRt s))
+  if app == nullPtr
+    then pure False
+    else do
+      done <- newEmptyMVar
+      fp <- mkFrameFn (\_ -> (act `catch` report) `finally` putMVar done ())
+      old <- atomicModifyIORef' (sInvoked s) (\fs -> ([fp], fs))
+      mapM_ freeHaskellFunPtr old
+      ok <- appInvoke app fp nullPtr
+      if ok == 0 then pure False else True <$ takeMVar done
+
+-- The tree is kept: its handlers are cleared and refilled by the immediate frame, so no event can reach a
+-- handler of the old message type.
+swapSession :: Session model msg -> model' -> (msg' -> model' -> model') -> (model' -> El msg') -> IO (Session model' msg')
+swapSession s model upd view = do
+  let s' = unsafeCoerce s
+  readIORef (sTree s) >>= mapM_ clearHandlers
+  writeIORef (sModel s') model
+  writeIORef (sUpdate s') upd
+  writeIORef (sView s') view
+  writeIORef (rtDirty (sRt s')) True
+  frame s'
+  pure s'
+  where
+    clearHandlers n = writeIORef (nsHandlers (nState n)) [] >> mapM_ clearHandlers (nKids n)
+
+forceEl :: El msg -> ()
+forceEl e =
+  elTy e `seq` elKey e `seq` spine prop' (elProps e) `seq` spine (\(i, h) -> i `seq` h `seq` ()) (elHandlers e)
+    `seq` spine forceEl (elKids e) `seq` maybe () (\(n, _) -> n `seq` ()) (elItems e)
+  where
+    spine f = foldr (\x acc -> f x `seq` acc) ()
+    prop' (i, VStr t) = i `seq` T.length t `seq` ()
+    prop' (i, v) = i `seq` v `seq` ()

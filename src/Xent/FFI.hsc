@@ -155,5 +155,6 @@ foreign import ccall unsafe "flux_host_destroy" hostDestroy :: Ptr XtkHost -> IO
 foreign import ccall unsafe "flux_app_redraw" appRedraw :: Ptr FluxApp -> IO ()
 foreign import ccall unsafe "flux_app_onframe" appOnFrame :: Ptr FluxApp -> FunPtr FrameFn -> Ptr () -> IO ()
 foreign import ccall safe "flux_app_run" appRun :: Ptr FluxApp -> IO CInt
+foreign import ccall safe "flux_app_invoke" appInvoke :: Ptr FluxApp -> FunPtr FrameFn -> Ptr () -> IO CBool
 foreign import ccall "wrapper" mkEventFn :: EventFn -> IO (FunPtr EventFn)
 foreign import ccall "wrapper" mkFrameFn :: FrameFn -> IO (FunPtr FrameFn)

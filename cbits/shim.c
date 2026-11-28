@@ -108,3 +108,9 @@ FluxApp *hsx_app_create(wchar_t const *title, int width, int height, int theme) 
 	flux_controls_all();
 	return flux_app_create(&cfg);
 }
+
+static void *hsx_hot_slot;
+
+void        *hsx_hot_get(void) { return hsx_hot_slot; }
+
+void         hsx_hot_set(void *slot) { hsx_hot_slot = slot; }

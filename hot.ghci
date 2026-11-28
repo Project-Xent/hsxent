@@ -1,0 +1,2 @@
+:def! hotwatch \_ -> do { up <- Xent.Hot.waitForChange "."; pure (if up then ":reload\nXent.Hot.hot app\n:hotwatch" else "") }
+:def! hot \_ -> pure "Xent.Hot.hot app\n:hotwatch"

@@ -1,10 +1,17 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
+
 import qualified Data.Text as T
+import GHC.Generics (Generic)
 import qualified Xent as X
 import qualified Xent.Attr as A
+import qualified Xent.Hot as H
 
 newtype Msg = Select Int
 
 newtype Model = Model {selected :: Int}
+  deriving stock (Generic)
+  deriving anyclass (H.HotModel)
 
 update :: Msg -> Model -> Model
 update (Select i) _ = Model i
@@ -31,5 +38,8 @@ view m =
   where
     status = if selected m >= 0 then "Selected row: " ++ show (selected m) else "Nothing selected yet."
 
+app :: H.App Model Msg
+app = H.App X.defaultWindow {X.title = "hsxent virtual list"} (Model (-1)) update view
+
 main :: IO ()
-main = X.run X.defaultWindow {X.title = "hsxent virtual list"} (Model (-1)) update view
+main = H.runApp app
