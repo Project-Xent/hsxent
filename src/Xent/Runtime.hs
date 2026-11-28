@@ -17,6 +17,7 @@ module Xent.Runtime
   , key
   , keyText
   , Theme (..)
+  , Backdrop (..)
   , Window (..)
   , defaultWindow
   , run
@@ -400,10 +401,13 @@ release n = mapM_ release (nKids n) >> freeStablePtr (nStable n)
 data Theme = ThemeSystem | ThemeLight | ThemeDark
   deriving (Eq, Show)
 
-data Window = Window {title :: String, width :: Int, height :: Int, theme :: Theme}
+data Backdrop = BackdropNone | BackdropMica | BackdropMicaAlt | BackdropAcrylic
+  deriving (Eq, Show)
+
+data Window = Window {title :: String, width :: Int, height :: Int, theme :: Theme, backdrop :: Backdrop}
 
 defaultWindow :: Window
-defaultWindow = Window "hsxent" 960 640 ThemeSystem
+defaultWindow = Window "hsxent" 960 640 ThemeSystem BackdropMica
 
 data Session model msg = Session
   { sRt :: Rt msg
@@ -425,7 +429,12 @@ runSession w model0 upd view ready = runInBoundThread . withCWString (title w) $
         ThemeSystem -> themeSystem
         ThemeLight -> themeLight
         ThemeDark -> themeDark
-  app <- appCreate t (fromIntegral (width w)) (fromIntegral (height w)) mode
+      bd = case backdrop w of
+        BackdropNone -> backdropNone
+        BackdropMica -> backdropMica
+        BackdropMicaAlt -> backdropMicaAlt
+        BackdropAcrylic -> backdropAcrylic
+  app <- appCreate t (fromIntegral (width w)) (fromIntegral (height w)) mode bd
   unless (app == nullPtr) $ do
     host <- appAttachHost app
     if host == nullPtr then appDestroy app else session app host

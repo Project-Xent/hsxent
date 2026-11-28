@@ -5,6 +5,7 @@ module Xent.FFI where
 #include "xtk/xtk_scene.h"
 #include "xtk/xtk_catalog.h"
 #include "fluxent/flux_theme.h"
+#include "fluxent/flux_app.h"
 
 import Data.Int (Int32, Int64)
 import Data.Word (Word32, Word64, Word8)
@@ -52,6 +53,12 @@ themeSystem, themeLight, themeDark :: CInt
 themeSystem = #{const FLUX_THEME_SYSTEM}
 themeLight = #{const FLUX_THEME_LIGHT}
 themeDark = #{const FLUX_THEME_DARK}
+
+backdropNone, backdropMica, backdropMicaAlt, backdropAcrylic :: CInt
+backdropNone = #{const FLUX_BACKDROP_NONE}
+backdropMica = #{const FLUX_BACKDROP_MICA}
+backdropMicaAlt = #{const FLUX_BACKDROP_MICA_ALT}
+backdropAcrylic = #{const FLUX_BACKDROP_ACRYLIC}
 
 eventRealize :: Word32
 eventRealize = #{const XTK_EVENT_REALIZE}
@@ -148,7 +155,7 @@ foreign import ccall unsafe "hsx_result_control" resultControl :: Ptr XtkBatchRe
 foreign import ccall unsafe "hsx_result_sub" resultSub :: Ptr XtkBatchResult -> Word32 -> IO Word64
 foreign import ccall unsafe "xtk_batchresult_destroy" resultDestroy :: Ptr XtkBatchResult -> IO ()
 foreign import ccall unsafe "xtk_catalog_mirrors" catalogMirrors :: Word32 -> Word32 -> Ptr Word32 -> IO Word32
-foreign import ccall unsafe "hsx_app_create" appCreate :: CWString -> CInt -> CInt -> CInt -> IO (Ptr FluxApp)
+foreign import ccall unsafe "hsx_app_create" appCreate :: CWString -> CInt -> CInt -> CInt -> CInt -> IO (Ptr FluxApp)
 foreign import ccall unsafe "flux_app_attachhost" appAttachHost :: Ptr FluxApp -> IO (Ptr XtkHost)
 foreign import ccall unsafe "flux_app_destroy" appDestroy :: Ptr FluxApp -> IO ()
 foreign import ccall unsafe "flux_host_destroy" hostDestroy :: Ptr XtkHost -> IO ()

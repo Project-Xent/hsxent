@@ -11,6 +11,7 @@ module Xent
   , key
   , keyText
   , Theme (..)
+  , Backdrop (..)
   , Window (..)
   , defaultWindow
   , run

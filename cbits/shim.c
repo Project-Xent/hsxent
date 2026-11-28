@@ -97,13 +97,13 @@ XtkCtrl  hsx_result_control(XtkBatchResult const *result, uint32_t local) { retu
 
 XtkSubId hsx_result_sub(XtkBatchResult const *result, uint32_t token) { return result->subscriptions [token].id; }
 
-FluxApp *hsx_app_create(wchar_t const *title, int width, int height, int theme) {
+FluxApp *hsx_app_create(wchar_t const *title, int width, int height, int theme, int backdrop) {
 	FluxAppCfg cfg = {
 	  .title     = title,
 	  .width     = width,
 	  .height    = height,
 	  .theme     = ( FluxThemeMode ) theme,
-	  .backdrop  = FLUX_BACKDROP_MICA,
+	  .backdrop  = ( FluxBackdropType ) backdrop,
 	};
 	flux_controls_all();
 	return flux_app_create(&cfg);
