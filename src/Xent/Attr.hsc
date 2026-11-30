@@ -4141,6 +4141,12 @@ class HasAddvisible c where
 
 instance HasAddvisible Tabs
 
+class HasOnMove c where
+  onMove :: (MoveEvent -> msg) -> Attr c msg
+  onMove f = on #{const XTK_EVENT_MOVE} (HMove f)
+
+instance HasOnMove Tabs
+
 class HasInvoked c where
   invoked :: P.Bool -> Attr c msg
   invoked v = prop #{const XTK_PROP_ITEM_INVOKED_ENABLED} (VBool v)

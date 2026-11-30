@@ -8,6 +8,7 @@ module Xent.Runtime
   , RatingEvent (..)
   , IndexBoolEvent (..)
   , RangeEvent (..)
+  , MoveEvent (..)
   , ScrollPos (..)
   , Model (..)
   , TreeNode (..)
@@ -132,6 +133,8 @@ data QueryEvent = QueryEvent {queryText :: !T.Text, queryIndex :: !Int}
 data RatingEvent = RatingEvent {ratingValue :: !Double, ratingCount :: !Int}
 data IndexBoolEvent = IndexBoolEvent {indexOf :: !Int, indexValue :: !Bool}
 data RangeEvent = RangeEvent {rangeStart :: !Float, rangeEnd :: !Float}
+
+data MoveEvent = MoveEvent {moveFrom :: !Int, moveTo :: !Int}
 data ScrollPos = ScrollPos {scrollX :: !Float, scrollY :: !Float, scrollMaxX :: !Float, scrollMaxY :: !Float}
 
 atEnd :: ScrollPos -> Bool
@@ -148,6 +151,7 @@ data Handler msg
   | HRating (RatingEvent -> msg)
   | HIndexBool (IndexBoolEvent -> msg)
   | HRange (RangeEvent -> msg)
+  | HMove (MoveEvent -> msg)
   | HScroll (ScrollPos -> msg)
   deriving (Functor)
 
@@ -414,6 +418,7 @@ decode (HQuery f) ev = do
 decode (HRating f) ev = (\(v, c) -> f (RatingEvent v (fromIntegral c))) <$> evRating ev
 decode (HIndexBool f) ev = (\(i, b) -> f (IndexBoolEvent (fromIntegral i) b)) <$> evIndexBool ev
 decode (HRange f) ev = f . uncurry RangeEvent <$> evRange ev
+decode (HMove f) ev = (\(a, b) -> f (MoveEvent (fromIntegral a) (fromIntegral b))) <$> evMove ev
 decode (HScroll f) ev = (\(a, b, c, d) -> f (ScrollPos a b c d)) <$> evScroll ev
 
 text :: Ptr Word8 -> Word32 -> IO T.Text

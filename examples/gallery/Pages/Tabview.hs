@@ -13,7 +13,7 @@ import Xent.Attr (addvisible)
 
 data State = State {tabIds :: [Int], nextId :: Int, tabSel :: Int}
 
-data Msg = Select Int | Close Int | Add
+data Msg = Select Int | Close Int | Move Int Int | Add
 
 maxTabs :: Int
 maxTabs = 8
@@ -29,11 +29,27 @@ selectionAfterClose s index
     count = length (tabIds s)
     cur = P.max 0 (tabSel s)
 
+selectionAfterMove :: Int -> Int -> Int -> Int
+selectionAfterMove sel from to
+  | sel == from = to
+  | from < sel && sel <= to = sel - 1
+  | to <= sel && sel < from = sel + 1
+  | otherwise = sel
+
+moveTab :: Int -> Int -> State -> State
+moveTab from to s
+  | from < 0 || to < 0 || from >= n || to >= n = s
+  | otherwise = s {tabIds = L.take to rest ++ [tabIds s !! from] ++ L.drop to rest, tabSel = selectionAfterMove (tabSel s) from to}
+  where
+    n = length (tabIds s)
+    rest = L.take from (tabIds s) ++ L.drop (from + 1) (tabIds s)
+
 update :: Msg -> State -> State
 update (Select i) s = s {tabSel = i}
 update (Close i) s
   | i >= 0 && i < length (tabIds s) = s {tabIds = L.take i (tabIds s) ++ L.drop (i + 1) (tabIds s), tabSel = selectionAfterClose s i}
   | otherwise = s
+update (Move a b) s = moveTab a b s
 update Add s
   | length (tabIds s) >= maxTabs = s
   | otherwise = s {tabIds = tabIds s ++ [nextId s], nextId = nextId s + 1, tabSel = length (tabIds s)}
@@ -45,7 +61,7 @@ view s =
     [ pageHeader "TabView" "Tabs live in the model: selection, close, and add update the retained control."
     , example "A TabView with closable tabs and an add button." $
         tabs
-          [h 280, items [(Just "OpenFile", "Document " <> shown i) | i <- tabIds s], sel cur, addvisible True, onSelect Select, onClose Close, onInvoke Add]
+          [h 280, items [(Just "OpenFile", "Document " <> shown i) | i <- tabIds s], sel cur, addvisible True, onSelect Select, onClose Close, onMove (\(MoveEvent a b) -> Move a b), onInvoke Add]
           content
     ]
   where

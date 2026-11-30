@@ -8,6 +8,7 @@ module Xent
   , RatingEvent (..)
   , IndexBoolEvent (..)
   , RangeEvent (..)
+  , MoveEvent (..)
   , atEnd
   , key
   , keyText

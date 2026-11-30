@@ -136,6 +136,9 @@ evIndexBool p =
   (,) <$> #{peek XtkEvent, payload.u.index_bool.index} p
     <*> ((/= (0 :: CBool)) <$> #{peek XtkEvent, payload.u.index_bool.value} p)
 
+evMove :: Ptr XtkEvent -> IO (Int32, Int32)
+evMove p = (,) <$> #{peek XtkEvent, payload.u.move.from} p <*> #{peek XtkEvent, payload.u.move.to} p
+
 evRange :: Ptr XtkEvent -> IO (Float, Float)
 evRange p = (,) <$> #{peek XtkEvent, payload.u.range.start} p <*> #{peek XtkEvent, payload.u.range.end} p
 
