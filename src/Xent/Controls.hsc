@@ -1,3 +1,4 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE NoImplicitPrelude #-}
 
 module Xent.Controls where
@@ -6,7 +7,9 @@ module Xent.Controls where
 #include "xtk/xtk_catalog.h"
 
 import qualified Prelude as P
-import Xent.Runtime (Attr, El, XEnum (..), element)
+import qualified Data.Text as T
+import GHC.OverloadedLabels (IsLabel (..))
+import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)
 
 data Direction
   = DirectionInherit
@@ -18,6 +21,15 @@ instance XEnum Direction where
   toC DirectionInherit = #{const XENT_DIRECTION_INHERIT}
   toC DirectionLtr = #{const XENT_DIRECTION_LTR}
   toC DirectionRtl = #{const XENT_DIRECTION_RTL}
+
+instance IsLabel "inherit" Direction where
+  fromLabel = DirectionInherit
+
+instance IsLabel "ltr" Direction where
+  fromLabel = DirectionLtr
+
+instance IsLabel "rtl" Direction where
+  fromLabel = DirectionRtl
 
 data FlexAlign
   = FlexAlignAuto
@@ -36,6 +48,24 @@ instance XEnum FlexAlign where
   toC FlexAlignStretch = #{const XENT_FLEX_ALIGN_STRETCH}
   toC FlexAlignBaseline = #{const XENT_FLEX_ALIGN_BASELINE}
 
+instance IsLabel "auto" FlexAlign where
+  fromLabel = FlexAlignAuto
+
+instance IsLabel "start" FlexAlign where
+  fromLabel = FlexAlignStart
+
+instance IsLabel "end" FlexAlign where
+  fromLabel = FlexAlignEnd
+
+instance IsLabel "center" FlexAlign where
+  fromLabel = FlexAlignCenter
+
+instance IsLabel "stretch" FlexAlign where
+  fromLabel = FlexAlignStretch
+
+instance IsLabel "baseline" FlexAlign where
+  fromLabel = FlexAlignBaseline
+
 data FlexJustify
   = FlexJustifyStart
   | FlexJustifyEnd
@@ -53,6 +83,24 @@ instance XEnum FlexJustify where
   toC FlexJustifySpaceAround = #{const XENT_FLEX_JUSTIFY_SPACE_AROUND}
   toC FlexJustifySpaceEvenly = #{const XENT_FLEX_JUSTIFY_SPACE_EVENLY}
 
+instance IsLabel "start" FlexJustify where
+  fromLabel = FlexJustifyStart
+
+instance IsLabel "end" FlexJustify where
+  fromLabel = FlexJustifyEnd
+
+instance IsLabel "center" FlexJustify where
+  fromLabel = FlexJustifyCenter
+
+instance IsLabel "spaceBetween" FlexJustify where
+  fromLabel = FlexJustifySpaceBetween
+
+instance IsLabel "spaceAround" FlexJustify where
+  fromLabel = FlexJustifySpaceAround
+
+instance IsLabel "spaceEvenly" FlexJustify where
+  fromLabel = FlexJustifySpaceEvenly
+
 data FlexWrap
   = FlexWrapNoWrap
   | FlexWrapWrap
@@ -61,6 +109,12 @@ data FlexWrap
 instance XEnum FlexWrap where
   toC FlexWrapNoWrap = #{const XENT_FLEX_NO_WRAP}
   toC FlexWrapWrap = #{const XENT_FLEX_WRAP}
+
+instance IsLabel "noWrap" FlexWrap where
+  fromLabel = FlexWrapNoWrap
+
+instance IsLabel "wrap" FlexWrap where
+  fromLabel = FlexWrapWrap
 
 data AccessView
   = AccessViewContent
@@ -73,6 +127,15 @@ instance XEnum AccessView where
   toC AccessViewControl = #{const XTK_ACCESS_VIEW_CONTROL}
   toC AccessViewRaw = #{const XTK_ACCESS_VIEW_RAW}
 
+instance IsLabel "content" AccessView where
+  fromLabel = AccessViewContent
+
+instance IsLabel "control" AccessView where
+  fromLabel = AccessViewControl
+
+instance IsLabel "raw" AccessView where
+  fromLabel = AccessViewRaw
+
 data AppBarMode
   = AppBarModeCompact
   | AppBarModeMinimal
@@ -84,6 +147,15 @@ instance XEnum AppBarMode where
   toC AppBarModeMinimal = #{const XTK_APPBAR_MINIMAL}
   toC AppBarModeHidden = #{const XTK_APPBAR_HIDDEN}
 
+instance IsLabel "compact" AppBarMode where
+  fromLabel = AppBarModeCompact
+
+instance IsLabel "minimal" AppBarMode where
+  fromLabel = AppBarModeMinimal
+
+instance IsLabel "hidden" AppBarMode where
+  fromLabel = AppBarModeHidden
+
 data BadgeMode
   = BadgeModeDot
   | BadgeModeNumber
@@ -94,6 +166,15 @@ instance XEnum BadgeMode where
   toC BadgeModeDot = #{const XTK_BADGE_DOT}
   toC BadgeModeNumber = #{const XTK_BADGE_NUMBER}
   toC BadgeModeIcon = #{const XTK_BADGE_ICON}
+
+instance IsLabel "dot" BadgeMode where
+  fromLabel = BadgeModeDot
+
+instance IsLabel "number" BadgeMode where
+  fromLabel = BadgeModeNumber
+
+instance IsLabel "icon" BadgeMode where
+  fromLabel = BadgeModeIcon
 
 data ButtonStyle
   = ButtonStyleStandard
@@ -108,6 +189,18 @@ instance XEnum ButtonStyle where
   toC ButtonStyleText = #{const XTK_BUTTON_TEXT}
   toC ButtonStyleAccent = #{const XTK_BUTTON_ACCENT}
 
+instance IsLabel "standard" ButtonStyle where
+  fromLabel = ButtonStyleStandard
+
+instance IsLabel "subtle" ButtonStyle where
+  fromLabel = ButtonStyleSubtle
+
+instance IsLabel "text" ButtonStyle where
+  fromLabel = ButtonStyleText
+
+instance IsLabel "accent" ButtonStyle where
+  fromLabel = ButtonStyleAccent
+
 data CalendarMode
   = CalendarModeSingle
   | CalendarModeNone
@@ -118,6 +211,15 @@ instance XEnum CalendarMode where
   toC CalendarModeSingle = #{const XTK_CALENDAR_SINGLE}
   toC CalendarModeNone = #{const XTK_CALENDAR_NONE}
   toC CalendarModeMultiple = #{const XTK_CALENDAR_MULTIPLE}
+
+instance IsLabel "single" CalendarMode where
+  fromLabel = CalendarModeSingle
+
+instance IsLabel "none" CalendarMode where
+  fromLabel = CalendarModeNone
+
+instance IsLabel "multiple" CalendarMode where
+  fromLabel = CalendarModeMultiple
 
 data Clock
   = ClockSystem
@@ -130,6 +232,15 @@ instance XEnum Clock where
   toC ClockH12 = #{const XTK_CLOCK_12H}
   toC ClockH24 = #{const XTK_CLOCK_24H}
 
+instance IsLabel "system" Clock where
+  fromLabel = ClockSystem
+
+instance IsLabel "h12" Clock where
+  fromLabel = ClockH12
+
+instance IsLabel "h24" Clock where
+  fromLabel = ClockH24
+
 data ConnectedKind
   = ConnectedKindGravity
   | ConnectedKindDirect
@@ -140,6 +251,15 @@ instance XEnum ConnectedKind where
   toC ConnectedKindGravity = #{const XTK_CONNECTED_GRAVITY}
   toC ConnectedKindDirect = #{const XTK_CONNECTED_DIRECT}
   toC ConnectedKindBasic = #{const XTK_CONNECTED_BASIC}
+
+instance IsLabel "gravity" ConnectedKind where
+  fromLabel = ConnectedKindGravity
+
+instance IsLabel "direct" ConnectedKind where
+  fromLabel = ConnectedKindDirect
+
+instance IsLabel "basic" ConnectedKind where
+  fromLabel = ConnectedKindBasic
 
 data DialogButton
   = DialogButtonNone
@@ -154,6 +274,18 @@ instance XEnum DialogButton where
   toC DialogButtonSecondary = #{const XTK_DIALOG_BUTTON_SECONDARY}
   toC DialogButtonClose = #{const XTK_DIALOG_BUTTON_CLOSE}
 
+instance IsLabel "none" DialogButton where
+  fromLabel = DialogButtonNone
+
+instance IsLabel "primary" DialogButton where
+  fromLabel = DialogButtonPrimary
+
+instance IsLabel "secondary" DialogButton where
+  fromLabel = DialogButtonSecondary
+
+instance IsLabel "close" DialogButton where
+  fromLabel = DialogButtonClose
+
 data DropOperation
   = DropOperationNone
   | DropOperationCopy
@@ -167,6 +299,18 @@ instance XEnum DropOperation where
   toC DropOperationMove = #{const XTK_DROP_MOVE}
   toC DropOperationLink = #{const XTK_DROP_LINK}
 
+instance IsLabel "none" DropOperation where
+  fromLabel = DropOperationNone
+
+instance IsLabel "copy" DropOperation where
+  fromLabel = DropOperationCopy
+
+instance IsLabel "move" DropOperation where
+  fromLabel = DropOperationMove
+
+instance IsLabel "link" DropOperation where
+  fromLabel = DropOperationLink
+
 data ElementLabel
   = ElementLabelDefault
   | ElementLabelCollapsed
@@ -175,6 +319,12 @@ data ElementLabel
 instance XEnum ElementLabel where
   toC ElementLabelDefault = #{const XTK_ELEMENT_LABEL_DEFAULT}
   toC ElementLabelCollapsed = #{const XTK_ELEMENT_LABEL_COLLAPSED}
+
+instance IsLabel "default" ElementLabel where
+  fromLabel = ElementLabelDefault
+
+instance IsLabel "collapsed" ElementLabel where
+  fromLabel = ElementLabelCollapsed
 
 data FontWeight
   = FontWeightInherit
@@ -201,6 +351,36 @@ instance XEnum FontWeight where
   toC FontWeightExtraBold = #{const XTK_FONT_EXTRA_BOLD}
   toC FontWeightBlack = #{const XTK_FONT_BLACK}
 
+instance IsLabel "inherit" FontWeight where
+  fromLabel = FontWeightInherit
+
+instance IsLabel "thin" FontWeight where
+  fromLabel = FontWeightThin
+
+instance IsLabel "extraLight" FontWeight where
+  fromLabel = FontWeightExtraLight
+
+instance IsLabel "light" FontWeight where
+  fromLabel = FontWeightLight
+
+instance IsLabel "regular" FontWeight where
+  fromLabel = FontWeightRegular
+
+instance IsLabel "medium" FontWeight where
+  fromLabel = FontWeightMedium
+
+instance IsLabel "semiBold" FontWeight where
+  fromLabel = FontWeightSemiBold
+
+instance IsLabel "bold" FontWeight where
+  fromLabel = FontWeightBold
+
+instance IsLabel "extraBold" FontWeight where
+  fromLabel = FontWeightExtraBold
+
+instance IsLabel "black" FontWeight where
+  fromLabel = FontWeightBlack
+
 data HeadingLevel
   = HeadingLevelNone
   | HeadingLevelLevel1
@@ -226,6 +406,36 @@ instance XEnum HeadingLevel where
   toC HeadingLevelLevel8 = #{const XTK_HEADING_LEVEL8}
   toC HeadingLevelLevel9 = #{const XTK_HEADING_LEVEL9}
 
+instance IsLabel "none" HeadingLevel where
+  fromLabel = HeadingLevelNone
+
+instance IsLabel "level1" HeadingLevel where
+  fromLabel = HeadingLevelLevel1
+
+instance IsLabel "level2" HeadingLevel where
+  fromLabel = HeadingLevelLevel2
+
+instance IsLabel "level3" HeadingLevel where
+  fromLabel = HeadingLevelLevel3
+
+instance IsLabel "level4" HeadingLevel where
+  fromLabel = HeadingLevelLevel4
+
+instance IsLabel "level5" HeadingLevel where
+  fromLabel = HeadingLevelLevel5
+
+instance IsLabel "level6" HeadingLevel where
+  fromLabel = HeadingLevelLevel6
+
+instance IsLabel "level7" HeadingLevel where
+  fromLabel = HeadingLevelLevel7
+
+instance IsLabel "level8" HeadingLevel where
+  fromLabel = HeadingLevelLevel8
+
+instance IsLabel "level9" HeadingLevel where
+  fromLabel = HeadingLevelLevel9
+
 data ImageStretch
   = ImageStretchNone
   | ImageStretchFill
@@ -238,6 +448,18 @@ instance XEnum ImageStretch where
   toC ImageStretchFill = #{const XTK_IMAGE_FILL}
   toC ImageStretchUniform = #{const XTK_IMAGE_UNIFORM}
   toC ImageStretchUniformToFill = #{const XTK_IMAGE_UNIFORM_TO_FILL}
+
+instance IsLabel "none" ImageStretch where
+  fromLabel = ImageStretchNone
+
+instance IsLabel "fill" ImageStretch where
+  fromLabel = ImageStretchFill
+
+instance IsLabel "uniform" ImageStretch where
+  fromLabel = ImageStretchUniform
+
+instance IsLabel "uniformToFill" ImageStretch where
+  fromLabel = ImageStretchUniformToFill
 
 data InfoBarSeverity
   = InfoBarSeverityInformational
@@ -252,6 +474,18 @@ instance XEnum InfoBarSeverity where
   toC InfoBarSeverityWarning = #{const XTK_INFOBAR_WARNING}
   toC InfoBarSeverityError = #{const XTK_INFOBAR_ERROR}
 
+instance IsLabel "informational" InfoBarSeverity where
+  fromLabel = InfoBarSeverityInformational
+
+instance IsLabel "success" InfoBarSeverity where
+  fromLabel = InfoBarSeveritySuccess
+
+instance IsLabel "warning" InfoBarSeverity where
+  fromLabel = InfoBarSeverityWarning
+
+instance IsLabel "error" InfoBarSeverity where
+  fromLabel = InfoBarSeverityError
+
 data LabelPosition
   = LabelPositionBottom
   | LabelPositionRight
@@ -262,6 +496,15 @@ instance XEnum LabelPosition where
   toC LabelPositionBottom = #{const XTK_LABEL_BOTTOM}
   toC LabelPositionRight = #{const XTK_LABEL_RIGHT}
   toC LabelPositionCollapsed = #{const XTK_LABEL_COLLAPSED}
+
+instance IsLabel "bottom" LabelPosition where
+  fromLabel = LabelPositionBottom
+
+instance IsLabel "right" LabelPosition where
+  fromLabel = LabelPositionRight
+
+instance IsLabel "collapsed" LabelPosition where
+  fromLabel = LabelPositionCollapsed
 
 data Landmark
   = LandmarkNone
@@ -280,6 +523,24 @@ instance XEnum Landmark where
   toC LandmarkNavigation = #{const XTK_LANDMARK_NAVIGATION}
   toC LandmarkSearch = #{const XTK_LANDMARK_SEARCH}
 
+instance IsLabel "none" Landmark where
+  fromLabel = LandmarkNone
+
+instance IsLabel "custom" Landmark where
+  fromLabel = LandmarkCustom
+
+instance IsLabel "form" Landmark where
+  fromLabel = LandmarkForm
+
+instance IsLabel "main" Landmark where
+  fromLabel = LandmarkMain
+
+instance IsLabel "navigation" Landmark where
+  fromLabel = LandmarkNavigation
+
+instance IsLabel "search" Landmark where
+  fromLabel = LandmarkSearch
+
 data ListSelMode
   = ListSelModeSingle
   | ListSelModeNone
@@ -293,6 +554,18 @@ instance XEnum ListSelMode where
   toC ListSelModeMultiple = #{const XTK_LIST_SELECT_MULTIPLE}
   toC ListSelModeExtended = #{const XTK_LIST_SELECT_EXTENDED}
 
+instance IsLabel "single" ListSelMode where
+  fromLabel = ListSelModeSingle
+
+instance IsLabel "none" ListSelMode where
+  fromLabel = ListSelModeNone
+
+instance IsLabel "multiple" ListSelMode where
+  fromLabel = ListSelModeMultiple
+
+instance IsLabel "extended" ListSelMode where
+  fromLabel = ListSelModeExtended
+
 data LiveSetting
   = LiveSettingOff
   | LiveSettingPolite
@@ -304,6 +577,15 @@ instance XEnum LiveSetting where
   toC LiveSettingPolite = #{const XTK_LIVE_POLITE}
   toC LiveSettingAssertive = #{const XTK_LIVE_ASSERTIVE}
 
+instance IsLabel "off" LiveSetting where
+  fromLabel = LiveSettingOff
+
+instance IsLabel "polite" LiveSetting where
+  fromLabel = LiveSettingPolite
+
+instance IsLabel "assertive" LiveSetting where
+  fromLabel = LiveSettingAssertive
+
 data NavBackButton
   = NavBackButtonAuto
   | NavBackButtonVisible
@@ -314,6 +596,15 @@ instance XEnum NavBackButton where
   toC NavBackButtonAuto = #{const XTK_NAV_BACK_AUTO}
   toC NavBackButtonVisible = #{const XTK_NAV_BACK_VISIBLE}
   toC NavBackButtonCollapsed = #{const XTK_NAV_BACK_COLLAPSED}
+
+instance IsLabel "auto" NavBackButton where
+  fromLabel = NavBackButtonAuto
+
+instance IsLabel "visible" NavBackButton where
+  fromLabel = NavBackButtonVisible
+
+instance IsLabel "collapsed" NavBackButton where
+  fromLabel = NavBackButtonCollapsed
 
 data NavKind
   = NavKindItem
@@ -332,6 +623,24 @@ instance XEnum NavKind where
   toC NavKindChild = #{const XTK_NAV_CHILD}
   toC NavKindFooterHeader = #{const XTK_NAV_FOOTER_HEADER}
 
+instance IsLabel "item" NavKind where
+  fromLabel = NavKindItem
+
+instance IsLabel "header" NavKind where
+  fromLabel = NavKindHeader
+
+instance IsLabel "separator" NavKind where
+  fromLabel = NavKindSeparator
+
+instance IsLabel "footer" NavKind where
+  fromLabel = NavKindFooter
+
+instance IsLabel "child" NavKind where
+  fromLabel = NavKindChild
+
+instance IsLabel "footerHeader" NavKind where
+  fromLabel = NavKindFooterHeader
+
 data NavPaneMode
   = NavPaneModeAuto
   | NavPaneModeLeft
@@ -346,6 +655,21 @@ instance XEnum NavPaneMode where
   toC NavPaneModeTop = #{const XTK_NAV_PANE_TOP}
   toC NavPaneModeLeftCompact = #{const XTK_NAV_PANE_LEFT_COMPACT}
   toC NavPaneModeLeftMinimal = #{const XTK_NAV_PANE_LEFT_MINIMAL}
+
+instance IsLabel "auto" NavPaneMode where
+  fromLabel = NavPaneModeAuto
+
+instance IsLabel "left" NavPaneMode where
+  fromLabel = NavPaneModeLeft
+
+instance IsLabel "top" NavPaneMode where
+  fromLabel = NavPaneModeTop
+
+instance IsLabel "leftCompact" NavPaneMode where
+  fromLabel = NavPaneModeLeftCompact
+
+instance IsLabel "leftMinimal" NavPaneMode where
+  fromLabel = NavPaneModeLeftMinimal
 
 data NavSlot
   = NavSlotContent
@@ -366,6 +690,47 @@ instance XEnum NavSlot where
   toC NavSlotPageHeader = #{const XTK_NAV_SLOT_PAGE_HEADER}
   toC NavSlotContentOverlay = #{const XTK_NAV_SLOT_CONTENT_OVERLAY}
 
+instance IsLabel "content" NavSlot where
+  fromLabel = NavSlotContent
+
+instance IsLabel "header" NavSlot where
+  fromLabel = NavSlotHeader
+
+instance IsLabel "custom" NavSlot where
+  fromLabel = NavSlotCustom
+
+instance IsLabel "footer" NavSlot where
+  fromLabel = NavSlotFooter
+
+instance IsLabel "search" NavSlot where
+  fromLabel = NavSlotSearch
+
+instance IsLabel "pageHeader" NavSlot where
+  fromLabel = NavSlotPageHeader
+
+instance IsLabel "contentOverlay" NavSlot where
+  fromLabel = NavSlotContentOverlay
+
+data NavTitleBar
+  = NavTitleBarNone
+  | NavTitleBarCompact
+  | NavTitleBarTall
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum NavTitleBar where
+  toC NavTitleBarNone = #{const XTK_NAV_TITLE_BAR_NONE}
+  toC NavTitleBarCompact = #{const XTK_NAV_TITLE_BAR_COMPACT}
+  toC NavTitleBarTall = #{const XTK_NAV_TITLE_BAR_TALL}
+
+instance IsLabel "none" NavTitleBar where
+  fromLabel = NavTitleBarNone
+
+instance IsLabel "compact" NavTitleBar where
+  fromLabel = NavTitleBarCompact
+
+instance IsLabel "tall" NavTitleBar where
+  fromLabel = NavTitleBarTall
+
 data NavTransitionKind
   = NavTransitionKindEntrance
   | NavTransitionKindSlideRight
@@ -383,6 +748,24 @@ instance XEnum NavTransitionKind where
   toC NavTransitionKindDrillIn = #{const XTK_NAV_TRANSITION_DRILL_IN}
   toC NavTransitionKindSuppress = #{const XTK_NAV_TRANSITION_SUPPRESS}
 
+instance IsLabel "entrance" NavTransitionKind where
+  fromLabel = NavTransitionKindEntrance
+
+instance IsLabel "slideRight" NavTransitionKind where
+  fromLabel = NavTransitionKindSlideRight
+
+instance IsLabel "slideLeft" NavTransitionKind where
+  fromLabel = NavTransitionKindSlideLeft
+
+instance IsLabel "slideBottom" NavTransitionKind where
+  fromLabel = NavTransitionKindSlideBottom
+
+instance IsLabel "drillIn" NavTransitionKind where
+  fromLabel = NavTransitionKindDrillIn
+
+instance IsLabel "suppress" NavTransitionKind where
+  fromLabel = NavTransitionKindSuppress
+
 data OverflowButton
   = OverflowButtonAuto
   | OverflowButtonVisible
@@ -394,6 +777,15 @@ instance XEnum OverflowButton where
   toC OverflowButtonVisible = #{const XTK_OVERFLOW_BUTTON_VISIBLE}
   toC OverflowButtonCollapsed = #{const XTK_OVERFLOW_BUTTON_COLLAPSED}
 
+instance IsLabel "auto" OverflowButton where
+  fromLabel = OverflowButtonAuto
+
+instance IsLabel "visible" OverflowButton where
+  fromLabel = OverflowButtonVisible
+
+instance IsLabel "collapsed" OverflowButton where
+  fromLabel = OverflowButtonCollapsed
+
 data PagerButtonVis
   = PagerButtonVisVisible
   | PagerButtonVisHiddenOnEdge
@@ -404,6 +796,15 @@ instance XEnum PagerButtonVis where
   toC PagerButtonVisVisible = #{const XTK_PAGER_BUTTON_VISIBLE}
   toC PagerButtonVisHiddenOnEdge = #{const XTK_PAGER_BUTTON_HIDDEN_ON_EDGE}
   toC PagerButtonVisHidden = #{const XTK_PAGER_BUTTON_HIDDEN}
+
+instance IsLabel "visible" PagerButtonVis where
+  fromLabel = PagerButtonVisVisible
+
+instance IsLabel "hiddenOnEdge" PagerButtonVis where
+  fromLabel = PagerButtonVisHiddenOnEdge
+
+instance IsLabel "hidden" PagerButtonVis where
+  fromLabel = PagerButtonVisHidden
 
 data PagerDisplayMode
   = PagerDisplayModeAuto
@@ -418,6 +819,18 @@ instance XEnum PagerDisplayMode where
   toC PagerDisplayModeNumberBox = #{const XTK_PAGER_DISPLAY_NUMBER_BOX}
   toC PagerDisplayModeButtonPanel = #{const XTK_PAGER_DISPLAY_BUTTON_PANEL}
 
+instance IsLabel "auto" PagerDisplayMode where
+  fromLabel = PagerDisplayModeAuto
+
+instance IsLabel "comboBox" PagerDisplayMode where
+  fromLabel = PagerDisplayModeComboBox
+
+instance IsLabel "numberBox" PagerDisplayMode where
+  fromLabel = PagerDisplayModeNumberBox
+
+instance IsLabel "buttonPanel" PagerDisplayMode where
+  fromLabel = PagerDisplayModeButtonPanel
+
 data PipsNavVis
   = PipsNavVisCollapsed
   | PipsNavVisVisible
@@ -429,6 +842,15 @@ instance XEnum PipsNavVis where
   toC PipsNavVisVisible = #{const XTK_PIPS_NAV_VISIBLE}
   toC PipsNavVisOnHover = #{const XTK_PIPS_NAV_ON_HOVER}
 
+instance IsLabel "collapsed" PipsNavVis where
+  fromLabel = PipsNavVisCollapsed
+
+instance IsLabel "visible" PipsNavVis where
+  fromLabel = PipsNavVisVisible
+
+instance IsLabel "onHover" PipsNavVis where
+  fromLabel = PipsNavVisOnHover
+
 data ProgressState
   = ProgressStateNormal
   | ProgressStatePaused
@@ -439,6 +861,15 @@ instance XEnum ProgressState where
   toC ProgressStateNormal = #{const XTK_PROGRESS_NORMAL}
   toC ProgressStatePaused = #{const XTK_PROGRESS_PAUSED}
   toC ProgressStateError = #{const XTK_PROGRESS_ERROR}
+
+instance IsLabel "normal" ProgressState where
+  fromLabel = ProgressStateNormal
+
+instance IsLabel "paused" ProgressState where
+  fromLabel = ProgressStatePaused
+
+instance IsLabel "error" ProgressState where
+  fromLabel = ProgressStateError
 
 data PullDirection
   = PullDirectionTopToBottom
@@ -453,6 +884,18 @@ instance XEnum PullDirection where
   toC PullDirectionRightToLeft = #{const XTK_PULL_RIGHT_TO_LEFT}
   toC PullDirectionBottomToTop = #{const XTK_PULL_BOTTOM_TO_TOP}
 
+instance IsLabel "topToBottom" PullDirection where
+  fromLabel = PullDirectionTopToBottom
+
+instance IsLabel "leftToRight" PullDirection where
+  fromLabel = PullDirectionLeftToRight
+
+instance IsLabel "rightToLeft" PullDirection where
+  fromLabel = PullDirectionRightToLeft
+
+instance IsLabel "bottomToTop" PullDirection where
+  fromLabel = PullDirectionBottomToTop
+
 data ScrollBarIndicator
   = ScrollBarIndicatorNone
   | ScrollBarIndicatorTouch
@@ -464,6 +907,15 @@ instance XEnum ScrollBarIndicator where
   toC ScrollBarIndicatorTouch = #{const XTK_SCROLLBAR_INDICATOR_TOUCH}
   toC ScrollBarIndicatorMouse = #{const XTK_SCROLLBAR_INDICATOR_MOUSE}
 
+instance IsLabel "none" ScrollBarIndicator where
+  fromLabel = ScrollBarIndicatorNone
+
+instance IsLabel "touch" ScrollBarIndicator where
+  fromLabel = ScrollBarIndicatorTouch
+
+instance IsLabel "mouse" ScrollBarIndicator where
+  fromLabel = ScrollBarIndicatorMouse
+
 data SliderSnap
   = SliderSnapStep
   | SliderSnapTicks
@@ -472,6 +924,12 @@ data SliderSnap
 instance XEnum SliderSnap where
   toC SliderSnapStep = #{const XTK_SLIDER_SNAP_STEP}
   toC SliderSnapTicks = #{const XTK_SLIDER_SNAP_TICKS}
+
+instance IsLabel "step" SliderSnap where
+  fromLabel = SliderSnapStep
+
+instance IsLabel "ticks" SliderSnap where
+  fromLabel = SliderSnapTicks
 
 data SortDirection
   = SortDirectionNone
@@ -484,6 +942,15 @@ instance XEnum SortDirection where
   toC SortDirectionAscending = #{const XTK_SORT_ASCENDING}
   toC SortDirectionDescending = #{const XTK_SORT_DESCENDING}
 
+instance IsLabel "none" SortDirection where
+  fromLabel = SortDirectionNone
+
+instance IsLabel "ascending" SortDirection where
+  fromLabel = SortDirectionAscending
+
+instance IsLabel "descending" SortDirection where
+  fromLabel = SortDirectionDescending
+
 data Spectrum
   = SpectrumHueSaturation
   | SpectrumHueValue
@@ -494,6 +961,15 @@ instance XEnum Spectrum where
   toC SpectrumHueSaturation = #{const XTK_SPECTRUM_HUE_SATURATION}
   toC SpectrumHueValue = #{const XTK_SPECTRUM_HUE_VALUE}
   toC SpectrumSaturationValue = #{const XTK_SPECTRUM_SATURATION_VALUE}
+
+instance IsLabel "hueSaturation" Spectrum where
+  fromLabel = SpectrumHueSaturation
+
+instance IsLabel "hueValue" Spectrum where
+  fromLabel = SpectrumHueValue
+
+instance IsLabel "saturationValue" Spectrum where
+  fromLabel = SpectrumSaturationValue
 
 data SplitViewDisplayMode
   = SplitViewDisplayModeInline
@@ -508,6 +984,18 @@ instance XEnum SplitViewDisplayMode where
   toC SplitViewDisplayModeOverlay = #{const XTK_SPLITVIEW_OVERLAY}
   toC SplitViewDisplayModeCompactOverlay = #{const XTK_SPLITVIEW_COMPACT_OVERLAY}
 
+instance IsLabel "inline" SplitViewDisplayMode where
+  fromLabel = SplitViewDisplayModeInline
+
+instance IsLabel "compactInline" SplitViewDisplayMode where
+  fromLabel = SplitViewDisplayModeCompactInline
+
+instance IsLabel "overlay" SplitViewDisplayMode where
+  fromLabel = SplitViewDisplayModeOverlay
+
+instance IsLabel "compactOverlay" SplitViewDisplayMode where
+  fromLabel = SplitViewDisplayModeCompactOverlay
+
 data SplitViewPanePlacement
   = SplitViewPanePlacementLeft
   | SplitViewPanePlacementRight
@@ -517,6 +1005,12 @@ instance XEnum SplitViewPanePlacement where
   toC SplitViewPanePlacementLeft = #{const XTK_SPLITVIEW_LEFT}
   toC SplitViewPanePlacementRight = #{const XTK_SPLITVIEW_RIGHT}
 
+instance IsLabel "left" SplitViewPanePlacement where
+  fromLabel = SplitViewPanePlacementLeft
+
+instance IsLabel "right" SplitViewPanePlacement where
+  fromLabel = SplitViewPanePlacementRight
+
 data StackDirection
   = StackDirectionColumn
   | StackDirectionRow
@@ -525,6 +1019,12 @@ data StackDirection
 instance XEnum StackDirection where
   toC StackDirectionColumn = #{const XTK_STACK_COLUMN}
   toC StackDirectionRow = #{const XTK_STACK_ROW}
+
+instance IsLabel "column" StackDirection where
+  fromLabel = StackDirectionColumn
+
+instance IsLabel "row" StackDirection where
+  fromLabel = StackDirectionRow
 
 data TeachingTipPlacement
   = TeachingTipPlacementAuto
@@ -559,6 +1059,48 @@ instance XEnum TeachingTipPlacement where
   toC TeachingTipPlacementRightBottom = #{const XTK_TIP_PLACE_RIGHT_BOTTOM}
   toC TeachingTipPlacementCenter = #{const XTK_TIP_PLACE_CENTER}
 
+instance IsLabel "auto" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementAuto
+
+instance IsLabel "top" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementTop
+
+instance IsLabel "bottom" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementBottom
+
+instance IsLabel "left" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementLeft
+
+instance IsLabel "right" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementRight
+
+instance IsLabel "topRight" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementTopRight
+
+instance IsLabel "topLeft" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementTopLeft
+
+instance IsLabel "bottomRight" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementBottomRight
+
+instance IsLabel "bottomLeft" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementBottomLeft
+
+instance IsLabel "leftTop" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementLeftTop
+
+instance IsLabel "leftBottom" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementLeftBottom
+
+instance IsLabel "rightTop" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementRightTop
+
+instance IsLabel "rightBottom" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementRightBottom
+
+instance IsLabel "center" TeachingTipPlacement where
+  fromLabel = TeachingTipPlacementCenter
+
 data TeachingTipTail
   = TeachingTipTailAuto
   | TeachingTipTailVisible
@@ -569,6 +1111,15 @@ instance XEnum TeachingTipTail where
   toC TeachingTipTailAuto = #{const XTK_TIP_TAIL_AUTO}
   toC TeachingTipTailVisible = #{const XTK_TIP_TAIL_VISIBLE}
   toC TeachingTipTailCollapsed = #{const XTK_TIP_TAIL_COLLAPSED}
+
+instance IsLabel "auto" TeachingTipTail where
+  fromLabel = TeachingTipTailAuto
+
+instance IsLabel "visible" TeachingTipTail where
+  fromLabel = TeachingTipTailVisible
+
+instance IsLabel "collapsed" TeachingTipTail where
+  fromLabel = TeachingTipTailCollapsed
 
 data TextAlign
   = TextAlignLeft
@@ -582,6 +1133,18 @@ instance XEnum TextAlign where
   toC TextAlignCenter = #{const XTK_TEXT_CENTER}
   toC TextAlignRight = #{const XTK_TEXT_RIGHT}
   toC TextAlignJustify = #{const XTK_TEXT_JUSTIFY}
+
+instance IsLabel "left" TextAlign where
+  fromLabel = TextAlignLeft
+
+instance IsLabel "center" TextAlign where
+  fromLabel = TextAlignCenter
+
+instance IsLabel "right" TextAlign where
+  fromLabel = TextAlignRight
+
+instance IsLabel "justify" TextAlign where
+  fromLabel = TextAlignJustify
 
 data TextTrim
   = TextTrimNone
@@ -600,6 +1163,24 @@ instance XEnum TextTrim where
   toC TextTrimWordEllipsis = #{const XTK_TRIM_WORD_ELLIPSIS}
   toC TextTrimPathEllipsis = #{const XTK_TRIM_PATH_ELLIPSIS}
 
+instance IsLabel "none" TextTrim where
+  fromLabel = TextTrimNone
+
+instance IsLabel "char" TextTrim where
+  fromLabel = TextTrimChar
+
+instance IsLabel "charEllipsis" TextTrim where
+  fromLabel = TextTrimCharEllipsis
+
+instance IsLabel "word" TextTrim where
+  fromLabel = TextTrimWord
+
+instance IsLabel "wordEllipsis" TextTrim where
+  fromLabel = TextTrimWordEllipsis
+
+instance IsLabel "pathEllipsis" TextTrim where
+  fromLabel = TextTrimPathEllipsis
+
 data ThemeTransitionKind
   = ThemeTransitionKindNone
   | ThemeTransitionKindEntrance
@@ -617,6 +1198,24 @@ instance XEnum ThemeTransitionKind where
   toC ThemeTransitionKindReorder = #{const XTK_THEME_TRANSITION_REORDER}
   toC ThemeTransitionKindPopup = #{const XTK_THEME_TRANSITION_POPUP}
 
+instance IsLabel "none" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindNone
+
+instance IsLabel "entrance" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindEntrance
+
+instance IsLabel "addDelete" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindAddDelete
+
+instance IsLabel "content" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindContent
+
+instance IsLabel "reorder" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindReorder
+
+instance IsLabel "popup" ThemeTransitionKind where
+  fromLabel = ThemeTransitionKindPopup
+
 data TickPlacement
   = TickPlacementInline
   | TickPlacementTopLeft
@@ -632,412 +1231,495 @@ instance XEnum TickPlacement where
   toC TickPlacementOutside = #{const XTK_TICK_OUTSIDE}
   toC TickPlacementNone = #{const XTK_TICK_NONE}
 
+instance IsLabel "inline" TickPlacement where
+  fromLabel = TickPlacementInline
+
+instance IsLabel "topLeft" TickPlacement where
+  fromLabel = TickPlacementTopLeft
+
+instance IsLabel "bottomRight" TickPlacement where
+  fromLabel = TickPlacementBottomRight
+
+instance IsLabel "outside" TickPlacement where
+  fromLabel = TickPlacementOutside
+
+instance IsLabel "none" TickPlacement where
+  fromLabel = TickPlacementNone
+
+data TitleBarSlot
+  = TitleBarSlotLeftHeader
+  | TitleBarSlotContent
+  | TitleBarSlotRightHeader
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TitleBarSlot where
+  toC TitleBarSlotLeftHeader = #{const XTK_TITLE_BAR_SLOT_LEFT_HEADER}
+  toC TitleBarSlotContent = #{const XTK_TITLE_BAR_SLOT_CONTENT}
+  toC TitleBarSlotRightHeader = #{const XTK_TITLE_BAR_SLOT_RIGHT_HEADER}
+
+instance IsLabel "leftHeader" TitleBarSlot where
+  fromLabel = TitleBarSlotLeftHeader
+
+instance IsLabel "content" TitleBarSlot where
+  fromLabel = TitleBarSlotContent
+
+instance IsLabel "rightHeader" TitleBarSlot where
+  fromLabel = TitleBarSlotRightHeader
+
+data TreeSelMode
+  = TreeSelModeSingle
+  | TreeSelModeNone
+  | TreeSelModeMultiple
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TreeSelMode where
+  toC TreeSelModeSingle = #{const XTK_TREE_SELECT_SINGLE}
+  toC TreeSelModeNone = #{const XTK_TREE_SELECT_NONE}
+  toC TreeSelModeMultiple = #{const XTK_TREE_SELECT_MULTIPLE}
+
+instance IsLabel "single" TreeSelMode where
+  fromLabel = TreeSelModeSingle
+
+instance IsLabel "none" TreeSelMode where
+  fromLabel = TreeSelModeNone
+
+instance IsLabel "multiple" TreeSelMode where
+  fromLabel = TreeSelModeMultiple
+
 data Container
 
-container :: [Attr Container msg] -> [El msg] -> El msg
-container = element #{const XTK_CTRL_CONTAINER}
-
-data Text
-
-text :: [Attr Text msg] -> [El msg] -> El msg
-text = element #{const XTK_CTRL_TEXT}
+data TextBlock
 
 data Button
 
-button :: [Attr Button msg] -> [El msg] -> El msg
-button = element #{const XTK_CTRL_BUTTON}
-
 data Toggle
-
-toggle :: [Attr Toggle msg] -> [El msg] -> El msg
-toggle = element #{const XTK_CTRL_TOGGLE}
 
 data Checkbox
 
-checkbox :: [Attr Checkbox msg] -> [El msg] -> El msg
-checkbox = element #{const XTK_CTRL_CHECKBOX}
-
 data Radio
-
-radio :: [Attr Radio msg] -> [El msg] -> El msg
-radio = element #{const XTK_CTRL_RADIO}
 
 data Switch
 
-switch :: [Attr Switch msg] -> [El msg] -> El msg
-switch = element #{const XTK_CTRL_SWITCH}
-
 data Slider
-
-slider :: [Attr Slider msg] -> [El msg] -> El msg
-slider = element #{const XTK_CTRL_SLIDER}
 
 data Textbox
 
-textbox :: [Attr Textbox msg] -> [El msg] -> El msg
-textbox = element #{const XTK_CTRL_TEXTBOX}
-
 data Scroll
-
-scroll :: [Attr Scroll msg] -> [El msg] -> El msg
-scroll = element #{const XTK_CTRL_SCROLL}
 
 data Image
 
-image :: [Attr Image msg] -> [El msg] -> El msg
-image = element #{const XTK_CTRL_IMAGE}
-
 data Progress
-
-progress :: [Attr Progress msg] -> [El msg] -> El msg
-progress = element #{const XTK_CTRL_PROGRESS}
 
 data List
 
-list :: [Attr List msg] -> [El msg] -> El msg
-list = element #{const XTK_CTRL_LIST}
-
 data Tab
-
-tab :: [Attr Tab msg] -> [El msg] -> El msg
-tab = element #{const XTK_CTRL_TAB}
 
 data Card
 
-card :: [Attr Card msg] -> [El msg] -> El msg
-card = element #{const XTK_CTRL_CARD}
-
 data Divider
-
-divider :: [Attr Divider msg] -> [El msg] -> El msg
-divider = element #{const XTK_CTRL_DIVIDER}
 
 data Canvas
 
-canvas :: [Attr Canvas msg] -> [El msg] -> El msg
-canvas = element #{const XTK_CTRL_CANVAS}
-
 data Password
-
-password :: [Attr Password msg] -> [El msg] -> El msg
-password = element #{const XTK_CTRL_PASSWORD}
 
 data Number
 
-number :: [Attr Number msg] -> [El msg] -> El msg
-number = element #{const XTK_CTRL_NUMBER}
-
 data Link
-
-link :: [Attr Link msg] -> [El msg] -> El msg
-link = element #{const XTK_CTRL_LINK}
 
 data Repeat
 
-repeat :: [Attr Repeat msg] -> [El msg] -> El msg
-repeat = element #{const XTK_CTRL_REPEAT}
-
 data Progressring
-
-progressring :: [Attr Progressring msg] -> [El msg] -> El msg
-progressring = element #{const XTK_CTRL_PROGRESSRING}
 
 data Badge
 
-badge :: [Attr Badge msg] -> [El msg] -> El msg
-badge = element #{const XTK_CTRL_BADGE}
-
 data Tooltip
-
-tooltip :: [Attr Tooltip msg] -> [El msg] -> El msg
-tooltip = element #{const XTK_CTRL_TOOLTIP}
 
 data Flyout
 
-flyout :: [Attr Flyout msg] -> [El msg] -> El msg
-flyout = element #{const XTK_CTRL_FLYOUT}
-
 data Menufly
-
-menufly :: [Attr Menufly msg] -> [El msg] -> El msg
-menufly = element #{const XTK_CTRL_MENUFLY}
 
 data Dropdown
 
-dropdown :: [Attr Dropdown msg] -> [El msg] -> El msg
-dropdown = element #{const XTK_CTRL_DROPDOWN}
-
 data Split
-
-split :: [Attr Split msg] -> [El msg] -> El msg
-split = element #{const XTK_CTRL_SPLIT}
 
 data Combo
 
-combo :: [Attr Combo msg] -> [El msg] -> El msg
-combo = element #{const XTK_CTRL_COMBO}
-
 data Expander
-
-expander :: [Attr Expander msg] -> [El msg] -> El msg
-expander = element #{const XTK_CTRL_EXPANDER}
 
 data Exphead
 
-exphead :: [Attr Exphead msg] -> [El msg] -> El msg
-exphead = element #{const XTK_CTRL_EXPHEAD}
-
 data Expbody
-
-expbody :: [Attr Expbody msg] -> [El msg] -> El msg
-expbody = element #{const XTK_CTRL_EXPBODY}
 
 data Infobar
 
-infobar :: [Attr Infobar msg] -> [El msg] -> El msg
-infobar = element #{const XTK_CTRL_INFOBAR}
-
 data Dialog
-
-dialog :: [Attr Dialog msg] -> [El msg] -> El msg
-dialog = element #{const XTK_CTRL_DIALOG}
 
 data Dialogbody
 
-dialogbody :: [Attr Dialogbody msg] -> [El msg] -> El msg
-dialogbody = element #{const XTK_CTRL_DIALOGBODY}
-
 data Menubar
-
-menubar :: [Attr Menubar msg] -> [El msg] -> El msg
-menubar = element #{const XTK_CTRL_MENUBAR}
 
 data Menuitem
 
-menuitem :: [Attr Menuitem msg] -> [El msg] -> El msg
-menuitem = element #{const XTK_CTRL_MENUITEM}
-
 data Nav
-
-nav :: [Attr Nav msg] -> [El msg] -> El msg
-nav = element #{const XTK_CTRL_NAV}
 
 data Navitem
 
-navitem :: [Attr Navitem msg] -> [El msg] -> El msg
-navitem = element #{const XTK_CTRL_NAVITEM}
-
 data Tabs
-
-tabs :: [Attr Tabs msg] -> [El msg] -> El msg
-tabs = element #{const XTK_CTRL_TABS}
 
 data Tabitem
 
-tabitem :: [Attr Tabitem msg] -> [El msg] -> El msg
-tabitem = element #{const XTK_CTRL_TABITEM}
-
 data Listitem
-
-listitem :: [Attr Listitem msg] -> [El msg] -> El msg
-listitem = element #{const XTK_CTRL_LISTITEM}
 
 data Listbox
 
-listbox :: [Attr Listbox msg] -> [El msg] -> El msg
-listbox = element #{const XTK_CTRL_LISTBOX}
-
 data Gridview
-
-gridview :: [Attr Gridview msg] -> [El msg] -> El msg
-gridview = element #{const XTK_CTRL_GRIDVIEW}
 
 data Repeater
 
-repeater :: [Attr Repeater msg] -> [El msg] -> El msg
-repeater = element #{const XTK_CTRL_REPEATER}
-
 data Itemsview
-
-itemsview :: [Attr Itemsview msg] -> [El msg] -> El msg
-itemsview = element #{const XTK_CTRL_ITEMSVIEW}
 
 data Flip
 
-flip :: [Attr Flip msg] -> [El msg] -> El msg
-flip = element #{const XTK_CTRL_FLIP}
-
 data Pips
-
-pips :: [Attr Pips msg] -> [El msg] -> El msg
-pips = element #{const XTK_CTRL_PIPS}
 
 data Suggest
 
-suggest :: [Attr Suggest msg] -> [El msg] -> El msg
-suggest = element #{const XTK_CTRL_SUGGEST}
-
 data Togglesplit
-
-togglesplit :: [Attr Togglesplit msg] -> [El msg] -> El msg
-togglesplit = element #{const XTK_CTRL_TOGGLESPLIT}
 
 data Radiogroup
 
-radiogroup :: [Attr Radiogroup msg] -> [El msg] -> El msg
-radiogroup = element #{const XTK_CTRL_RADIOGROUP}
-
 data Rating
-
-rating :: [Attr Rating msg] -> [El msg] -> El msg
-rating = element #{const XTK_CTRL_RATING}
 
 data Selector
 
-selector :: [Attr Selector msg] -> [El msg] -> El msg
-selector = element #{const XTK_CTRL_SELECTOR}
-
 data Selectoritem
-
-selectoritem :: [Attr Selectoritem msg] -> [El msg] -> El msg
-selectoritem = element #{const XTK_CTRL_SELECTORITEM}
 
 data Breadcrumb
 
-breadcrumb :: [Attr Breadcrumb msg] -> [El msg] -> El msg
-breadcrumb = element #{const XTK_CTRL_BREADCRUMB}
-
 data Crumb
-
-crumb :: [Attr Crumb msg] -> [El msg] -> El msg
-crumb = element #{const XTK_CTRL_CRUMB}
 
 data Teachtip
 
-teachtip :: [Attr Teachtip msg] -> [El msg] -> El msg
-teachtip = element #{const XTK_CTRL_TEACHTIP}
-
 data Tree
-
-tree :: [Attr Tree msg] -> [El msg] -> El msg
-tree = element #{const XTK_CTRL_TREE}
 
 data Treeitem
 
-treeitem :: [Attr Treeitem msg] -> [El msg] -> El msg
-treeitem = element #{const XTK_CTRL_TREEITEM}
-
 data Refresh
-
-refresh :: [Attr Refresh msg] -> [El msg] -> El msg
-refresh = element #{const XTK_CTRL_REFRESH}
 
 data Avatar
 
-avatar :: [Attr Avatar msg] -> [El msg] -> El msg
-avatar = element #{const XTK_CTRL_AVATAR}
-
 data Pager
-
-pager :: [Attr Pager msg] -> [El msg] -> El msg
-pager = element #{const XTK_CTRL_PAGER}
 
 data Splitview
 
-splitview :: [Attr Splitview msg] -> [El msg] -> El msg
-splitview = element #{const XTK_CTRL_SPLITVIEW}
-
 data Splitpane
-
-splitpane :: [Attr Splitpane msg] -> [El msg] -> El msg
-splitpane = element #{const XTK_CTRL_SPLITPANE}
 
 data Splitbody
 
-splitbody :: [Attr Splitbody msg] -> [El msg] -> El msg
-splitbody = element #{const XTK_CTRL_SPLITBODY}
-
 data Titlebar
-
-titlebar :: [Attr Titlebar msg] -> [El msg] -> El msg
-titlebar = element #{const XTK_CTRL_TITLEBAR}
 
 data Scrollbar
 
-scrollbar :: [Attr Scrollbar msg] -> [El msg] -> El msg
-scrollbar = element #{const XTK_CTRL_SCROLLBAR}
-
 data Looping
-
-looping :: [Attr Looping msg] -> [El msg] -> El msg
-looping = element #{const XTK_CTRL_LOOPING}
 
 data Datepicker
 
-datepicker :: [Attr Datepicker msg] -> [El msg] -> El msg
-datepicker = element #{const XTK_CTRL_DATEPICKER}
-
 data Timepicker
-
-timepicker :: [Attr Timepicker msg] -> [El msg] -> El msg
-timepicker = element #{const XTK_CTRL_TIMEPICKER}
 
 data Calendar
 
-calendar :: [Attr Calendar msg] -> [El msg] -> El msg
-calendar = element #{const XTK_CTRL_CALENDAR}
-
 data Colorpicker
-
-colorpicker :: [Attr Colorpicker msg] -> [El msg] -> El msg
-colorpicker = element #{const XTK_CTRL_COLORPICKER}
 
 data Colheader
 
-colheader :: [Attr Colheader msg] -> [El msg] -> El msg
-colheader = element #{const XTK_CTRL_COLHEADER}
-
 data Colitem
-
-colitem :: [Attr Colitem msg] -> [El msg] -> El msg
-colitem = element #{const XTK_CTRL_COLITEM}
 
 data Commandbar
 
-commandbar :: [Attr Commandbar msg] -> [El msg] -> El msg
-commandbar = element #{const XTK_CTRL_COMMANDBAR}
-
 data Appbarbutton
-
-appbarbutton :: [Attr Appbarbutton msg] -> [El msg] -> El msg
-appbarbutton = element #{const XTK_CTRL_APPBARBUTTON}
 
 data Appbartoggle
 
-appbartoggle :: [Attr Appbartoggle msg] -> [El msg] -> El msg
-appbartoggle = element #{const XTK_CTRL_APPBARTOGGLE}
-
 data Appbarsep
-
-appbarsep :: [Attr Appbarsep msg] -> [El msg] -> El msg
-appbarsep = element #{const XTK_CTRL_APPBARSEP}
 
 data Groupheader
 
-groupheader :: [Attr Groupheader msg] -> [El msg] -> El msg
-groupheader = element #{const XTK_CTRL_GROUPHEADER}
-
 data Navslot
-
-navslot :: [Attr Navslot msg] -> [El msg] -> El msg
-navslot = element #{const XTK_CTRL_NAVSLOT}
 
 data Frame
 
-frame :: [Attr Frame msg] -> [El msg] -> El msg
-frame = element #{const XTK_CTRL_FRAME}
-
 data Fonticon
 
-fonticon :: [Attr Fonticon msg] -> [El msg] -> El msg
-fonticon = element #{const XTK_CTRL_FONTICON}
+container :: [Attr Container msg] -> [El msg] -> El msg
+container as ks = element #{const XTK_CTRL_CONTAINER} as ks
+
+text :: T.Text -> [Attr TextBlock msg] -> El msg
+text t as = element #{const XTK_CTRL_TEXT} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+button :: T.Text -> [Attr Button msg] -> El msg
+button t as = element #{const XTK_CTRL_BUTTON} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+toggle :: T.Text -> [Attr Toggle msg] -> El msg
+toggle t as = element #{const XTK_CTRL_TOGGLE} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+checkbox :: T.Text -> [Attr Checkbox msg] -> El msg
+checkbox t as = element #{const XTK_CTRL_CHECKBOX} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+radio :: T.Text -> [Attr Radio msg] -> El msg
+radio t as = element #{const XTK_CTRL_RADIO} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+toggleswitch :: [Attr Switch msg] -> El msg
+toggleswitch as = element #{const XTK_CTRL_SWITCH} as []
+
+slider :: [Attr Slider msg] -> El msg
+slider as = element #{const XTK_CTRL_SLIDER} as []
+
+textbox :: T.Text -> [Attr Textbox msg] -> El msg
+textbox t as = element #{const XTK_CTRL_TEXTBOX} (prop #{const XTK_PROP_PLACEHOLDER} (VStr t) : as) []
+
+scroll :: [Attr Scroll msg] -> [El msg] -> El msg
+scroll as ks = element #{const XTK_CTRL_SCROLL} (prop #{const XTK_PROP_FILL} (VBool P.True) : prop #{const XTK_PROP_ALIGN_ITEMS} (VEnum #{const XENT_FLEX_ALIGN_STRETCH}) : as) ks
+
+image :: [Attr Image msg] -> El msg
+image as = element #{const XTK_CTRL_IMAGE} as []
+
+progress :: [Attr Progress msg] -> El msg
+progress as = element #{const XTK_CTRL_PROGRESS} as []
+
+list :: [Attr List msg] -> [El msg] -> El msg
+list as ks = element #{const XTK_CTRL_LIST} as ks
+
+tab :: [Attr Tab msg] -> El msg
+tab as = element #{const XTK_CTRL_TAB} as []
+
+card :: [Attr Card msg] -> [El msg] -> El msg
+card as ks = element #{const XTK_CTRL_CARD} (prop #{const XTK_PROP_FILL} (VBool P.False) : as) ks
+
+divider :: [Attr Divider msg] -> El msg
+divider as = element #{const XTK_CTRL_DIVIDER} as []
+
+canvas :: [Attr Canvas msg] -> [El msg] -> El msg
+canvas as ks = element #{const XTK_CTRL_CANVAS} as ks
+
+password :: T.Text -> [Attr Password msg] -> El msg
+password t as = element #{const XTK_CTRL_PASSWORD} (prop #{const XTK_PROP_PLACEHOLDER} (VStr t) : as) []
+
+number :: [Attr Number msg] -> El msg
+number as = element #{const XTK_CTRL_NUMBER} as []
+
+link :: T.Text -> [Attr Link msg] -> El msg
+link t as = element #{const XTK_CTRL_LINK} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+repeat :: T.Text -> [Attr Repeat msg] -> El msg
+repeat t as = element #{const XTK_CTRL_REPEAT} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+progressring :: [Attr Progressring msg] -> El msg
+progressring as = element #{const XTK_CTRL_PROGRESSRING} as []
+
+badge :: [Attr Badge msg] -> El msg
+badge as = element #{const XTK_CTRL_BADGE} as []
+
+tooltip :: [Attr Tooltip msg] -> [El msg] -> El msg
+tooltip as ks = element #{const XTK_CTRL_TOOLTIP} as ks
+
+flyout :: [Attr Flyout msg] -> [El msg] -> El msg
+flyout as ks = element #{const XTK_CTRL_FLYOUT} as ks
+
+menufly :: [Attr Menufly msg] -> [El msg] -> El msg
+menufly as ks = element #{const XTK_CTRL_MENUFLY} as ks
+
+dropdown :: T.Text -> [Attr Dropdown msg] -> [El msg] -> El msg
+dropdown t as ks = element #{const XTK_CTRL_DROPDOWN} (prop #{const XTK_PROP_TEXT} (VStr t) : as) (case ks of { [] -> []; _ -> [element #{const XTK_CTRL_MENUFLY} [] ks] })
+
+split :: T.Text -> [Attr Split msg] -> [El msg] -> El msg
+split t as ks = element #{const XTK_CTRL_SPLIT} (prop #{const XTK_PROP_TEXT} (VStr t) : as) (case ks of { [] -> []; _ -> [element #{const XTK_CTRL_MENUFLY} [] ks] })
+
+combo :: T.Text -> [Attr Combo msg] -> El msg
+combo t as = element #{const XTK_CTRL_COMBO} (prop #{const XTK_PROP_PLACEHOLDER} (VStr t) : as) []
+
+expander :: T.Text -> [Attr Expander msg] -> [El msg] -> El msg
+expander t as ks = element #{const XTK_CTRL_EXPANDER} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+exphead :: [Attr Exphead msg] -> [El msg] -> El msg
+exphead as ks = element #{const XTK_CTRL_EXPHEAD} as ks
+
+expbody :: [Attr Expbody msg] -> [El msg] -> El msg
+expbody as ks = element #{const XTK_CTRL_EXPBODY} as ks
+
+infobar :: T.Text -> [Attr Infobar msg] -> El msg
+infobar t as = element #{const XTK_CTRL_INFOBAR} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+dialog :: T.Text -> [Attr Dialog msg] -> [El msg] -> El msg
+dialog t as ks = element #{const XTK_CTRL_DIALOG} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+dialogbody :: [Attr Dialogbody msg] -> [El msg] -> El msg
+dialogbody as ks = element #{const XTK_CTRL_DIALOGBODY} as ks
+
+menubar :: [Attr Menubar msg] -> [El msg] -> El msg
+menubar as ks = element #{const XTK_CTRL_MENUBAR} as ks
+
+menuitem :: T.Text -> [Attr Menuitem msg] -> [El msg] -> El msg
+menuitem t as ks = element #{const XTK_CTRL_MENUITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+nav :: [Attr Nav msg] -> [El msg] -> El msg
+nav as ks = element #{const XTK_CTRL_NAV} as ks
+
+navitem :: T.Text -> [Attr Navitem msg] -> [El msg] -> El msg
+navitem t as ks = element #{const XTK_CTRL_NAVITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+tabs :: [Attr Tabs msg] -> [El msg] -> El msg
+tabs as ks = element #{const XTK_CTRL_TABS} as ks
+
+tabitem :: T.Text -> [Attr Tabitem msg] -> [El msg] -> El msg
+tabitem t as ks = element #{const XTK_CTRL_TABITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+listitem :: [Attr Listitem msg] -> [El msg] -> El msg
+listitem as ks = element #{const XTK_CTRL_LISTITEM} as ks
+
+listbox :: [Attr Listbox msg] -> [El msg] -> El msg
+listbox as ks = element #{const XTK_CTRL_LISTBOX} as ks
+
+gridview :: [Attr Gridview msg] -> [El msg] -> El msg
+gridview as ks = element #{const XTK_CTRL_GRIDVIEW} as ks
+
+repeater :: [Attr Repeater msg] -> [El msg] -> El msg
+repeater as ks = element #{const XTK_CTRL_REPEATER} as ks
+
+itemsview :: [Attr Itemsview msg] -> [El msg] -> El msg
+itemsview as ks = element #{const XTK_CTRL_ITEMSVIEW} as ks
+
+flip :: [Attr Flip msg] -> [El msg] -> El msg
+flip as ks = element #{const XTK_CTRL_FLIP} as ks
+
+pips :: [Attr Pips msg] -> El msg
+pips as = element #{const XTK_CTRL_PIPS} as []
+
+suggest :: T.Text -> [Attr Suggest msg] -> El msg
+suggest t as = element #{const XTK_CTRL_SUGGEST} (prop #{const XTK_PROP_PLACEHOLDER} (VStr t) : as) []
+
+togglesplit :: T.Text -> [Attr Togglesplit msg] -> [El msg] -> El msg
+togglesplit t as ks = element #{const XTK_CTRL_TOGGLESPLIT} (prop #{const XTK_PROP_TEXT} (VStr t) : as) (case ks of { [] -> []; _ -> [element #{const XTK_CTRL_MENUFLY} [] ks] })
+
+radiogroup :: [Attr Radiogroup msg] -> [El msg] -> El msg
+radiogroup as ks = element #{const XTK_CTRL_RADIOGROUP} as ks
+
+rating :: [Attr Rating msg] -> El msg
+rating as = element #{const XTK_CTRL_RATING} as []
+
+selector :: [Attr Selector msg] -> [El msg] -> El msg
+selector as ks = element #{const XTK_CTRL_SELECTOR} as ks
+
+selectoritem :: T.Text -> [Attr Selectoritem msg] -> El msg
+selectoritem t as = element #{const XTK_CTRL_SELECTORITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+breadcrumb :: [Attr Breadcrumb msg] -> [El msg] -> El msg
+breadcrumb as ks = element #{const XTK_CTRL_BREADCRUMB} as ks
+
+crumb :: T.Text -> [Attr Crumb msg] -> El msg
+crumb t as = element #{const XTK_CTRL_CRUMB} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+teachtip :: T.Text -> [Attr Teachtip msg] -> [El msg] -> El msg
+teachtip t as ks = element #{const XTK_CTRL_TEACHTIP} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+tree :: [Attr Tree msg] -> [El msg] -> El msg
+tree as ks = element #{const XTK_CTRL_TREE} as ks
+
+treeitem :: T.Text -> [Attr Treeitem msg] -> [El msg] -> El msg
+treeitem t as ks = element #{const XTK_CTRL_TREEITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+refresh :: [Attr Refresh msg] -> [El msg] -> El msg
+refresh as ks = element #{const XTK_CTRL_REFRESH} as ks
+
+avatar :: [Attr Avatar msg] -> El msg
+avatar as = element #{const XTK_CTRL_AVATAR} as []
+
+pager :: [Attr Pager msg] -> El msg
+pager as = element #{const XTK_CTRL_PAGER} as []
+
+splitview :: [Attr Splitview msg] -> [El msg] -> El msg
+splitview as ks = element #{const XTK_CTRL_SPLITVIEW} as ks
+
+splitpane :: [Attr Splitpane msg] -> [El msg] -> El msg
+splitpane as ks = element #{const XTK_CTRL_SPLITPANE} as ks
+
+splitbody :: [Attr Splitbody msg] -> [El msg] -> El msg
+splitbody as ks = element #{const XTK_CTRL_SPLITBODY} as ks
+
+titlebar :: T.Text -> [Attr Titlebar msg] -> [El msg] -> El msg
+titlebar t as ks = element #{const XTK_CTRL_TITLEBAR} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+scrollbar :: [Attr Scrollbar msg] -> El msg
+scrollbar as = element #{const XTK_CTRL_SCROLLBAR} as []
+
+looping :: [Attr Looping msg] -> El msg
+looping as = element #{const XTK_CTRL_LOOPING} as []
+
+datepicker :: [Attr Datepicker msg] -> El msg
+datepicker as = element #{const XTK_CTRL_DATEPICKER} as []
+
+timepicker :: [Attr Timepicker msg] -> El msg
+timepicker as = element #{const XTK_CTRL_TIMEPICKER} as []
+
+calendar :: [Attr Calendar msg] -> El msg
+calendar as = element #{const XTK_CTRL_CALENDAR} as []
+
+colorpicker :: [Attr Colorpicker msg] -> El msg
+colorpicker as = element #{const XTK_CTRL_COLORPICKER} as []
+
+colheader :: [Attr Colheader msg] -> [El msg] -> El msg
+colheader as ks = element #{const XTK_CTRL_COLHEADER} as ks
+
+colitem :: T.Text -> [Attr Colitem msg] -> El msg
+colitem t as = element #{const XTK_CTRL_COLITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+commandbar :: [Attr Commandbar msg] -> [El msg] -> El msg
+commandbar as ks = element #{const XTK_CTRL_COMMANDBAR} as ks
+
+appbarbutton :: T.Text -> [Attr Appbarbutton msg] -> El msg
+appbarbutton t as = element #{const XTK_CTRL_APPBARBUTTON} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+appbartoggle :: T.Text -> [Attr Appbartoggle msg] -> El msg
+appbartoggle t as = element #{const XTK_CTRL_APPBARTOGGLE} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+appbarsep :: [Attr Appbarsep msg] -> El msg
+appbarsep as = element #{const XTK_CTRL_APPBARSEP} as []
+
+groupheader :: [Attr Groupheader msg] -> El msg
+groupheader as = element #{const XTK_CTRL_GROUPHEADER} as []
+
+navslot :: [Attr Navslot msg] -> [El msg] -> El msg
+navslot as ks = element #{const XTK_CTRL_NAVSLOT} as ks
+
+frame :: [Attr Frame msg] -> [El msg] -> El msg
+frame as ks = element #{const XTK_CTRL_FRAME} as ks
+
+fonticon :: T.Text -> [Attr Fonticon msg] -> El msg
+fonticon t as = element #{const XTK_CTRL_FONTICON} (prop #{const XTK_PROP_ICON} (VStr t) : as) []
+
+row :: [Attr Container msg] -> [El msg] -> El msg
+row as ks = element #{const XTK_CTRL_CONTAINER} (prop #{const XTK_PROP_ORIENTATION} (VEnum #{const XTK_STACK_ROW}) : prop #{const XTK_PROP_FILL} (VBool P.False) : as) ks
+
+column :: [Attr Container msg] -> [El msg] -> El msg
+column as ks = element #{const XTK_CTRL_CONTAINER} (prop #{const XTK_PROP_ORIENTATION} (VEnum #{const XTK_STACK_COLUMN}) : prop #{const XTK_PROP_FILL} (VBool P.False) : as) ks
+
+iconbutton :: [Attr Button msg] -> El msg
+iconbutton as = element #{const XTK_CTRL_BUTTON} as []
+
+icontoggle :: [Attr Toggle msg] -> El msg
+icontoggle as = element #{const XTK_CTRL_TOGGLE} as []
+
+iconappbarbutton :: [Attr Appbarbutton msg] -> El msg
+iconappbarbutton as = element #{const XTK_CTRL_APPBARBUTTON} as []
+
+iconappbartoggle :: [Attr Appbartoggle msg] -> El msg
+iconappbartoggle as = element #{const XTK_CTRL_APPBARTOGGLE} as []
+
+menusep :: El msg
+menusep = element #{const XTK_CTRL_MENUITEM} [] []
+
+radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg
+radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)
+  where
+    hd P.Nothing = []
+    hd (P.Just h) = [text h []]
+    one t = radio t []

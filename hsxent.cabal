@@ -43,7 +43,7 @@ common shared
 library
   import:           shared
   hs-source-dirs:   src
-  exposed-modules:  Xent, Xent.Attr, Xent.Controls, Xent.FFI, Xent.Hot, Xent.Runtime
+  exposed-modules:  Xent, Xent.A11y, Xent.Attr, Xent.Controls, Xent.FFI, Xent.Hot, Xent.Prelude, Xent.Runtime
   build-depends:    directory >=1.3 && <1.4, time >=1.9 && <1.15
   c-sources:        cbits/shim.c
   cc-options:       -std=c17
@@ -72,4 +72,75 @@ executable virtual-list
   import:         shared
   main-is:        examples/virtual_list.hs
   build-depends:  hsxent
+  ghc-options:    -threaded -optl-mwindows
+
+executable navigation
+  import:         shared
+  main-is:        examples/navigation.hs
+  build-depends:  hsxent, text
+  ghc-options:    -threaded -optl-mwindows
+
+executable gallery
+  import:         shared
+  main-is:        Main.hs
+  hs-source-dirs: examples/gallery
+  other-modules:
+    Common
+    GalleryPages
+    Backdrop
+    Assets
+    Pages.Def
+    Pages.Home
+    Pages.Settings
+    Pages.All
+    Pages.Autosuggest
+    Pages.Badge
+    Pages.Breadcrumb
+    Pages.Button
+    Pages.Calendar
+    Pages.Checkbox
+    Pages.ColorPicker
+    Pages.Combo
+    Pages.Commandbar
+    Pages.DatePicker
+    Pages.Details
+    Pages.Dialog
+    Pages.DragDrop
+    Pages.Expander
+    Pages.Flipview
+    Pages.Gridview
+    Pages.Image
+    Pages.Infobar
+    Pages.ItemsView
+    Pages.Listbox
+    Pages.Listview
+    Pages.Looping
+    Pages.Materials
+    Pages.Menus
+    Pages.Motion
+    Pages.NavigationView
+    Pages.Numberbox
+    Pages.Pager
+    Pages.PersonPicture
+    Pages.Progress
+    Pages.PullRefresh
+    Pages.Radio
+    Pages.RadioButtons
+    Pages.Rating
+    Pages.ScrollBar
+    Pages.SelectorBar
+    Pages.Slider
+    Pages.Split
+    Pages.SplitView
+    Pages.Tabview
+    Pages.TeachingTip
+    Pages.Textbox
+    Pages.TimePicker
+    Pages.TitleBar
+    Pages.Toggle
+    Pages.ToggleSplit
+    Pages.Tooltip
+    Pages.TreeView
+    Pages.Typography
+  build-depends:  hsxent, text, containers, directory
   ghc-options:    -threaded -optl-mwindows

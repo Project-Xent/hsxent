@@ -1,11 +1,13 @@
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedLabels #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 import qualified Data.Text as T
 import GHC.Generics (Generic)
-import qualified Xent as X
-import qualified Xent.Attr as A
 import qualified Xent.Hot as H
+import Xent.Prelude
 
 data Msg = Inc | Dec | Reset
 
@@ -18,22 +20,20 @@ update Inc m = m {count = count m + 1}
 update Dec m = m {count = count m - 1}
 update Reset _ = Model 0
 
-view :: Model -> X.El Msg
+view :: Model -> El Msg
 view m =
-  X.container
-    [A.dir X.StackDirectionColumn, A.grow 1, A.gap 16, A.pl 32, A.pt 32, A.pr 32, A.pb 32, A.items X.FlexAlignStart]
-    [ X.text [A.text (T.pack "Counter"), A.fontsize 28, A.fontweight X.FontWeightSemiBold] []
-    , X.text [A.text (T.pack ("Value: " ++ show (count m))), A.fontsize 20] []
-    , X.container
-        [A.dir X.StackDirectionRow, A.gap 8, A.items X.FlexAlignCenter]
-        [ X.button [A.text (T.pack "−"), A.w 48, A.onInvoke Dec] []
-        , X.button [A.text (T.pack "+"), A.w 48, A.style X.ButtonStyleAccent, A.onInvoke Inc] []
-        , X.button [A.text (T.pack "Reset"), A.style X.ButtonStyleSubtle, A.onInvoke Reset] []
+  column [grow 1, gap 16, p 32, items #start]
+    [ text "Counter" [fontsize 28, fontweight #semiBold]
+    , text ("Value: " <> T.pack (show (count m))) [fontsize 20]
+    , row [gap 8, items #center]
+        [ button "−" [w 48, onInvoke Dec]
+        , button "+" [w 48, style #accent, onInvoke Inc]
+        , button "Reset" [style #subtle, onInvoke Reset]
         ]
     ]
 
 app :: H.App Model Msg
-app = H.App X.defaultWindow {X.title = "hsxent counter"} (Model 0) update view
+app = H.App defaultWindow {title = "hsxent counter"} (Model 0) update view
 
 main :: IO ()
 main = H.runApp app

@@ -1,0 +1,63 @@
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedLabels #-}
+{-# LANGUAGE OverloadedStrings #-}
+
+module Pages.Tabview (page) where
+
+import qualified Data.List as L
+import Common
+import qualified Prelude as P
+import Pages.Def
+import Xent.Prelude
+import Xent.Attr (addvisible)
+
+data State = State {tabIds :: [Int], nextId :: Int, tabSel :: Int}
+
+data Msg = Select Int | Close Int | Add
+
+maxTabs :: Int
+maxTabs = 8
+
+selectionAfterClose :: State -> Int -> Int
+selectionAfterClose s index
+  | count == 1 = -1
+  | cur > index = tabSel s - 1
+  | cur /= index = tabSel s
+  | index < count - 1 = index
+  | otherwise = count - 2
+  where
+    count = length (tabIds s)
+    cur = P.max 0 (tabSel s)
+
+update :: Msg -> State -> State
+update (Select i) s = s {tabSel = i}
+update (Close i) s
+  | i >= 0 && i < length (tabIds s) = s {tabIds = L.take i (tabIds s) ++ L.drop (i + 1) (tabIds s), tabSel = selectionAfterClose s i}
+  | otherwise = s
+update Add s
+  | length (tabIds s) >= maxTabs = s
+  | otherwise = s {tabIds = tabIds s ++ [nextId s], nextId = nextId s + 1, tabSel = length (tabIds s)}
+
+view :: State -> El Msg
+view s =
+  column
+    [gap 20, items #stretch]
+    [ pageHeader "TabView" "Tabs live in the model: selection, close, and add update the retained control."
+    , example "A TabView with closable tabs and an add button." $
+        tabs
+          [h 280, items [(Just "OpenFile", "Document " <> shown i) | i <- tabIds s], sel cur, addvisible True, onSelect Select, onClose Close, onInvoke Add]
+          content
+    ]
+  where
+    cur = if tabSel s >= 0 && tabSel s < length (tabIds s) then tabSel s else 0
+    content =
+      [ column
+          [gap 8, p 16]
+          [ text ("Document " <> shown (tabIds s !! cur)) [fontsize 20, fontweight #semiBold]
+          , text "This page is a function of the model's selection — the same view subtree follows it." [fontsize 13]
+          ]
+      | not (null (tabIds s))
+      ]
+
+page :: PageDef
+page = PageDef (State [1, 2, 3] 4 0) update view

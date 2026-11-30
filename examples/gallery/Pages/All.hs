@@ -1,0 +1,108 @@
+module Pages.All (registry) where
+
+import qualified Data.Map.Strict as M
+import GalleryPages (Page (..))
+import Pages.Def (PageDef)
+import qualified Pages.Autosuggest
+import qualified Pages.Badge
+import qualified Pages.Breadcrumb
+import qualified Pages.Button
+import qualified Pages.Calendar
+import qualified Pages.Checkbox
+import qualified Pages.ColorPicker
+import qualified Pages.Combo
+import qualified Pages.Commandbar
+import qualified Pages.DatePicker
+import qualified Pages.Details
+import qualified Pages.Dialog
+import qualified Pages.DragDrop
+import qualified Pages.Expander
+import qualified Pages.Flipview
+import qualified Pages.Gridview
+import qualified Pages.Image
+import qualified Pages.Infobar
+import qualified Pages.ItemsView
+import qualified Pages.Listbox
+import qualified Pages.Listview
+import qualified Pages.Looping
+import qualified Pages.Materials
+import qualified Pages.Menus
+import qualified Pages.Motion
+import qualified Pages.NavigationView
+import qualified Pages.Numberbox
+import qualified Pages.Pager
+import qualified Pages.PersonPicture
+import qualified Pages.Progress
+import qualified Pages.PullRefresh
+import qualified Pages.Radio
+import qualified Pages.RadioButtons
+import qualified Pages.Rating
+import qualified Pages.ScrollBar
+import qualified Pages.SelectorBar
+import qualified Pages.Slider
+import qualified Pages.Split
+import qualified Pages.SplitView
+import qualified Pages.Tabview
+import qualified Pages.TeachingTip
+import qualified Pages.Textbox
+import qualified Pages.TimePicker
+import qualified Pages.TitleBar
+import qualified Pages.Toggle
+import qualified Pages.ToggleSplit
+import qualified Pages.Tooltip
+import qualified Pages.TreeView
+import qualified Pages.Typography
+
+registry :: M.Map Page PageDef
+registry =
+  M.fromList
+    [ (PageAutosuggest, Pages.Autosuggest.page)
+    , (PageBadge, Pages.Badge.page)
+    , (PageBreadcrumb, Pages.Breadcrumb.page)
+    , (PageButton, Pages.Button.page)
+    , (PageCalendar, Pages.Calendar.page)
+    , (PageCheckbox, Pages.Checkbox.page)
+    , (PageColorPicker, Pages.ColorPicker.page)
+    , (PageCombo, Pages.Combo.page)
+    , (PageCommandbar, Pages.Commandbar.page)
+    , (PageDatePicker, Pages.DatePicker.page)
+    , (PageDetails, Pages.Details.page)
+    , (PageDialog, Pages.Dialog.page)
+    , (PageDragDrop, Pages.DragDrop.page)
+    , (PageExpander, Pages.Expander.page)
+    , (PageFlipview, Pages.Flipview.page)
+    , (PageGridview, Pages.Gridview.page)
+    , (PageImage, Pages.Image.page)
+    , (PageInfobar, Pages.Infobar.page)
+    , (PageItemsView, Pages.ItemsView.page)
+    , (PageListbox, Pages.Listbox.page)
+    , (PageListview, Pages.Listview.page)
+    , (PageLooping, Pages.Looping.page)
+    , (PageMaterials, Pages.Materials.page)
+    , (PageMenus, Pages.Menus.page)
+    , (PageMotion, Pages.Motion.page)
+    , (PageNavigationView, Pages.NavigationView.page)
+    , (PageNumberbox, Pages.Numberbox.page)
+    , (PagePager, Pages.Pager.page)
+    , (PagePersonPicture, Pages.PersonPicture.page)
+    , (PageProgress, Pages.Progress.page)
+    , (PagePullRefresh, Pages.PullRefresh.page)
+    , (PageRadio, Pages.Radio.page)
+    , (PageRadioButtons, Pages.RadioButtons.page)
+    , (PageRating, Pages.Rating.page)
+    , (PageScrollBar, Pages.ScrollBar.page)
+    , (PageSelectorBar, Pages.SelectorBar.page)
+    , (PageSlider, Pages.Slider.page)
+    , (PageSplit, Pages.Split.page)
+    , (PageSplitView, Pages.SplitView.page)
+    , (PageTabview, Pages.Tabview.page)
+    , (PageTeachingTip, Pages.TeachingTip.page)
+    , (PageTextbox, Pages.Textbox.page)
+    , (PageTimePicker, Pages.TimePicker.page)
+    , (PageTitleBar, Pages.TitleBar.page)
+    , (PageToggle, Pages.Toggle.page)
+    , (PageToggleSplit, Pages.ToggleSplit.page)
+    , (PageTooltip, Pages.Tooltip.page)
+    , (PageTreeView, Pages.TreeView.page)
+    , (PageTypography, Pages.Typography.page)
+    ]

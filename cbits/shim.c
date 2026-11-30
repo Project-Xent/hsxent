@@ -1,6 +1,8 @@
 #include <fluxent/flux_app.h>
 #include <fluxent/flux_controls.h>
 #include <fluxent/flux_host.h>
+#include <fluxent/flux_window.h>
+#include <xtk/xtk.h>
 #include <xtk/xtk_catalog.h>
 #include <xtk/xtk_scene.h>
 
@@ -22,7 +24,7 @@ static XtkValue value(int kind, int64_t i, double d, char const *s, uint32_t len
 	case XTK_VALUE_ENUM     : v.u.u32 = ( uint32_t ) i; break;
 	case XTK_VALUE_COLOR    : v.u.color.rgba = ( uint32_t ) i; break;
 	case XTK_VALUE_RESOURCE : v.u.resource = ( XtkResource ) i; break;
-	case XTK_VALUE_STRING   :
+	case XTK_VALUE_STRING :
 		v.u.string.data = ( char * ) s;
 		v.u.string.len  = len;
 		break;
@@ -37,9 +39,9 @@ XtkScene *hsx_scene_new(XtkHost *host) {
 	return scene;
 }
 
-void     hsx_scene_free(XtkScene *scene) { free(scene); }
+void    hsx_scene_free(XtkScene *scene) { free(scene); }
 
-XtkTxn  *hsx_txn_begin(XtkScene *scene) {
+XtkTxn *hsx_txn_begin(XtkScene *scene) {
 	XtkTxn *txn = malloc(sizeof(*txn));
 	if (txn && xtk_txn_begin(scene, txn)) return txn;
 	free(txn);
@@ -99,11 +101,11 @@ XtkSubId hsx_result_sub(XtkBatchResult const *result, uint32_t token) { return r
 
 FluxApp *hsx_app_create(wchar_t const *title, int width, int height, int theme, int backdrop) {
 	FluxAppCfg cfg = {
-	  .title     = title,
-	  .width     = width,
-	  .height    = height,
-	  .theme     = ( FluxThemeMode ) theme,
-	  .backdrop  = ( FluxBackdropType ) backdrop,
+	  .title    = title,
+	  .width    = width,
+	  .height   = height,
+	  .theme    = ( FluxThemeMode ) theme,
+	  .backdrop = ( FluxBackdropType ) backdrop,
 	};
 	flux_controls_all();
 	return flux_app_create(&cfg);
@@ -114,3 +116,118 @@ static void *hsx_hot_slot;
 void        *hsx_hot_get(void) { return hsx_hot_slot; }
 
 void         hsx_hot_set(void *slot) { hsx_hot_slot = slot; }
+
+bool         hsx_setitems(XtkTxn *txn, int kind, uint64_t target, char const *const *items, int count) {
+	return xtk_txn_setitems(txn, ref(kind, target), items, count);
+}
+
+bool hsx_settabs(
+  XtkTxn *txn, int kind, uint64_t target, char const *const *icons, char const *const *labels, int count
+) {
+	XtkTabDesc *tabs = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*tabs));
+	if (!tabs) return false;
+	for (int i = 0; i < count; i++) tabs [i] = (XtkTabDesc) {.icon = icons [i], .label = labels [i]};
+	bool ok = xtk_txn_settabs(txn, ref(kind, target), tabs, count);
+	free(tabs);
+	return ok;
+}
+
+bool hsx_setselitems(
+  XtkTxn *txn, int kind, uint64_t target, char const *const *texts, char const *const *icons, uint8_t const *disabled,
+  int count
+) {
+	XtkSelectorItem *items = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*items));
+	if (!items) return false;
+	for (int i = 0; i < count; i++)
+		items [i] = (XtkSelectorItem) {.text = texts [i], .icon = icons [i], .disabled = disabled [i]};
+	bool ok = xtk_txn_setselitems(txn, ref(kind, target), items, count);
+	free(items);
+	return ok;
+}
+
+bool hsx_setnav(
+  XtkTxn *txn, int kind, uint64_t target, uint32_t const *kinds, char const *const *icons, char const *const *labels,
+  int count, int titlebar, char const *title
+) {
+	XtkNavItemDesc *items = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*items));
+	if (!items) return false;
+	for (int i = 0; i < count; i++)
+		items [i] = (XtkNavItemDesc) {.kind = ( XtkNavKind ) kinds [i], .icon = icons [i], .label = labels [i]};
+	XtkNavDesc desc = {.items = items, .nitem = count, .window_title_bar = ( uint8_t ) titlebar, .app_title = title};
+	bool       ok   = xtk_txn_setnav(txn, ref(kind, target), &desc);
+	free(items);
+	return ok;
+}
+
+static FluxApp *hsx_live;
+
+void            hsx_live_set(FluxApp *app) { hsx_live = app; }
+
+bool            hsx_set_backdrop(int backdrop) {
+	if (!hsx_live) return false;
+	flux_window_setbackdrop(flux_app_window(hsx_live), backdrop);
+	return true;
+}
+
+int hsx_nav_transition(int prev, int next, int mode) {
+	return ( int ) xtk_nav_recommended_transition(prev, next, ( XtkNavPaneMode ) mode);
+}
+
+bool hsx_settree(
+  XtkTxn *txn, int kind, uint64_t target, int count, char const *const *texts, char const *const *icons,
+  uint8_t const *flags, int32_t const *depths
+) {
+	size_t n      = count > 0 ? ( size_t ) count : 1u;
+	XtkTreeNodeDesc *desc = calloc(n, sizeof(*desc));
+	int            *parent = calloc(n, sizeof(*parent));
+	int            *stack  = calloc(n, sizeof(*stack));
+	void          **owned  = calloc(n + 1u, sizeof(*owned));
+	if (!desc || !parent || !stack || !owned) {
+		free(desc);
+		free(parent);
+		free(stack);
+		free(owned);
+		return false;
+	}
+	int nowned = 0;
+	for (int i = 0; i < count; i++) {
+		int depth = depths [i];
+		parent [i] = depth > 0 ? stack [depth - 1] : -1;
+		stack [depth] = i;
+		desc [i] = (XtkTreeNodeDesc) {
+		  .text     = texts [i],
+		  .icon     = icons [i],
+		  .expanded = (flags [i] & 1u) != 0,
+		  .disabled = (flags [i] & 2u) != 0,
+		  .checked  = (flags [i] & 4u) != 0,
+		};
+	}
+	for (int i = count - 1; i >= -1; i--) {
+		int nkids = 0;
+		for (int j = i + 1; j < count; j++) nkids += parent [j] == i;
+		XtkTreeNodeDesc *kids = nkids ? calloc(( size_t ) nkids, sizeof(*kids)) : NULL;
+		int              at   = 0;
+		for (int j = i + 1; j < count && kids; j++)
+			if (parent [j] == i) kids [at++] = desc [j];
+		if (kids) owned [nowned++] = kids;
+		if (i >= 0) {
+			desc [i].children    = kids;
+			desc [i].child_count = nkids;
+		}
+		else {
+			XtkTreeDesc tree = {.roots = kids, .nroot = nkids};
+			bool        ok   = xtk_txn_settree(txn, ref(kind, target), &tree);
+			for (int k = 0; k < nowned; k++) free(owned [k]);
+			free(desc);
+			free(parent);
+			free(stack);
+			free(owned);
+			return ok;
+		}
+	}
+	return false;
+}
+
+static void hsx_redraw(void *app) { flux_app_redraw(( FluxApp * ) app); }
+
+bool        hsx_wake(FluxApp *app) { return flux_app_invoke(app, hsx_redraw, app); }

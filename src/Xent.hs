@@ -2,6 +2,7 @@ module Xent
   ( module Xent.Controls
   , El
   , Attr
+  , A11y
   , ScrollPos (..)
   , QueryEvent (..)
   , RatingEvent (..)
@@ -10,11 +11,34 @@ module Xent
   , atEnd
   , key
   , keyText
+  , focus
+  , withKids
+  , memo
+  , static
+  , region
+  , invalidate
+  , TreeNode (..)
+  , treeNode
+  , Style (..)
+  , noStyle
+  , styled
+  , MotionOpts (..)
+  , noMotion
+  , motion
+  , connected
+  , connectedCoord
+  , imageSource
+  , animationsEnabled
+  , setAnimations
+  , systemDark
+  , setBackdrop
+  , navTransition
   , Theme (..)
   , Backdrop (..)
   , Window (..)
   , defaultWindow
   , run
+  , runIO
   ) where
 
 import Xent.Controls

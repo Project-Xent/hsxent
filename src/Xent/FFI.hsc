@@ -9,7 +9,7 @@ module Xent.FFI where
 
 import Data.Int (Int32, Int64)
 import Data.Word (Word32, Word64, Word8)
-import Foreign.C.String (CWString)
+import Foreign.C.String (CString, CWString)
 import Foreign.C.Types (CBool (..), CDouble (..), CInt (..))
 import Foreign.Ptr (FunPtr, Ptr)
 import Foreign.Storable (peekByteOff)
@@ -30,7 +30,8 @@ refNone = #{const XTK_REF_NONE}
 refExisting = #{const XTK_REF_EXISTING}
 refLocal = #{const XTK_REF_LOCAL}
 
-valueBool, valueI32, valueF32, valueF64, valueEnum, valueColor, valueString, valueResource :: CInt
+valueBool, valueI32, valueF32, valueF64, valueEnum, valueColor, valueString, valueResource, valueBytes :: CInt
+valueBytes = #{const XTK_VALUE_BYTES}
 valueBool = #{const XTK_VALUE_BOOL}
 valueI32 = #{const XTK_VALUE_I32}
 valueF32 = #{const XTK_VALUE_F32}
@@ -48,6 +49,29 @@ propEnabled = #{const XTK_PROP_ENABLED}
 propItemCount = #{const XTK_PROP_ITEM_COUNT}
 propItemHeight = #{const XTK_PROP_ITEM_HEIGHT}
 propRealizedFirst = #{const XTK_PROP_REALIZED_FIRST}
+
+ctrlGroupHeader, propGroups, propStyleBg, propStyleBorder, propStyleRadius, propStyleBorderW, propStyleOpacity :: Word32
+ctrlGroupHeader = #{const XTK_CTRL_GROUPHEADER}
+propGroups = #{const XTK_PROP_GROUPS}
+propStyleBg = #{const XTK_PROP_STYLE_BG}
+propStyleBorder = #{const XTK_PROP_STYLE_BORDER}
+propStyleRadius = #{const XTK_PROP_STYLE_RADIUS}
+propStyleBorderW = #{const XTK_PROP_STYLE_BORDER_W}
+propStyleOpacity = #{const XTK_PROP_STYLE_OPACITY}
+
+propStyleTx, propStyleTy, propStyleSx, propStyleSy, propStyleRotation :: Word32
+propStyleTx = #{const XTK_PROP_STYLE_TX}
+propStyleTy = #{const XTK_PROP_STYLE_TY}
+propStyleSx = #{const XTK_PROP_STYLE_SX}
+propStyleSy = #{const XTK_PROP_STYLE_SY}
+propStyleRotation = #{const XTK_PROP_STYLE_ROTATION}
+
+propMotionImplicit, propMotionEnterExit, propConnectedConfig, propConnectedKey, propConnectedCoord :: Word32
+propMotionImplicit = #{const XTK_PROP_MOTION_IMPLICIT}
+propMotionEnterExit = #{const XTK_PROP_MOTION_ENTER_EXIT}
+propConnectedConfig = #{const XTK_PROP_CONNECTED_CONFIG}
+propConnectedKey = #{const XTK_PROP_CONNECTED_KEY}
+propConnectedCoord = #{const XTK_PROP_CONNECTED_COORD}
 
 themeSystem, themeLight, themeDark :: CInt
 themeSystem = #{const FLUX_THEME_SYSTEM}
@@ -165,3 +189,21 @@ foreign import ccall safe "flux_app_run" appRun :: Ptr FluxApp -> IO CInt
 foreign import ccall safe "flux_app_invoke" appInvoke :: Ptr FluxApp -> FunPtr FrameFn -> Ptr () -> IO CBool
 foreign import ccall "wrapper" mkEventFn :: EventFn -> IO (FunPtr EventFn)
 foreign import ccall "wrapper" mkFrameFn :: FrameFn -> IO (FunPtr FrameFn)
+foreign import ccall unsafe "hsx_setitems" txnSetItems :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> CInt -> IO CBool
+foreign import ccall unsafe "hsx_settabs"
+  txnSetTabs :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> CInt -> IO CBool
+foreign import ccall unsafe "hsx_setselitems"
+  txnSetSelItems :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> Ptr Word8 -> CInt -> IO CBool
+foreign import ccall unsafe "hsx_setnav"
+  txnSetNav :: Ptr XtkTxn -> CInt -> Word64 -> Ptr Word32 -> Ptr CString -> Ptr CString -> CInt -> CInt -> CString -> IO CBool
+foreign import ccall unsafe "flux_app_setfocus" appSetFocus :: Ptr FluxApp -> Word64 -> IO CBool
+foreign import ccall unsafe "hsx_wake" appWake :: Ptr FluxApp -> IO CBool
+foreign import ccall unsafe "hsx_settree"
+  txnSetTree :: Ptr XtkTxn -> CInt -> Word64 -> CInt -> Ptr CString -> Ptr CString -> Ptr Word8 -> Ptr Int32 -> IO CBool
+foreign import ccall unsafe "hsx_live_set" liveSet :: Ptr FluxApp -> IO ()
+foreign import ccall unsafe "hsx_set_backdrop" setBackdropC :: CInt -> IO CBool
+foreign import ccall unsafe "hsx_nav_transition" navTransitionC :: CInt -> CInt -> CInt -> CInt
+foreign import ccall unsafe "flux_image_respath" imageRespath :: CString -> IO Word64
+foreign import ccall unsafe "flux_animations_enabled" animationsEnabledC :: IO CBool
+foreign import ccall unsafe "flux_set_animations_override" animationsOverride :: CInt -> IO ()
+foreign import ccall unsafe "flux_theme_systemdark" systemDarkC :: IO CBool

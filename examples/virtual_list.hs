@@ -1,45 +1,45 @@
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE OverloadedLabels #-}
+{-# LANGUAGE OverloadedStrings #-}
 
 import qualified Data.Text as T
 import GHC.Generics (Generic)
-import qualified Xent as X
-import qualified Xent.Attr as A
 import qualified Xent.Hot as H
+import Xent.Prelude
+import Xent.Attr (mode, virtualItems)
 
 newtype Msg = Select Int
 
-newtype Model = Model {selected :: Int}
+newtype Model = Model {chosen :: Int}
   deriving stock (Generic)
   deriving anyclass (H.HotModel)
 
 update :: Msg -> Model -> Model
 update (Select i) _ = Model i
 
-row :: Int -> X.El Msg
-row i =
-  X.container
-    [A.dir X.StackDirectionRow, A.gap 12, A.items X.FlexAlignCenter]
-    [ X.text [A.text (T.pack (show i)), A.w 72, A.fontsize 12] []
-    , X.text [A.text (T.pack ("Item number " ++ show i)), A.fontsize 14] []
+row' :: Int -> El Msg
+row' i =
+  row [gap 12, items #center]
+    [ text (T.pack (show i)) [w 72, fontsize 12]
+    , text ("Item number " <> T.pack (show i)) [fontsize 14]
     ]
 
-view :: Model -> X.El Msg
+view :: Model -> El Msg
 view m =
-  X.container
-    [A.dir X.StackDirectionColumn, A.grow 1, A.gap 12, A.pl 32, A.pt 32, A.pr 32, A.pb 32]
-    [ X.text [A.text (T.pack "100,000 rows"), A.fontsize 28, A.fontweight X.FontWeightSemiBold] []
-    , X.text [A.text (T.pack status)] []
-    , X.list
-        [ A.grow 1, A.itemh 40, A.mode X.ListSelModeSingle, A.sel (fromIntegral (selected m))
-        , A.onSelect (Select . fromIntegral), A.virtualItems 100000 row ]
-        []
+  column [grow 1, gap 12, p 32]
+    [ text "100,000 rows" [fontsize 28, fontweight #semiBold]
+    , text status []
+    , list [grow 1, itemh 40, mode #single, sel (chosen m), onSelect Select, virtualItems 100000 row'] []
     ]
   where
-    status = if selected m >= 0 then "Selected row: " ++ show (selected m) else "Nothing selected yet."
+    status
+      | chosen m >= 0 = "Selected row: " <> T.pack (show (chosen m))
+      | otherwise = "Nothing selected yet."
 
 app :: H.App Model Msg
-app = H.App X.defaultWindow {X.title = "hsxent virtual list"} (Model (-1)) update view
+app = H.App defaultWindow {title = "hsxent virtual list"} (Model (-1)) update view
 
 main :: IO ()
 main = H.runApp app
