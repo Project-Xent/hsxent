@@ -92,7 +92,10 @@ bool hsx_move(XtkTxn *txn, uint64_t parent, int ck, uint64_t cv, int bk, uint64_
 }
 
 XtkSubRef hsx_on(XtkTxn *txn, int kind, uint64_t target, uint32_t event, XtkEventFn fn, void *arg) {
-	return xtk_txn_on(txn, ref(kind, target), event, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+	uint32_t phases = (event == XTK_EVENT_KEY_DOWN || event == XTK_EVENT_KEY_UP)
+	                  ? (XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE)
+	                  : XTK_EVENT_PHASE_MASK_TARGET;
+	return xtk_txn_on(txn, ref(kind, target), event, phases, fn, arg);
 }
 
 XtkCtrl  hsx_result_control(XtkBatchResult const *result, uint32_t local) { return result->controls [local].control; }

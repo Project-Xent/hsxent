@@ -7,7 +7,7 @@ module Pages.Typography (page) where
 import Common
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (mirrorrtl)
+import Xent.Attr (maxlines, mirrorrtl, selectable, trim)
 import qualified Xent.A11y as A
 
 data State = State
@@ -54,6 +54,19 @@ view _ =
               , fonticon "\xE734" [fontsize 24]
               , fonticon "Forward" [mirrorrtl True]
               ]
+          ]
+    , example "Multiline wrapping, truncation, and text selection." $
+        card
+          [gap 12, items #stretch]
+          [ text
+              "Project Xent shapes DirectWrite paragraphs across scripts, wrapping cleanly inside responsive containers while preserving line metrics and baseline rhythm."
+              [fontsize 14, textwrap True]
+          , text
+              "When vertical space is limited, setting max_lines to 2 with word_ellipsis truncates overflowing prose neatly at a word boundary without clipping stacked glyphs or descenders."
+              [fontsize 14, textwrap True, maxlines 2, trim #wordEllipsis]
+          , text
+              "Selectable paragraph:\nDrag with the mouse or use Shift+Arrow keys and Ctrl+C to copy across multiple lines."
+              [fontsize 14, textwrap True, selectable True]
           ]
     ]
 

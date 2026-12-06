@@ -41,11 +41,13 @@ valueColor = #{const XTK_VALUE_COLOR}
 valueString = #{const XTK_VALUE_STRING}
 valueResource = #{const XTK_VALUE_RESOURCE}
 
-ctrlListItem, propWidth, propHeight, propEnabled, propItemCount, propItemHeight, propRealizedFirst :: Word32
+ctrlListItem, propWidth, propHeight, propEnabled, propTabStop, propTabIndex, propItemCount, propItemHeight, propRealizedFirst :: Word32
 ctrlListItem = #{const XTK_CTRL_LISTITEM}
 propWidth = #{const XTK_PROP_WIDTH}
 propHeight = #{const XTK_PROP_HEIGHT}
 propEnabled = #{const XTK_PROP_ENABLED}
+propTabStop = #{const XTK_PROP_TAB_STOP}
+propTabIndex = #{const XTK_PROP_TAB_INDEX}
 propItemCount = #{const XTK_PROP_ITEM_COUNT}
 propItemHeight = #{const XTK_PROP_ITEM_HEIGHT}
 propRealizedFirst = #{const XTK_PROP_REALIZED_FIRST}
@@ -90,8 +92,9 @@ eventRealize = #{const XTK_EVENT_REALIZE}
 causeUser :: Int32
 causeUser = #{const XTK_EVENT_CAUSE_USER}
 
-eventHandled, eventContinue :: Word32
+eventHandled, eventIntercepted, eventContinue :: Word32
 eventHandled = #{const XTK_EVENT_HANDLED}
+eventIntercepted = #{const XTK_EVENT_HANDLED | XTK_EVENT_PREVENT_DEFAULT | XTK_EVENT_STOP_PROPAGATION}
 eventContinue = #{const XTK_EVENT_CONTINUE}
 
 mirrorMax :: Int
@@ -157,6 +160,9 @@ evScroll p =
     <*> #{peek XtkEvent, payload.u.scroll.max_x} p
     <*> #{peek XtkEvent, payload.u.scroll.max_y} p
 
+evKey :: Ptr XtkEvent -> IO (Word32, Word32)
+evKey p = (,) <$> #{peek XtkEvent, payload.u.key.code} p <*> #{peek XtkEvent, payload.u.key.mods} p
+
 
 
 foreign import ccall unsafe "hsx_scene_new" sceneNew :: Ptr XtkHost -> IO (Ptr XtkScene)
@@ -182,6 +188,7 @@ foreign import ccall unsafe "hsx_result_control" resultControl :: Ptr XtkBatchRe
 foreign import ccall unsafe "hsx_result_sub" resultSub :: Ptr XtkBatchResult -> Word32 -> IO Word64
 foreign import ccall unsafe "xtk_batchresult_destroy" resultDestroy :: Ptr XtkBatchResult -> IO ()
 foreign import ccall unsafe "xtk_catalog_mirrors" catalogMirrors :: Word32 -> Word32 -> Ptr Word32 -> IO Word32
+foreign import ccall unsafe "xtk_catalog_tabstop" catalogTabstop :: Word32 -> CBool
 foreign import ccall unsafe "hsx_app_create" appCreate :: CWString -> CInt -> CInt -> CInt -> CInt -> IO (Ptr FluxApp)
 foreign import ccall unsafe "flux_app_attachhost" appAttachHost :: Ptr FluxApp -> IO (Ptr XtkHost)
 foreign import ccall unsafe "flux_app_destroy" appDestroy :: Ptr FluxApp -> IO ()

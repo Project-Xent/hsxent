@@ -8,8 +8,29 @@ module Xent.Controls where
 
 import qualified Prelude as P
 import qualified Data.Text as T
+import Data.Bits ((.&.))
+import Data.Word (Word32)
 import GHC.OverloadedLabels (IsLabel (..))
 import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)
+
+data KeyEvent = KeyEvent
+  { keyCode :: !KeyCode
+  , keyCtrl :: !P.Bool
+  , keyShift :: !P.Bool
+  , keyAlt :: !P.Bool
+  , keyMeta :: !P.Bool
+  , keyRepeat :: !P.Bool
+  } deriving (P.Eq, P.Show)
+
+decodeKeyEvent :: Word32 -> Word32 -> KeyEvent
+decodeKeyEvent c m = KeyEvent
+  { keyCode = if c P.<= P.fromIntegral (P.fromEnum (P.maxBound :: KeyCode)) then P.toEnum (P.fromIntegral c) else KeyCodeNone
+  , keyCtrl = (m .&. #{const XTK_KEY_MOD_CTRL}) P./= 0
+  , keyShift = (m .&. #{const XTK_KEY_MOD_SHIFT}) P./= 0
+  , keyAlt = (m .&. #{const XTK_KEY_MOD_ALT}) P./= 0
+  , keyMeta = (m .&. #{const XTK_KEY_MOD_META}) P./= 0
+  , keyRepeat = (m .&. #{const XTK_KEY_MOD_REPEAT}) P./= 0
+  }
 
 data Direction
   = DirectionInherit
@@ -485,6 +506,486 @@ instance IsLabel "warning" InfoBarSeverity where
 
 instance IsLabel "error" InfoBarSeverity where
   fromLabel = InfoBarSeverityError
+
+data KeyCode
+  = KeyCodeNone
+  | KeyCodeBackspace
+  | KeyCodeTab
+  | KeyCodeEnter
+  | KeyCodeShift
+  | KeyCodeControl
+  | KeyCodeAlt
+  | KeyCodeMeta
+  | KeyCodeCapsLock
+  | KeyCodeEscape
+  | KeyCodeSpace
+  | KeyCodePageUp
+  | KeyCodePageDown
+  | KeyCodeEnd
+  | KeyCodeHome
+  | KeyCodeLeft
+  | KeyCodeUp
+  | KeyCodeRight
+  | KeyCodeDown
+  | KeyCodeInsert
+  | KeyCodeDelete
+  | KeyCodeD0
+  | KeyCodeD1
+  | KeyCodeD2
+  | KeyCodeD3
+  | KeyCodeD4
+  | KeyCodeD5
+  | KeyCodeD6
+  | KeyCodeD7
+  | KeyCodeD8
+  | KeyCodeD9
+  | KeyCodeA
+  | KeyCodeB
+  | KeyCodeC
+  | KeyCodeD
+  | KeyCodeE
+  | KeyCodeF
+  | KeyCodeG
+  | KeyCodeH
+  | KeyCodeI
+  | KeyCodeJ
+  | KeyCodeK
+  | KeyCodeL
+  | KeyCodeM
+  | KeyCodeN
+  | KeyCodeO
+  | KeyCodeP
+  | KeyCodeQ
+  | KeyCodeR
+  | KeyCodeS
+  | KeyCodeT
+  | KeyCodeU
+  | KeyCodeV
+  | KeyCodeW
+  | KeyCodeX
+  | KeyCodeY
+  | KeyCodeZ
+  | KeyCodeNumpad0
+  | KeyCodeNumpad1
+  | KeyCodeNumpad2
+  | KeyCodeNumpad3
+  | KeyCodeNumpad4
+  | KeyCodeNumpad5
+  | KeyCodeNumpad6
+  | KeyCodeNumpad7
+  | KeyCodeNumpad8
+  | KeyCodeNumpad9
+  | KeyCodeMultiply
+  | KeyCodeAdd
+  | KeyCodeSubtract
+  | KeyCodeDecimal
+  | KeyCodeDivide
+  | KeyCodeF1
+  | KeyCodeF2
+  | KeyCodeF3
+  | KeyCodeF4
+  | KeyCodeF5
+  | KeyCodeF6
+  | KeyCodeF7
+  | KeyCodeF8
+  | KeyCodeF9
+  | KeyCodeF10
+  | KeyCodeF11
+  | KeyCodeF12
+  | KeyCodeMinus
+  | KeyCodeEqual
+  | KeyCodeBracketLeft
+  | KeyCodeBracketRight
+  | KeyCodeBackslash
+  | KeyCodeSemicolon
+  | KeyCodeQuote
+  | KeyCodeComma
+  | KeyCodePeriod
+  | KeyCodeSlash
+  | KeyCodeGrave
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum KeyCode where
+  toC KeyCodeNone = #{const XTK_KEY_CODE_NONE}
+  toC KeyCodeBackspace = #{const XTK_KEY_CODE_BACKSPACE}
+  toC KeyCodeTab = #{const XTK_KEY_CODE_TAB}
+  toC KeyCodeEnter = #{const XTK_KEY_CODE_ENTER}
+  toC KeyCodeShift = #{const XTK_KEY_CODE_SHIFT}
+  toC KeyCodeControl = #{const XTK_KEY_CODE_CONTROL}
+  toC KeyCodeAlt = #{const XTK_KEY_CODE_ALT}
+  toC KeyCodeMeta = #{const XTK_KEY_CODE_META}
+  toC KeyCodeCapsLock = #{const XTK_KEY_CODE_CAPS_LOCK}
+  toC KeyCodeEscape = #{const XTK_KEY_CODE_ESCAPE}
+  toC KeyCodeSpace = #{const XTK_KEY_CODE_SPACE}
+  toC KeyCodePageUp = #{const XTK_KEY_CODE_PAGE_UP}
+  toC KeyCodePageDown = #{const XTK_KEY_CODE_PAGE_DOWN}
+  toC KeyCodeEnd = #{const XTK_KEY_CODE_END}
+  toC KeyCodeHome = #{const XTK_KEY_CODE_HOME}
+  toC KeyCodeLeft = #{const XTK_KEY_CODE_LEFT}
+  toC KeyCodeUp = #{const XTK_KEY_CODE_UP}
+  toC KeyCodeRight = #{const XTK_KEY_CODE_RIGHT}
+  toC KeyCodeDown = #{const XTK_KEY_CODE_DOWN}
+  toC KeyCodeInsert = #{const XTK_KEY_CODE_INSERT}
+  toC KeyCodeDelete = #{const XTK_KEY_CODE_DELETE}
+  toC KeyCodeD0 = #{const XTK_KEY_CODE_D0}
+  toC KeyCodeD1 = #{const XTK_KEY_CODE_D1}
+  toC KeyCodeD2 = #{const XTK_KEY_CODE_D2}
+  toC KeyCodeD3 = #{const XTK_KEY_CODE_D3}
+  toC KeyCodeD4 = #{const XTK_KEY_CODE_D4}
+  toC KeyCodeD5 = #{const XTK_KEY_CODE_D5}
+  toC KeyCodeD6 = #{const XTK_KEY_CODE_D6}
+  toC KeyCodeD7 = #{const XTK_KEY_CODE_D7}
+  toC KeyCodeD8 = #{const XTK_KEY_CODE_D8}
+  toC KeyCodeD9 = #{const XTK_KEY_CODE_D9}
+  toC KeyCodeA = #{const XTK_KEY_CODE_A}
+  toC KeyCodeB = #{const XTK_KEY_CODE_B}
+  toC KeyCodeC = #{const XTK_KEY_CODE_C}
+  toC KeyCodeD = #{const XTK_KEY_CODE_D}
+  toC KeyCodeE = #{const XTK_KEY_CODE_E}
+  toC KeyCodeF = #{const XTK_KEY_CODE_F}
+  toC KeyCodeG = #{const XTK_KEY_CODE_G}
+  toC KeyCodeH = #{const XTK_KEY_CODE_H}
+  toC KeyCodeI = #{const XTK_KEY_CODE_I}
+  toC KeyCodeJ = #{const XTK_KEY_CODE_J}
+  toC KeyCodeK = #{const XTK_KEY_CODE_K}
+  toC KeyCodeL = #{const XTK_KEY_CODE_L}
+  toC KeyCodeM = #{const XTK_KEY_CODE_M}
+  toC KeyCodeN = #{const XTK_KEY_CODE_N}
+  toC KeyCodeO = #{const XTK_KEY_CODE_O}
+  toC KeyCodeP = #{const XTK_KEY_CODE_P}
+  toC KeyCodeQ = #{const XTK_KEY_CODE_Q}
+  toC KeyCodeR = #{const XTK_KEY_CODE_R}
+  toC KeyCodeS = #{const XTK_KEY_CODE_S}
+  toC KeyCodeT = #{const XTK_KEY_CODE_T}
+  toC KeyCodeU = #{const XTK_KEY_CODE_U}
+  toC KeyCodeV = #{const XTK_KEY_CODE_V}
+  toC KeyCodeW = #{const XTK_KEY_CODE_W}
+  toC KeyCodeX = #{const XTK_KEY_CODE_X}
+  toC KeyCodeY = #{const XTK_KEY_CODE_Y}
+  toC KeyCodeZ = #{const XTK_KEY_CODE_Z}
+  toC KeyCodeNumpad0 = #{const XTK_KEY_CODE_NUMPAD0}
+  toC KeyCodeNumpad1 = #{const XTK_KEY_CODE_NUMPAD1}
+  toC KeyCodeNumpad2 = #{const XTK_KEY_CODE_NUMPAD2}
+  toC KeyCodeNumpad3 = #{const XTK_KEY_CODE_NUMPAD3}
+  toC KeyCodeNumpad4 = #{const XTK_KEY_CODE_NUMPAD4}
+  toC KeyCodeNumpad5 = #{const XTK_KEY_CODE_NUMPAD5}
+  toC KeyCodeNumpad6 = #{const XTK_KEY_CODE_NUMPAD6}
+  toC KeyCodeNumpad7 = #{const XTK_KEY_CODE_NUMPAD7}
+  toC KeyCodeNumpad8 = #{const XTK_KEY_CODE_NUMPAD8}
+  toC KeyCodeNumpad9 = #{const XTK_KEY_CODE_NUMPAD9}
+  toC KeyCodeMultiply = #{const XTK_KEY_CODE_MULTIPLY}
+  toC KeyCodeAdd = #{const XTK_KEY_CODE_ADD}
+  toC KeyCodeSubtract = #{const XTK_KEY_CODE_SUBTRACT}
+  toC KeyCodeDecimal = #{const XTK_KEY_CODE_DECIMAL}
+  toC KeyCodeDivide = #{const XTK_KEY_CODE_DIVIDE}
+  toC KeyCodeF1 = #{const XTK_KEY_CODE_F1}
+  toC KeyCodeF2 = #{const XTK_KEY_CODE_F2}
+  toC KeyCodeF3 = #{const XTK_KEY_CODE_F3}
+  toC KeyCodeF4 = #{const XTK_KEY_CODE_F4}
+  toC KeyCodeF5 = #{const XTK_KEY_CODE_F5}
+  toC KeyCodeF6 = #{const XTK_KEY_CODE_F6}
+  toC KeyCodeF7 = #{const XTK_KEY_CODE_F7}
+  toC KeyCodeF8 = #{const XTK_KEY_CODE_F8}
+  toC KeyCodeF9 = #{const XTK_KEY_CODE_F9}
+  toC KeyCodeF10 = #{const XTK_KEY_CODE_F10}
+  toC KeyCodeF11 = #{const XTK_KEY_CODE_F11}
+  toC KeyCodeF12 = #{const XTK_KEY_CODE_F12}
+  toC KeyCodeMinus = #{const XTK_KEY_CODE_MINUS}
+  toC KeyCodeEqual = #{const XTK_KEY_CODE_EQUAL}
+  toC KeyCodeBracketLeft = #{const XTK_KEY_CODE_BRACKET_LEFT}
+  toC KeyCodeBracketRight = #{const XTK_KEY_CODE_BRACKET_RIGHT}
+  toC KeyCodeBackslash = #{const XTK_KEY_CODE_BACKSLASH}
+  toC KeyCodeSemicolon = #{const XTK_KEY_CODE_SEMICOLON}
+  toC KeyCodeQuote = #{const XTK_KEY_CODE_QUOTE}
+  toC KeyCodeComma = #{const XTK_KEY_CODE_COMMA}
+  toC KeyCodePeriod = #{const XTK_KEY_CODE_PERIOD}
+  toC KeyCodeSlash = #{const XTK_KEY_CODE_SLASH}
+  toC KeyCodeGrave = #{const XTK_KEY_CODE_GRAVE}
+
+instance IsLabel "none" KeyCode where
+  fromLabel = KeyCodeNone
+
+instance IsLabel "backspace" KeyCode where
+  fromLabel = KeyCodeBackspace
+
+instance IsLabel "tab" KeyCode where
+  fromLabel = KeyCodeTab
+
+instance IsLabel "enter" KeyCode where
+  fromLabel = KeyCodeEnter
+
+instance IsLabel "shift" KeyCode where
+  fromLabel = KeyCodeShift
+
+instance IsLabel "control" KeyCode where
+  fromLabel = KeyCodeControl
+
+instance IsLabel "alt" KeyCode where
+  fromLabel = KeyCodeAlt
+
+instance IsLabel "meta" KeyCode where
+  fromLabel = KeyCodeMeta
+
+instance IsLabel "capsLock" KeyCode where
+  fromLabel = KeyCodeCapsLock
+
+instance IsLabel "escape" KeyCode where
+  fromLabel = KeyCodeEscape
+
+instance IsLabel "space" KeyCode where
+  fromLabel = KeyCodeSpace
+
+instance IsLabel "pageUp" KeyCode where
+  fromLabel = KeyCodePageUp
+
+instance IsLabel "pageDown" KeyCode where
+  fromLabel = KeyCodePageDown
+
+instance IsLabel "end" KeyCode where
+  fromLabel = KeyCodeEnd
+
+instance IsLabel "home" KeyCode where
+  fromLabel = KeyCodeHome
+
+instance IsLabel "left" KeyCode where
+  fromLabel = KeyCodeLeft
+
+instance IsLabel "up" KeyCode where
+  fromLabel = KeyCodeUp
+
+instance IsLabel "right" KeyCode where
+  fromLabel = KeyCodeRight
+
+instance IsLabel "down" KeyCode where
+  fromLabel = KeyCodeDown
+
+instance IsLabel "insert" KeyCode where
+  fromLabel = KeyCodeInsert
+
+instance IsLabel "delete" KeyCode where
+  fromLabel = KeyCodeDelete
+
+instance IsLabel "d0" KeyCode where
+  fromLabel = KeyCodeD0
+
+instance IsLabel "d1" KeyCode where
+  fromLabel = KeyCodeD1
+
+instance IsLabel "d2" KeyCode where
+  fromLabel = KeyCodeD2
+
+instance IsLabel "d3" KeyCode where
+  fromLabel = KeyCodeD3
+
+instance IsLabel "d4" KeyCode where
+  fromLabel = KeyCodeD4
+
+instance IsLabel "d5" KeyCode where
+  fromLabel = KeyCodeD5
+
+instance IsLabel "d6" KeyCode where
+  fromLabel = KeyCodeD6
+
+instance IsLabel "d7" KeyCode where
+  fromLabel = KeyCodeD7
+
+instance IsLabel "d8" KeyCode where
+  fromLabel = KeyCodeD8
+
+instance IsLabel "d9" KeyCode where
+  fromLabel = KeyCodeD9
+
+instance IsLabel "a" KeyCode where
+  fromLabel = KeyCodeA
+
+instance IsLabel "b" KeyCode where
+  fromLabel = KeyCodeB
+
+instance IsLabel "c" KeyCode where
+  fromLabel = KeyCodeC
+
+instance IsLabel "d" KeyCode where
+  fromLabel = KeyCodeD
+
+instance IsLabel "e" KeyCode where
+  fromLabel = KeyCodeE
+
+instance IsLabel "f" KeyCode where
+  fromLabel = KeyCodeF
+
+instance IsLabel "g" KeyCode where
+  fromLabel = KeyCodeG
+
+instance IsLabel "h" KeyCode where
+  fromLabel = KeyCodeH
+
+instance IsLabel "i" KeyCode where
+  fromLabel = KeyCodeI
+
+instance IsLabel "j" KeyCode where
+  fromLabel = KeyCodeJ
+
+instance IsLabel "k" KeyCode where
+  fromLabel = KeyCodeK
+
+instance IsLabel "l" KeyCode where
+  fromLabel = KeyCodeL
+
+instance IsLabel "m" KeyCode where
+  fromLabel = KeyCodeM
+
+instance IsLabel "n" KeyCode where
+  fromLabel = KeyCodeN
+
+instance IsLabel "o" KeyCode where
+  fromLabel = KeyCodeO
+
+instance IsLabel "p" KeyCode where
+  fromLabel = KeyCodeP
+
+instance IsLabel "q" KeyCode where
+  fromLabel = KeyCodeQ
+
+instance IsLabel "r" KeyCode where
+  fromLabel = KeyCodeR
+
+instance IsLabel "s" KeyCode where
+  fromLabel = KeyCodeS
+
+instance IsLabel "t" KeyCode where
+  fromLabel = KeyCodeT
+
+instance IsLabel "u" KeyCode where
+  fromLabel = KeyCodeU
+
+instance IsLabel "v" KeyCode where
+  fromLabel = KeyCodeV
+
+instance IsLabel "w" KeyCode where
+  fromLabel = KeyCodeW
+
+instance IsLabel "x" KeyCode where
+  fromLabel = KeyCodeX
+
+instance IsLabel "y" KeyCode where
+  fromLabel = KeyCodeY
+
+instance IsLabel "z" KeyCode where
+  fromLabel = KeyCodeZ
+
+instance IsLabel "numpad0" KeyCode where
+  fromLabel = KeyCodeNumpad0
+
+instance IsLabel "numpad1" KeyCode where
+  fromLabel = KeyCodeNumpad1
+
+instance IsLabel "numpad2" KeyCode where
+  fromLabel = KeyCodeNumpad2
+
+instance IsLabel "numpad3" KeyCode where
+  fromLabel = KeyCodeNumpad3
+
+instance IsLabel "numpad4" KeyCode where
+  fromLabel = KeyCodeNumpad4
+
+instance IsLabel "numpad5" KeyCode where
+  fromLabel = KeyCodeNumpad5
+
+instance IsLabel "numpad6" KeyCode where
+  fromLabel = KeyCodeNumpad6
+
+instance IsLabel "numpad7" KeyCode where
+  fromLabel = KeyCodeNumpad7
+
+instance IsLabel "numpad8" KeyCode where
+  fromLabel = KeyCodeNumpad8
+
+instance IsLabel "numpad9" KeyCode where
+  fromLabel = KeyCodeNumpad9
+
+instance IsLabel "multiply" KeyCode where
+  fromLabel = KeyCodeMultiply
+
+instance IsLabel "add" KeyCode where
+  fromLabel = KeyCodeAdd
+
+instance IsLabel "subtract" KeyCode where
+  fromLabel = KeyCodeSubtract
+
+instance IsLabel "decimal" KeyCode where
+  fromLabel = KeyCodeDecimal
+
+instance IsLabel "divide" KeyCode where
+  fromLabel = KeyCodeDivide
+
+instance IsLabel "f1" KeyCode where
+  fromLabel = KeyCodeF1
+
+instance IsLabel "f2" KeyCode where
+  fromLabel = KeyCodeF2
+
+instance IsLabel "f3" KeyCode where
+  fromLabel = KeyCodeF3
+
+instance IsLabel "f4" KeyCode where
+  fromLabel = KeyCodeF4
+
+instance IsLabel "f5" KeyCode where
+  fromLabel = KeyCodeF5
+
+instance IsLabel "f6" KeyCode where
+  fromLabel = KeyCodeF6
+
+instance IsLabel "f7" KeyCode where
+  fromLabel = KeyCodeF7
+
+instance IsLabel "f8" KeyCode where
+  fromLabel = KeyCodeF8
+
+instance IsLabel "f9" KeyCode where
+  fromLabel = KeyCodeF9
+
+instance IsLabel "f10" KeyCode where
+  fromLabel = KeyCodeF10
+
+instance IsLabel "f11" KeyCode where
+  fromLabel = KeyCodeF11
+
+instance IsLabel "f12" KeyCode where
+  fromLabel = KeyCodeF12
+
+instance IsLabel "minus" KeyCode where
+  fromLabel = KeyCodeMinus
+
+instance IsLabel "equal" KeyCode where
+  fromLabel = KeyCodeEqual
+
+instance IsLabel "bracketLeft" KeyCode where
+  fromLabel = KeyCodeBracketLeft
+
+instance IsLabel "bracketRight" KeyCode where
+  fromLabel = KeyCodeBracketRight
+
+instance IsLabel "backslash" KeyCode where
+  fromLabel = KeyCodeBackslash
+
+instance IsLabel "semicolon" KeyCode where
+  fromLabel = KeyCodeSemicolon
+
+instance IsLabel "quote" KeyCode where
+  fromLabel = KeyCodeQuote
+
+instance IsLabel "comma" KeyCode where
+  fromLabel = KeyCodeComma
+
+instance IsLabel "period" KeyCode where
+  fromLabel = KeyCodePeriod
+
+instance IsLabel "slash" KeyCode where
+  fromLabel = KeyCodeSlash
+
+instance IsLabel "grave" KeyCode where
+  fromLabel = KeyCodeGrave
 
 data LabelPosition
   = LabelPositionBottom
@@ -1025,6 +1526,26 @@ instance IsLabel "column" StackDirection where
 
 instance IsLabel "row" StackDirection where
   fromLabel = StackDirectionRow
+
+data TabNav
+  = TabNavLocal
+  | TabNavCycle
+  | TabNavOnce
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TabNav where
+  toC TabNavLocal = #{const XTK_TAB_NAV_LOCAL}
+  toC TabNavCycle = #{const XTK_TAB_NAV_CYCLE}
+  toC TabNavOnce = #{const XTK_TAB_NAV_ONCE}
+
+instance IsLabel "local" TabNav where
+  fromLabel = TabNavLocal
+
+instance IsLabel "cycle" TabNav where
+  fromLabel = TabNavCycle
+
+instance IsLabel "once" TabNav where
+  fromLabel = TabNavOnce
 
 data TeachingTipPlacement
   = TeachingTipPlacementAuto

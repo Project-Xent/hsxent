@@ -1539,6 +1539,170 @@ instance HasTip Groupheader
 
 instance HasTip Fonticon
 
+class HasLang c where
+  lang :: T.Text -> Attr c msg
+  lang v = prop #{const XTK_PROP_LANG} (VStr v)
+
+instance HasLang Container
+
+instance HasLang TextBlock
+
+instance HasLang Button
+
+instance HasLang Toggle
+
+instance HasLang Checkbox
+
+instance HasLang Radio
+
+instance HasLang Switch
+
+instance HasLang Slider
+
+instance HasLang Textbox
+
+instance HasLang Scroll
+
+instance HasLang Image
+
+instance HasLang Progress
+
+instance HasLang List
+
+instance HasLang Tab
+
+instance HasLang Card
+
+instance HasLang Divider
+
+instance HasLang Canvas
+
+instance HasLang Password
+
+instance HasLang Number
+
+instance HasLang Link
+
+instance HasLang Repeat
+
+instance HasLang Progressring
+
+instance HasLang Badge
+
+instance HasLang Tooltip
+
+instance HasLang Flyout
+
+instance HasLang Menufly
+
+instance HasLang Dropdown
+
+instance HasLang Split
+
+instance HasLang Combo
+
+instance HasLang Expander
+
+instance HasLang Exphead
+
+instance HasLang Expbody
+
+instance HasLang Infobar
+
+instance HasLang Dialog
+
+instance HasLang Dialogbody
+
+instance HasLang Menubar
+
+instance HasLang Menuitem
+
+instance HasLang Nav
+
+instance HasLang Navitem
+
+instance HasLang Tabs
+
+instance HasLang Tabitem
+
+instance HasLang Listitem
+
+instance HasLang Listbox
+
+instance HasLang Gridview
+
+instance HasLang Repeater
+
+instance HasLang Itemsview
+
+instance HasLang Flip
+
+instance HasLang Pips
+
+instance HasLang Suggest
+
+instance HasLang Togglesplit
+
+instance HasLang Radiogroup
+
+instance HasLang Rating
+
+instance HasLang Selector
+
+instance HasLang Selectoritem
+
+instance HasLang Breadcrumb
+
+instance HasLang Crumb
+
+instance HasLang Teachtip
+
+instance HasLang Tree
+
+instance HasLang Treeitem
+
+instance HasLang Refresh
+
+instance HasLang Avatar
+
+instance HasLang Pager
+
+instance HasLang Splitview
+
+instance HasLang Splitpane
+
+instance HasLang Splitbody
+
+instance HasLang Titlebar
+
+instance HasLang Scrollbar
+
+instance HasLang Looping
+
+instance HasLang Datepicker
+
+instance HasLang Timepicker
+
+instance HasLang Calendar
+
+instance HasLang Colorpicker
+
+instance HasLang Colheader
+
+instance HasLang Colitem
+
+instance HasLang Commandbar
+
+instance HasLang Appbarbutton
+
+instance HasLang Appbartoggle
+
+instance HasLang Appbarsep
+
+instance HasLang Groupheader
+
+instance HasLang Fonticon
+
 class HasDir c where
   dir :: StackDirection -> Attr c msg
   dir v = prop #{const XTK_PROP_ORIENTATION} (VEnum (toC v))
@@ -1914,6 +2078,510 @@ instance HasFlow Dialogbody
 instance HasFlow Splitpane
 
 instance HasFlow Splitbody
+
+class HasTabstop c where
+  tabstop :: P.Bool -> Attr c msg
+  tabstop v = prop #{const XTK_PROP_TAB_STOP} (VBool v)
+
+instance HasTabstop Container
+
+instance HasTabstop TextBlock
+
+instance HasTabstop Button
+
+instance HasTabstop Toggle
+
+instance HasTabstop Checkbox
+
+instance HasTabstop Radio
+
+instance HasTabstop Switch
+
+instance HasTabstop Slider
+
+instance HasTabstop Textbox
+
+instance HasTabstop Scroll
+
+instance HasTabstop Image
+
+instance HasTabstop Progress
+
+instance HasTabstop List
+
+instance HasTabstop Tab
+
+instance HasTabstop Card
+
+instance HasTabstop Divider
+
+instance HasTabstop Canvas
+
+instance HasTabstop Password
+
+instance HasTabstop Number
+
+instance HasTabstop Link
+
+instance HasTabstop Repeat
+
+instance HasTabstop Progressring
+
+instance HasTabstop Badge
+
+instance HasTabstop Tooltip
+
+instance HasTabstop Flyout
+
+instance HasTabstop Menufly
+
+instance HasTabstop Dropdown
+
+instance HasTabstop Split
+
+instance HasTabstop Combo
+
+instance HasTabstop Expander
+
+instance HasTabstop Exphead
+
+instance HasTabstop Expbody
+
+instance HasTabstop Infobar
+
+instance HasTabstop Dialog
+
+instance HasTabstop Dialogbody
+
+instance HasTabstop Menubar
+
+instance HasTabstop Menuitem
+
+instance HasTabstop Nav
+
+instance HasTabstop Navitem
+
+instance HasTabstop Tabs
+
+instance HasTabstop Tabitem
+
+instance HasTabstop Listitem
+
+instance HasTabstop Listbox
+
+instance HasTabstop Gridview
+
+instance HasTabstop Repeater
+
+instance HasTabstop Itemsview
+
+instance HasTabstop Flip
+
+instance HasTabstop Pips
+
+instance HasTabstop Suggest
+
+instance HasTabstop Togglesplit
+
+instance HasTabstop Radiogroup
+
+instance HasTabstop Rating
+
+instance HasTabstop Selector
+
+instance HasTabstop Selectoritem
+
+instance HasTabstop Breadcrumb
+
+instance HasTabstop Crumb
+
+instance HasTabstop Teachtip
+
+instance HasTabstop Tree
+
+instance HasTabstop Treeitem
+
+instance HasTabstop Refresh
+
+instance HasTabstop Avatar
+
+instance HasTabstop Pager
+
+instance HasTabstop Splitview
+
+instance HasTabstop Splitpane
+
+instance HasTabstop Splitbody
+
+instance HasTabstop Titlebar
+
+instance HasTabstop Scrollbar
+
+instance HasTabstop Looping
+
+instance HasTabstop Datepicker
+
+instance HasTabstop Timepicker
+
+instance HasTabstop Calendar
+
+instance HasTabstop Colorpicker
+
+instance HasTabstop Colheader
+
+instance HasTabstop Colitem
+
+instance HasTabstop Commandbar
+
+instance HasTabstop Appbarbutton
+
+instance HasTabstop Appbartoggle
+
+instance HasTabstop Appbarsep
+
+instance HasTabstop Groupheader
+
+instance HasTabstop Navslot
+
+instance HasTabstop Frame
+
+instance HasTabstop Fonticon
+
+class HasTabindex c where
+  tabindex :: P.Int -> Attr c msg
+  tabindex v = prop #{const XTK_PROP_TAB_INDEX} (VI32 (P.fromIntegral v))
+
+instance HasTabindex Container
+
+instance HasTabindex TextBlock
+
+instance HasTabindex Button
+
+instance HasTabindex Toggle
+
+instance HasTabindex Checkbox
+
+instance HasTabindex Radio
+
+instance HasTabindex Switch
+
+instance HasTabindex Slider
+
+instance HasTabindex Textbox
+
+instance HasTabindex Scroll
+
+instance HasTabindex Image
+
+instance HasTabindex Progress
+
+instance HasTabindex List
+
+instance HasTabindex Tab
+
+instance HasTabindex Card
+
+instance HasTabindex Divider
+
+instance HasTabindex Canvas
+
+instance HasTabindex Password
+
+instance HasTabindex Number
+
+instance HasTabindex Link
+
+instance HasTabindex Repeat
+
+instance HasTabindex Progressring
+
+instance HasTabindex Badge
+
+instance HasTabindex Tooltip
+
+instance HasTabindex Flyout
+
+instance HasTabindex Menufly
+
+instance HasTabindex Dropdown
+
+instance HasTabindex Split
+
+instance HasTabindex Combo
+
+instance HasTabindex Expander
+
+instance HasTabindex Exphead
+
+instance HasTabindex Expbody
+
+instance HasTabindex Infobar
+
+instance HasTabindex Dialog
+
+instance HasTabindex Dialogbody
+
+instance HasTabindex Menubar
+
+instance HasTabindex Menuitem
+
+instance HasTabindex Nav
+
+instance HasTabindex Navitem
+
+instance HasTabindex Tabs
+
+instance HasTabindex Tabitem
+
+instance HasTabindex Listitem
+
+instance HasTabindex Listbox
+
+instance HasTabindex Gridview
+
+instance HasTabindex Repeater
+
+instance HasTabindex Itemsview
+
+instance HasTabindex Flip
+
+instance HasTabindex Pips
+
+instance HasTabindex Suggest
+
+instance HasTabindex Togglesplit
+
+instance HasTabindex Radiogroup
+
+instance HasTabindex Rating
+
+instance HasTabindex Selector
+
+instance HasTabindex Selectoritem
+
+instance HasTabindex Breadcrumb
+
+instance HasTabindex Crumb
+
+instance HasTabindex Teachtip
+
+instance HasTabindex Tree
+
+instance HasTabindex Treeitem
+
+instance HasTabindex Refresh
+
+instance HasTabindex Avatar
+
+instance HasTabindex Pager
+
+instance HasTabindex Splitview
+
+instance HasTabindex Splitpane
+
+instance HasTabindex Splitbody
+
+instance HasTabindex Titlebar
+
+instance HasTabindex Scrollbar
+
+instance HasTabindex Looping
+
+instance HasTabindex Datepicker
+
+instance HasTabindex Timepicker
+
+instance HasTabindex Calendar
+
+instance HasTabindex Colorpicker
+
+instance HasTabindex Colheader
+
+instance HasTabindex Colitem
+
+instance HasTabindex Commandbar
+
+instance HasTabindex Appbarbutton
+
+instance HasTabindex Appbartoggle
+
+instance HasTabindex Appbarsep
+
+instance HasTabindex Groupheader
+
+instance HasTabindex Navslot
+
+instance HasTabindex Frame
+
+instance HasTabindex Fonticon
+
+class HasTabnav c where
+  tabnav :: TabNav -> Attr c msg
+  tabnav v = prop #{const XTK_PROP_TAB_NAV} (VEnum (toC v))
+
+instance HasTabnav Container
+
+instance HasTabnav TextBlock
+
+instance HasTabnav Button
+
+instance HasTabnav Toggle
+
+instance HasTabnav Checkbox
+
+instance HasTabnav Radio
+
+instance HasTabnav Switch
+
+instance HasTabnav Slider
+
+instance HasTabnav Textbox
+
+instance HasTabnav Scroll
+
+instance HasTabnav Image
+
+instance HasTabnav Progress
+
+instance HasTabnav List
+
+instance HasTabnav Tab
+
+instance HasTabnav Card
+
+instance HasTabnav Divider
+
+instance HasTabnav Canvas
+
+instance HasTabnav Password
+
+instance HasTabnav Number
+
+instance HasTabnav Link
+
+instance HasTabnav Repeat
+
+instance HasTabnav Progressring
+
+instance HasTabnav Badge
+
+instance HasTabnav Tooltip
+
+instance HasTabnav Flyout
+
+instance HasTabnav Menufly
+
+instance HasTabnav Dropdown
+
+instance HasTabnav Split
+
+instance HasTabnav Combo
+
+instance HasTabnav Expander
+
+instance HasTabnav Exphead
+
+instance HasTabnav Expbody
+
+instance HasTabnav Infobar
+
+instance HasTabnav Dialog
+
+instance HasTabnav Dialogbody
+
+instance HasTabnav Menubar
+
+instance HasTabnav Menuitem
+
+instance HasTabnav Nav
+
+instance HasTabnav Navitem
+
+instance HasTabnav Tabs
+
+instance HasTabnav Tabitem
+
+instance HasTabnav Listitem
+
+instance HasTabnav Listbox
+
+instance HasTabnav Gridview
+
+instance HasTabnav Repeater
+
+instance HasTabnav Itemsview
+
+instance HasTabnav Flip
+
+instance HasTabnav Pips
+
+instance HasTabnav Suggest
+
+instance HasTabnav Togglesplit
+
+instance HasTabnav Radiogroup
+
+instance HasTabnav Rating
+
+instance HasTabnav Selector
+
+instance HasTabnav Selectoritem
+
+instance HasTabnav Breadcrumb
+
+instance HasTabnav Crumb
+
+instance HasTabnav Teachtip
+
+instance HasTabnav Tree
+
+instance HasTabnav Treeitem
+
+instance HasTabnav Refresh
+
+instance HasTabnav Avatar
+
+instance HasTabnav Pager
+
+instance HasTabnav Splitview
+
+instance HasTabnav Splitpane
+
+instance HasTabnav Splitbody
+
+instance HasTabnav Titlebar
+
+instance HasTabnav Scrollbar
+
+instance HasTabnav Looping
+
+instance HasTabnav Datepicker
+
+instance HasTabnav Timepicker
+
+instance HasTabnav Calendar
+
+instance HasTabnav Colorpicker
+
+instance HasTabnav Colheader
+
+instance HasTabnav Colitem
+
+instance HasTabnav Commandbar
+
+instance HasTabnav Appbarbutton
+
+instance HasTabnav Appbartoggle
+
+instance HasTabnav Appbarsep
+
+instance HasTabnav Groupheader
+
+instance HasTabnav Navslot
+
+instance HasTabnav Frame
+
+instance HasTabnav Fonticon
 
 class HasP c where
   p :: P.Float -> Attr c msg
@@ -2878,6 +3546,342 @@ instance HasOnDragcompleted Dialogbody
 instance HasOnDragcompleted Splitpane
 
 instance HasOnDragcompleted Splitbody
+
+class HasOnKeydown c where
+  onKeydown :: (KeyEvent -> P.Maybe msg) -> Attr c msg
+  onKeydown f = on #{const XTK_EVENT_KEY_DOWN} (HKey (\c m -> f (decodeKeyEvent c m)))
+
+instance HasOnKeydown Container
+
+instance HasOnKeydown TextBlock
+
+instance HasOnKeydown Button
+
+instance HasOnKeydown Toggle
+
+instance HasOnKeydown Checkbox
+
+instance HasOnKeydown Radio
+
+instance HasOnKeydown Switch
+
+instance HasOnKeydown Slider
+
+instance HasOnKeydown Textbox
+
+instance HasOnKeydown Scroll
+
+instance HasOnKeydown Image
+
+instance HasOnKeydown Progress
+
+instance HasOnKeydown List
+
+instance HasOnKeydown Tab
+
+instance HasOnKeydown Card
+
+instance HasOnKeydown Divider
+
+instance HasOnKeydown Canvas
+
+instance HasOnKeydown Password
+
+instance HasOnKeydown Number
+
+instance HasOnKeydown Link
+
+instance HasOnKeydown Repeat
+
+instance HasOnKeydown Progressring
+
+instance HasOnKeydown Badge
+
+instance HasOnKeydown Tooltip
+
+instance HasOnKeydown Flyout
+
+instance HasOnKeydown Menufly
+
+instance HasOnKeydown Dropdown
+
+instance HasOnKeydown Split
+
+instance HasOnKeydown Combo
+
+instance HasOnKeydown Expander
+
+instance HasOnKeydown Exphead
+
+instance HasOnKeydown Expbody
+
+instance HasOnKeydown Infobar
+
+instance HasOnKeydown Dialog
+
+instance HasOnKeydown Dialogbody
+
+instance HasOnKeydown Menubar
+
+instance HasOnKeydown Menuitem
+
+instance HasOnKeydown Nav
+
+instance HasOnKeydown Navitem
+
+instance HasOnKeydown Tabs
+
+instance HasOnKeydown Tabitem
+
+instance HasOnKeydown Listitem
+
+instance HasOnKeydown Listbox
+
+instance HasOnKeydown Gridview
+
+instance HasOnKeydown Repeater
+
+instance HasOnKeydown Itemsview
+
+instance HasOnKeydown Flip
+
+instance HasOnKeydown Pips
+
+instance HasOnKeydown Suggest
+
+instance HasOnKeydown Togglesplit
+
+instance HasOnKeydown Radiogroup
+
+instance HasOnKeydown Rating
+
+instance HasOnKeydown Selector
+
+instance HasOnKeydown Selectoritem
+
+instance HasOnKeydown Breadcrumb
+
+instance HasOnKeydown Crumb
+
+instance HasOnKeydown Teachtip
+
+instance HasOnKeydown Tree
+
+instance HasOnKeydown Treeitem
+
+instance HasOnKeydown Refresh
+
+instance HasOnKeydown Avatar
+
+instance HasOnKeydown Pager
+
+instance HasOnKeydown Splitview
+
+instance HasOnKeydown Splitpane
+
+instance HasOnKeydown Splitbody
+
+instance HasOnKeydown Titlebar
+
+instance HasOnKeydown Scrollbar
+
+instance HasOnKeydown Looping
+
+instance HasOnKeydown Datepicker
+
+instance HasOnKeydown Timepicker
+
+instance HasOnKeydown Calendar
+
+instance HasOnKeydown Colorpicker
+
+instance HasOnKeydown Colheader
+
+instance HasOnKeydown Colitem
+
+instance HasOnKeydown Commandbar
+
+instance HasOnKeydown Appbarbutton
+
+instance HasOnKeydown Appbartoggle
+
+instance HasOnKeydown Appbarsep
+
+instance HasOnKeydown Groupheader
+
+instance HasOnKeydown Navslot
+
+instance HasOnKeydown Frame
+
+instance HasOnKeydown Fonticon
+
+class HasOnKeyup c where
+  onKeyup :: (KeyEvent -> P.Maybe msg) -> Attr c msg
+  onKeyup f = on #{const XTK_EVENT_KEY_UP} (HKey (\c m -> f (decodeKeyEvent c m)))
+
+instance HasOnKeyup Container
+
+instance HasOnKeyup TextBlock
+
+instance HasOnKeyup Button
+
+instance HasOnKeyup Toggle
+
+instance HasOnKeyup Checkbox
+
+instance HasOnKeyup Radio
+
+instance HasOnKeyup Switch
+
+instance HasOnKeyup Slider
+
+instance HasOnKeyup Textbox
+
+instance HasOnKeyup Scroll
+
+instance HasOnKeyup Image
+
+instance HasOnKeyup Progress
+
+instance HasOnKeyup List
+
+instance HasOnKeyup Tab
+
+instance HasOnKeyup Card
+
+instance HasOnKeyup Divider
+
+instance HasOnKeyup Canvas
+
+instance HasOnKeyup Password
+
+instance HasOnKeyup Number
+
+instance HasOnKeyup Link
+
+instance HasOnKeyup Repeat
+
+instance HasOnKeyup Progressring
+
+instance HasOnKeyup Badge
+
+instance HasOnKeyup Tooltip
+
+instance HasOnKeyup Flyout
+
+instance HasOnKeyup Menufly
+
+instance HasOnKeyup Dropdown
+
+instance HasOnKeyup Split
+
+instance HasOnKeyup Combo
+
+instance HasOnKeyup Expander
+
+instance HasOnKeyup Exphead
+
+instance HasOnKeyup Expbody
+
+instance HasOnKeyup Infobar
+
+instance HasOnKeyup Dialog
+
+instance HasOnKeyup Dialogbody
+
+instance HasOnKeyup Menubar
+
+instance HasOnKeyup Menuitem
+
+instance HasOnKeyup Nav
+
+instance HasOnKeyup Navitem
+
+instance HasOnKeyup Tabs
+
+instance HasOnKeyup Tabitem
+
+instance HasOnKeyup Listitem
+
+instance HasOnKeyup Listbox
+
+instance HasOnKeyup Gridview
+
+instance HasOnKeyup Repeater
+
+instance HasOnKeyup Itemsview
+
+instance HasOnKeyup Flip
+
+instance HasOnKeyup Pips
+
+instance HasOnKeyup Suggest
+
+instance HasOnKeyup Togglesplit
+
+instance HasOnKeyup Radiogroup
+
+instance HasOnKeyup Rating
+
+instance HasOnKeyup Selector
+
+instance HasOnKeyup Selectoritem
+
+instance HasOnKeyup Breadcrumb
+
+instance HasOnKeyup Crumb
+
+instance HasOnKeyup Teachtip
+
+instance HasOnKeyup Tree
+
+instance HasOnKeyup Treeitem
+
+instance HasOnKeyup Refresh
+
+instance HasOnKeyup Avatar
+
+instance HasOnKeyup Pager
+
+instance HasOnKeyup Splitview
+
+instance HasOnKeyup Splitpane
+
+instance HasOnKeyup Splitbody
+
+instance HasOnKeyup Titlebar
+
+instance HasOnKeyup Scrollbar
+
+instance HasOnKeyup Looping
+
+instance HasOnKeyup Datepicker
+
+instance HasOnKeyup Timepicker
+
+instance HasOnKeyup Calendar
+
+instance HasOnKeyup Colorpicker
+
+instance HasOnKeyup Colheader
+
+instance HasOnKeyup Colitem
+
+instance HasOnKeyup Commandbar
+
+instance HasOnKeyup Appbarbutton
+
+instance HasOnKeyup Appbartoggle
+
+instance HasOnKeyup Appbarsep
+
+instance HasOnKeyup Groupheader
+
+instance HasOnKeyup Navslot
+
+instance HasOnKeyup Frame
+
+instance HasOnKeyup Fonticon
 
 class HasFontsize c where
   fontsize :: P.Float -> Attr c msg

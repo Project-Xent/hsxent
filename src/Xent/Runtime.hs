@@ -117,17 +117,19 @@ same (VRes a) (VRes b) = a == b
 same (VBytes a) (VBytes b) = a == b
 same _ _ = False
 
-reset :: Word32 -> Value -> Value
-reset pid (VF32 _) | pid == propWidth || pid == propHeight = VF32 (0 / 0)
-reset pid (VBool _) = VBool (pid == propEnabled)
-reset _ (VI32 _) = VI32 0
-reset _ (VF32 _) = VF32 0
-reset _ (VF64 _) = VF64 0
-reset _ (VEnum _) = VEnum 0
-reset _ (VColor _) = VColor 0
-reset _ (VStr _) = VStr T.empty
-reset _ (VRes _) = VRes 0
-reset _ (VBytes _) = VBytes B.empty
+reset :: Word32 -> Word32 -> Value -> Value
+reset _ pid (VF32 _) | pid == propWidth || pid == propHeight = VF32 (0 / 0)
+reset ty pid (VBool _)
+  | pid == propTabStop = VBool (catalogTabstop ty /= 0)
+  | otherwise = VBool (pid == propEnabled)
+reset _ pid (VI32 _) = VI32 (if pid == propTabIndex then 2147483647 else 0)
+reset _ _ (VF32 _) = VF32 0
+reset _ _ (VF64 _) = VF64 0
+reset _ _ (VEnum _) = VEnum 0
+reset _ _ (VColor _) = VColor 0
+reset _ _ (VStr _) = VStr T.empty
+reset _ _ (VRes _) = VRes 0
+reset _ _ (VBytes _) = VBytes B.empty
 
 data QueryEvent = QueryEvent {queryText :: !T.Text, queryIndex :: !Int}
 data RatingEvent = RatingEvent {ratingValue :: !Double, ratingCount :: !Int}
@@ -153,6 +155,7 @@ data Handler msg
   | HRange (RangeEvent -> msg)
   | HMove (MoveEvent -> msg)
   | HScroll (ScrollPos -> msg)
+  | HKey (Word32 -> Word32 -> Maybe msg)
   deriving (Functor)
 
 data Key = KeyInt !Int | KeyText !T.Text
@@ -420,6 +423,7 @@ decode (HIndexBool f) ev = (\(i, b) -> f (IndexBoolEvent (fromIntegral i) b)) <$
 decode (HRange f) ev = f . uncurry RangeEvent <$> evRange ev
 decode (HMove f) ev = (\(a, b) -> f (MoveEvent (fromIntegral a) (fromIntegral b))) <$> evMove ev
 decode (HScroll f) ev = (\(a, b, c, d) -> f (ScrollPos a b c d)) <$> evScroll ev
+decode (HKey _) _ = error "unreachable"
 
 text :: Ptr Word8 -> Word32 -> IO T.Text
 text p n
@@ -451,6 +455,14 @@ trampoline rt arg ev = handle `catch` (\e -> report e >> pure eventContinue)
           handlers <- readIORef (nsHandlers st)
           case lookup eid handlers of
             Nothing -> pure eventContinue
+            Just (HKey f) -> do
+              (code, mods) <- evKey ev
+              case f code mods of
+                Nothing -> pure eventContinue
+                Just msg -> do
+                  modifyIORef' (rtQueue rt) (msg :)
+                  wake rt
+                  pure eventIntercepted
             Just h -> do
               msg <- decode h ev
               modifyIORef' (rtQueue rt) (msg :)
@@ -579,7 +591,7 @@ diffProps ctx node e = do
       Just old | same old v && not (S.member pid force) -> pure ()
       _ -> setProp ctx (nCtrl node) pid v echo
   forM_ (nProps node) $ \(pid, old) ->
-    unless (isJust (lookup pid (elProps e))) (setProp ctx (nCtrl node) pid (reset pid old) (0, 0))
+    unless (isJust (lookup pid (elProps e))) (setProp ctx (nCtrl node) pid (reset (nTy node) pid old) (0, 0))
 
 diffModel :: Ctx msg -> Node msg -> El msg -> IO ()
 diffModel ctx node e = unless (elModel e == nModel node) $ do

@@ -55,7 +55,7 @@ library
       fluxent xtk xent_core cwinrt-rt
       cwinrt-bindings-foundation cwinrt-bindings-ui-composition cwinrt-bindings-ui-composition-interactions
       cwinrt-bindings-ui-viewmanagement cwinrt-bindings-globalization cwinrt-bindings-globalization-datetimeformatting
-      cwinrt-bindings-globalization-numberformatting cwinrt-bindings-ui-input
+      cwinrt-bindings-globalization-numberformatting cwinrt-bindings-data-text cwinrt-bindings-ui-input
   else
     extra-libraries: xent
   extra-libraries:
