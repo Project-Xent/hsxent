@@ -8,6 +8,17 @@ module Xent
   , RatingEvent (..)
   , IndexBoolEvent (..)
   , RangeEvent (..)
+  , SelRange (..)
+  , selrangesHas
+  , selrangesCount
+  , RangesEvent (..)
+  , LinearGrad (..)
+  , linearGrad
+  , PathCmd (..)
+  , StrokeOpts (..)
+  , defaultStroke
+  , DlCmd (..)
+  , encodeDl
   , MoveEvent (..)
   , atEnd
   , key

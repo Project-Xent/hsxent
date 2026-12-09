@@ -41,6 +41,7 @@ data Page
   | PageCatMedia
   | PageImage
   | PagePersonPicture
+  | PageShapes
   | PageMotion
   | PageCatMenus
   | PageCommandbar
@@ -112,9 +113,10 @@ entries =
   , Entry PageSplitView NavKindChild Nothing (Just "SplitView") ""
   , Entry PagePager NavKindChild Nothing (Just "PagerControl") ""
   , Entry PageScrollBar NavKindChild Nothing (Just "ScrollBar") ""
-  , Entry PageCatMedia NavKindItem (Just "SlideShow") (Just "Media & motion") "Images decoded through WIC, PersonPicture, and motion."
+  , Entry PageCatMedia NavKindItem (Just "SlideShow") (Just "Media & motion") "Images decoded through WIC, PersonPicture, vector shapes, Canvas, and motion."
   , Entry PageImage NavKindChild Nothing (Just "Image") ""
   , Entry PagePersonPicture NavKindChild Nothing (Just "PersonPicture") ""
+  , Entry PageShapes NavKindChild Nothing (Just "Shapes & Canvas") ""
   , Entry PageMotion NavKindChild Nothing (Just "Motion") ""
   , Entry PageCatMenus NavKindItem (Just "Save") (Just "Menus, dialogs & flyouts") "CommandBar, menus and links, ContentDialog, and TeachingTip."
   , Entry PageCommandbar NavKindChild Nothing (Just "CommandBar") ""

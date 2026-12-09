@@ -46,7 +46,7 @@ view :: State -> El Msg
 view (State current) =
   column
     [gap 20, items #stretch]
-    [ pageHeader "Materials" "System backdrops (Mica, Mica Alt, Acrylic) applied to the real window. These are DWM materials: Fluxent asks for one, then keeps the client area transparent wherever nothing is painted."
+    [ pageHeader "Materials" "System backdrops (Mica, Mica Alt, Acrylic) applied to the real window. These are DWM materials: FluXent asks for one, then keeps the client area transparent wherever nothing is painted."
     , example "Backdrop" $ row [gap 8, items #center, wrap #wrap] [choice current i | i <- [0 .. 3]]
     , column
         [gap 4]
@@ -59,7 +59,7 @@ view (State current) =
           [ patch False "Bare page" "Nothing paints here - the backdrop is the background."
           , patch True "Card" "Cards paint card_bg_default, which hides the material."
           ]
-    , text "The backdrop belongs to the window, not to elements inside it: anything that paints an opaque background covers it. Requires Windows 11 22H2 (build 22621) or newer; below that Fluxent clamps the backdrop to None. Your choice is written to fluxent-gallery.ini under LOCALAPPDATA and restored on the next run." [fontsize 12]
+    , text "The backdrop belongs to the window, not to elements inside it: anything that paints an opaque background covers it. Requires Windows 11 22H2 (build 22621) or newer; below that FluXent clamps the backdrop to None. Your choice is written to fluxent-gallery.ini under LOCALAPPDATA and restored on the next run." [fontsize 12]
     ]
   where
     cur = P.max 0 (P.min 3 current)

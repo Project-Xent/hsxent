@@ -9,16 +9,19 @@ import qualified Data.Text as T
 import Common
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (sort, trim, virtualItems)
+import Xent.Attr (contentw, sort, trim, virtualItems, x, y)
 
 data State = State
   { sortCol :: Int
   , descending :: Bool
   , colOrder :: [Int]
   , widths :: [Float]
+  , scrollXPos :: Float
+  , ctxAct :: Text
+  , ctxName :: Text
   }
 
-data Msg = Sort Int | Resize Int Float | Fit Int | Reorder Int Int
+data Msg = Sort Int | Resize Int Float | Fit Int | Reorder Int Int | Scroll Float | Ctx Text Text
 
 headers :: [Text]
 headers = ["Name", "Date modified", "Type", "Size"]
@@ -57,6 +60,8 @@ update (Reorder c to) s
   | otherwise = s
   where
     rest = filter (/= c) (colOrder s)
+update (Scroll sx) s = s {scrollXPos = sx}
+update (Ctx act name) s = s {ctxAct = act, ctxName = name}
 
 sortedRows :: State -> [[Text]]
 sortedRows s = map fst (applyOrder (L.sortOn key dataRows))
@@ -76,26 +81,54 @@ column' s c =
     , onReorder (Reorder c)
     ]
 
-detailsRow :: State -> [[Text]] -> Int -> El msg
+detailsRow :: State -> [[Text]] -> Int -> El Msg
 detailsRow s rows index =
-  row
-    [items #center]
-    [ text ((rows !! index) !! c) [w (widths s !! c - cellPad), ml cellPad, fontsize (if c > 0 then 12 else 14), textwrap False, trim #char]
-    | c <- colOrder s
+  contextMenu
+    [ menuitem "Open item" [icon "OpenInNewWindow", onInvoke (Ctx "Open item" rowName)] []
+    , menuitem "Copy name" [icon "Copy", onInvoke (Ctx "Copy name" rowName)] []
+    , menusep
+    , menuitem "Properties" [icon "Info", onInvoke (Ctx "Properties" rowName)] []
     ]
+    $ row
+      [items #center]
+      [ text ((rows !! index) !! c) [w (widths s !! c - cellPad), ml cellPad, fontsize (if c > 0 then 12 else 14), textwrap False, trim #char]
+      | c <- colOrder s
+      ]
+  where
+    rowName = head (rows !! index)
 
 view :: State -> El Msg
 view s =
   column
     [gap 20, items #stretch]
-    [ pageHeader "Details header" "File Explorer's column header over a list, as Files builds it."
-    , example "Click a header to sort, drag a divider to resize, double-click it to fit, drag a header to reorder." $
-        list
-          [h 420, itemh 36, virtualItems (length rows) (detailsRow s rows)]
-          [row [padding 16 0 12 0, fill False] [colheader [] (map (column' s) (colOrder s))]]
+    [ pageHeader "Details header" "File Explorer's column header over a virtualized list, horizontally synced."
+    , example "Click a header to sort, drag/Shift+wheel to scroll header & list together, right-click any row." $
+        column
+          [gap 8, items #stretch]
+          [ contextMenu
+              [ menuitem "Reset sort" [icon "Sort", onInvoke (Sort 0)] []
+              , menuitem "Fit first column" [icon "AutoEnhanceOn", onInvoke (Fit 0)] []
+              ]
+              $ card
+                [items #stretch]
+                [ column
+                    [items #stretch]
+                    [ colheader [ml 16, mr 12, x (scrollXPos s), onScroll (Scroll . scrollX)] (map (column' s) (colOrder s))
+                    , list
+                        [h 380, itemh 36, contentw (sum (widths s) + 28), x (scrollXPos s), y (0 / 0), onScroll (Scroll . scrollX), virtualItems (length rows) (detailsRow s rows)]
+                        []
+                    ]
+                ]
+          , text status [fontsize 12]
+          ]
     ]
   where
     rows = sortedRows s
+    sxText = shown (round (scrollXPos s) :: Int)
+    status =
+      if T.null (ctxAct s)
+        then "Scroll X: " <> sxText <> " px | Right-click any row for ContextFlyout"
+        else "Scroll X: " <> sxText <> " px | Context menu: " <> ctxAct s <> " \"" <> ctxName s <> "\""
 
 page :: PageDef
-page = PageDef (State 0 False [0, 1, 2, 3] [260, 200, 160, 120]) update view
+page = PageDef (State 0 False [0, 1, 2, 3] [340, 280, 240, 200] 0 "" "") update view

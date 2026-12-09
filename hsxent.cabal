@@ -47,7 +47,6 @@ library
   build-depends:    directory >=1.3 && <1.4, time >=1.9 && <1.15
   c-sources:        cbits/shim.c
   cc-options:       -std=c17
-  include-dirs:     include
   if flag(hot)
     extra-libraries: xent_dev
   elif flag(dev)
@@ -57,6 +56,7 @@ library
       cwinrt-bindings-ui-viewmanagement cwinrt-bindings-globalization cwinrt-bindings-globalization-datetimeformatting
       cwinrt-bindings-globalization-numberformatting cwinrt-bindings-data-text cwinrt-bindings-ui-input
   else
+    include-dirs:    include
     extra-libraries: xent
   extra-libraries:
     user32 gdi32 dcomp d2d1 d3d11 dxgi dwrite dwmapi ole32 oleaut32 uuid uxtheme imm32 advapi32 shell32
@@ -129,6 +129,7 @@ executable gallery
     Pages.Rating
     Pages.ScrollBar
     Pages.SelectorBar
+    Pages.Shapes
     Pages.Slider
     Pages.Split
     Pages.SplitView

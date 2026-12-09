@@ -1,3 +1,4 @@
+#include <xent/xent_display.h>
 #include <fluxent/flux_app.h>
 #include <fluxent/flux_controls.h>
 #include <fluxent/flux_host.h>
@@ -173,18 +174,18 @@ bool            hsx_set_backdrop(int backdrop) {
 }
 
 int hsx_nav_transition(int prev, int next, int mode) {
-	return ( int ) xtk_nav_recommended_transition(prev, next, ( XtkNavPaneMode ) mode);
+	return ( int ) xtk_nav_transition(prev, next, ( XtkNavPaneMode ) mode);
 }
 
 bool hsx_settree(
   XtkTxn *txn, int kind, uint64_t target, int count, char const *const *texts, char const *const *icons,
   uint8_t const *flags, int32_t const *depths
 ) {
-	size_t n      = count > 0 ? ( size_t ) count : 1u;
-	XtkTreeNodeDesc *desc = calloc(n, sizeof(*desc));
-	int            *parent = calloc(n, sizeof(*parent));
-	int            *stack  = calloc(n, sizeof(*stack));
-	void          **owned  = calloc(n + 1u, sizeof(*owned));
+	size_t           n      = count > 0 ? ( size_t ) count : 1u;
+	XtkTreeNodeDesc *desc   = calloc(n, sizeof(*desc));
+	int             *parent = calloc(n, sizeof(*parent));
+	int             *stack  = calloc(n, sizeof(*stack));
+	void           **owned  = calloc(n + 1u, sizeof(*owned));
 	if (!desc || !parent || !stack || !owned) {
 		free(desc);
 		free(parent);
@@ -194,10 +195,10 @@ bool hsx_settree(
 	}
 	int nowned = 0;
 	for (int i = 0; i < count; i++) {
-		int depth = depths [i];
-		parent [i] = depth > 0 ? stack [depth - 1] : -1;
+		int depth     = depths [i];
+		parent [i]    = depth > 0 ? stack [depth - 1] : -1;
 		stack [depth] = i;
-		desc [i] = (XtkTreeNodeDesc) {
+		desc [i]      = (XtkTreeNodeDesc) {
 		  .text     = texts [i],
 		  .icon     = icons [i],
 		  .expanded = (flags [i] & 1u) != 0,
@@ -231,6 +232,149 @@ bool hsx_settree(
 	return false;
 }
 
-static void hsx_redraw(void *app) { flux_app_redraw(( FluxApp * ) app); }
+static void      hsx_redraw(void *app) { flux_app_redraw(( FluxApp * ) app); }
 
-bool        hsx_wake(FluxApp *app) { return flux_app_invoke(app, hsx_redraw, app); }
+bool             hsx_wake(FluxApp *app) { return flux_app_invoke(app, hsx_redraw, app); }
+
+static XentColor hsx_col(uint32_t rgba) {
+	return xent_color_rgba(
+	  ( uint8_t ) ((rgba >> 24) & 0xffu), ( uint8_t ) ((rgba >> 16) & 0xffu), ( uint8_t ) ((rgba >> 8) & 0xffu),
+	  ( uint8_t ) (rgba & 0xffu)
+	);
+}
+
+static XentRect hsx_rect(float x, float y, float w, float h) { return (XentRect) {x, y, w, h}; }
+
+XentDlBuilder  *hsx_dl_begin(void) { return xent_dl_begin(); }
+
+void            hsx_dl_abort(XentDlBuilder *b) { xent_dl_abort(b); }
+
+void            hsx_dl_fillrect(XentDlBuilder *b, float x, float y, float w, float h, uint32_t color) {
+	xent_dl_fillrect(b, hsx_rect(x, y, w, h), hsx_col(color));
+}
+
+void hsx_dl_strokerect(XentDlBuilder *b, float x, float y, float w, float h, uint32_t color, float width) {
+	xent_dl_strokerect(b, hsx_rect(x, y, w, h), hsx_col(color), width);
+}
+
+void hsx_dl_fillrrect(XentDlBuilder *b, float x, float y, float w, float h, float rx, float ry, uint32_t color) {
+	xent_dl_fillrrectxy(b, hsx_rect(x, y, w, h), rx, ry, hsx_col(color));
+}
+
+void hsx_dl_strokerrect(
+  XentDlBuilder *b, float x, float y, float w, float h, float rx, float ry, uint32_t color, float width
+) {
+	xent_dl_strokerrectxy(b, hsx_rect(x, y, w, h), rx, ry, hsx_col(color), width);
+}
+
+void hsx_dl_fillrectgrad(
+  XentDlBuilder *b, float x, float y, float w, float h, float x0, float y0, float x1, float y1, float s0, float s1,
+  uint32_t c0, uint32_t c1
+) {
+	XentLinearGrad g = {x0, y0, x1, y1, s0, s1, hsx_col(c0), hsx_col(c1)};
+	xent_dl_fillrectgrad(b, hsx_rect(x, y, w, h), &g);
+}
+
+void hsx_dl_fillellipse(XentDlBuilder *b, float x, float y, float w, float h, uint32_t color) {
+	xent_dl_fillellipse(b, hsx_rect(x, y, w, h), hsx_col(color));
+}
+
+void hsx_dl_strokeellipse(XentDlBuilder *b, float x, float y, float w, float h, uint32_t color, float width, int cap) {
+	xent_dl_strokeellipse(b, hsx_rect(x, y, w, h), hsx_col(color), width, ( XentStrokeCap ) cap);
+}
+
+void hsx_dl_strokeline(XentDlBuilder *b, float x0, float y0, float x1, float y1, uint32_t color, float width, int cap) {
+	xent_dl_strokeline(b, x0, y0, x1, y1, hsx_col(color), width, ( XentStrokeCap ) cap);
+}
+
+uint32_t hsx_dl_pathbegin(XentDlBuilder *b) { return xent_dl_pathbegin(b); }
+
+void     hsx_dl_pathmove(XentDlBuilder *b, float x, float y) { xent_dl_pathmove(b, x, y); }
+
+void     hsx_dl_pathline(XentDlBuilder *b, float x, float y) { xent_dl_pathline(b, x, y); }
+
+void     hsx_dl_pathquad(XentDlBuilder *b, float cx, float cy, float x, float y) { xent_dl_pathquad(b, cx, cy, x, y); }
+
+void     hsx_dl_pathcubic(XentDlBuilder *b, float c1x, float c1y, float c2x, float c2y, float x, float y) {
+	xent_dl_pathcubic(b, c1x, c1y, c2x, c2y, x, y);
+}
+
+void hsx_dl_patharc(XentDlBuilder *b, float rx, float ry, float rot, bool large_arc, bool sweep_cw, float x, float y) {
+	xent_dl_patharc(b, rx, ry, rot, large_arc, sweep_cw, x, y);
+}
+
+void hsx_dl_pathclose(XentDlBuilder *b) { xent_dl_pathclose(b); }
+
+void hsx_dl_fillpath(XentDlBuilder *b, uint32_t pid, int rule, uint32_t color) {
+	xent_dl_fillpath(b, pid, ( XentFillRule ) rule, hsx_col(color));
+}
+
+void hsx_dl_fillpathgrad(
+  XentDlBuilder *b, uint32_t pid, int rule, float x0, float y0, float x1, float y1, float s0, float s1, uint32_t c0,
+  uint32_t c1
+) {
+	XentLinearGrad g = {x0, y0, x1, y1, s0, s1, hsx_col(c0), hsx_col(c1)};
+	xent_dl_fillpathgrad(b, pid, ( XentFillRule ) rule, &g);
+}
+
+void hsx_dl_strokepath(
+  XentDlBuilder *b, uint32_t pid, float w, float miter, float doff, int scap, int ecap, int dcap, int join,
+  float const *dashes, uint32_t ndash, uint32_t color
+) {
+	XentStrokeStyle st = {
+	  w,
+	  miter,
+	  doff,
+	  ( XentStrokeCap ) scap,
+	  ( XentStrokeCap ) ecap,
+	  ( XentStrokeCap ) dcap,
+	  ( XentStrokeJoin ) join,
+	  dashes,
+	  ndash,
+	};
+	xent_dl_strokepath(b, pid, &st, hsx_col(color));
+}
+
+void hsx_dl_strokepathgrad(
+  XentDlBuilder *b, uint32_t pid, float w, float miter, float doff, int scap, int ecap, int dcap, int join,
+  float const *dashes, uint32_t ndash, float x0, float y0, float x1, float y1, float s0, float s1, uint32_t c0,
+  uint32_t c1
+) {
+	XentStrokeStyle st = {
+	  w,
+	  miter,
+	  doff,
+	  ( XentStrokeCap ) scap,
+	  ( XentStrokeCap ) ecap,
+	  ( XentStrokeCap ) dcap,
+	  ( XentStrokeJoin ) join,
+	  dashes,
+	  ndash,
+	};
+	XentLinearGrad g = {x0, y0, x1, y1, s0, s1, hsx_col(c0), hsx_col(c1)};
+	xent_dl_strokepathgrad(b, pid, &st, &g);
+}
+
+void hsx_dl_pushclip(XentDlBuilder *b, float x, float y, float w, float h) {
+	xent_dl_pushcliprect(b, hsx_rect(x, y, w, h));
+}
+
+void     hsx_dl_popclip(XentDlBuilder *b) { xent_dl_popclip(b); }
+
+void     hsx_dl_pushopacity(XentDlBuilder *b, float opacity) { xent_dl_pushopacity(b, opacity); }
+
+void     hsx_dl_popopacity(XentDlBuilder *b) { xent_dl_popopacity(b); }
+
+uint8_t *hsx_dl_finish(XentDlBuilder *b, uint32_t *out_len) {
+	if (out_len) *out_len = 0u;
+	XentDl *dl = xent_dl_end(b);
+	if (!dl) return NULL;
+	size_t   need = xent_dl_encode(dl, NULL, 0u);
+	uint8_t *buf  = need ? malloc(need) : NULL;
+	if (buf && need) xent_dl_encode(dl, buf, need);
+	xent_dl_free(dl);
+	if (buf && out_len) *out_len = ( uint32_t ) need;
+	return buf;
+}
+
+void hsx_dl_freebuf(uint8_t *buf) { free(buf); }

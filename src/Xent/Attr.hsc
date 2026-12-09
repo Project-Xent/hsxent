@@ -6,6 +6,7 @@ module Xent.Attr where
 #include "xtk/xtk.h"
 
 import qualified Prelude as P
+import qualified Data.ByteString as B
 import qualified Data.Text as T
 import Data.Word (Word32, Word64)
 import Xent.Controls hiding (text, nav)
@@ -179,6 +180,18 @@ instance HasW Frame
 
 instance HasW Fonticon
 
+instance HasW Rectangle
+
+instance HasW Ellipse
+
+instance HasW Line
+
+instance HasW Polyline
+
+instance HasW Polygon
+
+instance HasW Path
+
 class HasH c where
   h :: P.Float -> Attr c msg
   h v = prop #{const XTK_PROP_HEIGHT} (VF32 v)
@@ -345,6 +358,18 @@ instance HasH Frame
 
 instance HasH Fonticon
 
+instance HasH Rectangle
+
+instance HasH Ellipse
+
+instance HasH Line
+
+instance HasH Polyline
+
+instance HasH Polygon
+
+instance HasH Path
+
 class HasGrow c where
   grow :: P.Float -> Attr c msg
   grow v = prop #{const XTK_PROP_GROW} (VF32 v)
@@ -510,6 +535,18 @@ instance HasGrow Navslot
 instance HasGrow Frame
 
 instance HasGrow Fonticon
+
+instance HasGrow Rectangle
+
+instance HasGrow Ellipse
+
+instance HasGrow Line
+
+instance HasGrow Polyline
+
+instance HasGrow Polygon
+
+instance HasGrow Path
 
 class HasShrink c where
   shrink :: P.Float -> Attr c msg
@@ -727,6 +764,18 @@ instance HasAlignself Frame
 
 instance HasAlignself Fonticon
 
+instance HasAlignself Rectangle
+
+instance HasAlignself Ellipse
+
+instance HasAlignself Line
+
+instance HasAlignself Polyline
+
+instance HasAlignself Polygon
+
+instance HasAlignself Path
+
 class HasMl c where
   ml :: P.Float -> Attr c msg
   ml v = prop #{const XTK_PROP_MARGIN_LEFT} (VF32 v)
@@ -888,6 +937,18 @@ instance HasMl Appbarsep
 instance HasMl Groupheader
 
 instance HasMl Fonticon
+
+instance HasMl Rectangle
+
+instance HasMl Ellipse
+
+instance HasMl Line
+
+instance HasMl Polyline
+
+instance HasMl Polygon
+
+instance HasMl Path
 
 class HasMt c where
   mt :: P.Float -> Attr c msg
@@ -1051,6 +1112,18 @@ instance HasMt Groupheader
 
 instance HasMt Fonticon
 
+instance HasMt Rectangle
+
+instance HasMt Ellipse
+
+instance HasMt Line
+
+instance HasMt Polyline
+
+instance HasMt Polygon
+
+instance HasMt Path
+
 class HasMr c where
   mr :: P.Float -> Attr c msg
   mr v = prop #{const XTK_PROP_MARGIN_RIGHT} (VF32 v)
@@ -1213,6 +1286,18 @@ instance HasMr Groupheader
 
 instance HasMr Fonticon
 
+instance HasMr Rectangle
+
+instance HasMr Ellipse
+
+instance HasMr Line
+
+instance HasMr Polyline
+
+instance HasMr Polygon
+
+instance HasMr Path
+
 class HasMb c where
   mb :: P.Float -> Attr c msg
   mb v = prop #{const XTK_PROP_MARGIN_BOTTOM} (VF32 v)
@@ -1374,6 +1459,18 @@ instance HasMb Appbarsep
 instance HasMb Groupheader
 
 instance HasMb Fonticon
+
+instance HasMb Rectangle
+
+instance HasMb Ellipse
+
+instance HasMb Line
+
+instance HasMb Polyline
+
+instance HasMb Polygon
+
+instance HasMb Path
 
 class HasTip c where
   tip :: T.Text -> Attr c msg
@@ -1539,6 +1636,18 @@ instance HasTip Groupheader
 
 instance HasTip Fonticon
 
+instance HasTip Rectangle
+
+instance HasTip Ellipse
+
+instance HasTip Line
+
+instance HasTip Polyline
+
+instance HasTip Polygon
+
+instance HasTip Path
+
 class HasLang c where
   lang :: T.Text -> Attr c msg
   lang v = prop #{const XTK_PROP_LANG} (VStr v)
@@ -1702,6 +1811,18 @@ instance HasLang Appbarsep
 instance HasLang Groupheader
 
 instance HasLang Fonticon
+
+instance HasLang Rectangle
+
+instance HasLang Ellipse
+
+instance HasLang Line
+
+instance HasLang Polyline
+
+instance HasLang Polygon
+
+instance HasLang Path
 
 class HasDir c where
   dir :: StackDirection -> Attr c msg
@@ -1924,24 +2045,64 @@ instance HasPb Splitpane
 instance HasPb Splitbody
 
 class HasFill c where
-  fill :: P.Bool -> Attr c msg
+  type FillV c
+  fill :: FillV c -> Attr c msg
+
+instance HasFill Container where
+  type FillV Container = P.Bool
   fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Container
+instance HasFill Scroll where
+  type FillV Scroll = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Scroll
+instance HasFill Card where
+  type FillV Card = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Card
+instance HasFill Expbody where
+  type FillV Expbody = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Expbody
+instance HasFill Dialogbody where
+  type FillV Dialogbody = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Dialogbody
+instance HasFill Splitview where
+  type FillV Splitview = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Splitview
+instance HasFill Splitpane where
+  type FillV Splitpane = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Splitpane
+instance HasFill Splitbody where
+  type FillV Splitbody = P.Bool
+  fill v = prop #{const XTK_PROP_FILL} (VBool v)
 
-instance HasFill Splitbody
+instance HasFill Rectangle where
+  type FillV Rectangle = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
+
+instance HasFill Ellipse where
+  type FillV Ellipse = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
+
+instance HasFill Line where
+  type FillV Line = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
+
+instance HasFill Polyline where
+  type FillV Polyline = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
+
+instance HasFill Polygon where
+  type FillV Polygon = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
+
+instance HasFill Path where
+  type FillV Path = Word32
+  fill v = prop #{const XTK_PROP_SHAPE_FILL} (VColor v)
 
 class HasFitw c where
   fitw :: P.Bool -> Attr c msg
@@ -2247,6 +2408,18 @@ instance HasTabstop Frame
 
 instance HasTabstop Fonticon
 
+instance HasTabstop Rectangle
+
+instance HasTabstop Ellipse
+
+instance HasTabstop Line
+
+instance HasTabstop Polyline
+
+instance HasTabstop Polygon
+
+instance HasTabstop Path
+
 class HasTabindex c where
   tabindex :: P.Int -> Attr c msg
   tabindex v = prop #{const XTK_PROP_TAB_INDEX} (VI32 (P.fromIntegral v))
@@ -2415,6 +2588,18 @@ instance HasTabindex Frame
 
 instance HasTabindex Fonticon
 
+instance HasTabindex Rectangle
+
+instance HasTabindex Ellipse
+
+instance HasTabindex Line
+
+instance HasTabindex Polyline
+
+instance HasTabindex Polygon
+
+instance HasTabindex Path
+
 class HasTabnav c where
   tabnav :: TabNav -> Attr c msg
   tabnav v = prop #{const XTK_PROP_TAB_NAV} (VEnum (toC v))
@@ -2582,6 +2767,18 @@ instance HasTabnav Navslot
 instance HasTabnav Frame
 
 instance HasTabnav Fonticon
+
+instance HasTabnav Rectangle
+
+instance HasTabnav Ellipse
+
+instance HasTabnav Line
+
+instance HasTabnav Polyline
+
+instance HasTabnav Polygon
+
+instance HasTabnav Path
 
 class HasP c where
   p :: P.Float -> Attr c msg
@@ -2811,6 +3008,18 @@ instance HasM Groupheader
 
 instance HasM Fonticon
 
+instance HasM Rectangle
+
+instance HasM Ellipse
+
+instance HasM Line
+
+instance HasM Polyline
+
+instance HasM Polygon
+
+instance HasM Path
+
 class HasMx c where
   mx :: P.Float -> Attr c msg
   mx v = props [(#{const XTK_PROP_MARGIN_LEFT}, VF32 v), (#{const XTK_PROP_MARGIN_RIGHT}, VF32 v)]
@@ -2973,6 +3182,18 @@ instance HasMx Groupheader
 
 instance HasMx Fonticon
 
+instance HasMx Rectangle
+
+instance HasMx Ellipse
+
+instance HasMx Line
+
+instance HasMx Polyline
+
+instance HasMx Polygon
+
+instance HasMx Path
+
 class HasMy c where
   my :: P.Float -> Attr c msg
   my v = props [(#{const XTK_PROP_MARGIN_TOP}, VF32 v), (#{const XTK_PROP_MARGIN_BOTTOM}, VF32 v)]
@@ -3134,6 +3355,18 @@ instance HasMy Appbarsep
 instance HasMy Groupheader
 
 instance HasMy Fonticon
+
+instance HasMy Rectangle
+
+instance HasMy Ellipse
+
+instance HasMy Line
+
+instance HasMy Polyline
+
+instance HasMy Polygon
+
+instance HasMy Path
 
 class HasPadding c where
   padding :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg
@@ -3319,6 +3552,18 @@ instance HasMargin Groupheader
 
 instance HasMargin Fonticon
 
+instance HasMargin Rectangle
+
+instance HasMargin Ellipse
+
+instance HasMargin Line
+
+instance HasMargin Polyline
+
+instance HasMargin Polygon
+
+instance HasMargin Path
+
 class HasA11y c where
   a11y :: [A11y] -> Attr c msg
   a11y v = a11yAttr v
@@ -3482,6 +3727,18 @@ instance HasA11y Appbarsep
 instance HasA11y Groupheader
 
 instance HasA11y Fonticon
+
+instance HasA11y Rectangle
+
+instance HasA11y Ellipse
+
+instance HasA11y Line
+
+instance HasA11y Polyline
+
+instance HasA11y Polygon
+
+instance HasA11y Path
 
 class HasOnDraghover c where
   onDraghover :: (P.Bool -> msg) -> Attr c msg
@@ -3715,6 +3972,18 @@ instance HasOnKeydown Frame
 
 instance HasOnKeydown Fonticon
 
+instance HasOnKeydown Rectangle
+
+instance HasOnKeydown Ellipse
+
+instance HasOnKeydown Line
+
+instance HasOnKeydown Polyline
+
+instance HasOnKeydown Polygon
+
+instance HasOnKeydown Path
+
 class HasOnKeyup c where
   onKeyup :: (KeyEvent -> P.Maybe msg) -> Attr c msg
   onKeyup f = on #{const XTK_EVENT_KEY_UP} (HKey (\c m -> f (decodeKeyEvent c m)))
@@ -3882,6 +4151,18 @@ instance HasOnKeyup Navslot
 instance HasOnKeyup Frame
 
 instance HasOnKeyup Fonticon
+
+instance HasOnKeyup Rectangle
+
+instance HasOnKeyup Ellipse
+
+instance HasOnKeyup Line
+
+instance HasOnKeyup Polyline
+
+instance HasOnKeyup Polygon
+
+instance HasOnKeyup Path
 
 class HasFontsize c where
   fontsize :: P.Float -> Attr c msg
@@ -4545,17 +4826,51 @@ class HasX c where
 
 instance HasX Scroll
 
+instance HasX List
+
+instance HasX Listbox
+
+instance HasX Gridview
+
+instance HasX Repeater
+
+instance HasX Itemsview
+
+instance HasX Colheader
+
 class HasY c where
   y :: P.Float -> Attr c msg
   y v = prop #{const XTK_PROP_SCROLL_Y} (VF32 v)
 
 instance HasY Scroll
 
+instance HasY List
+
+instance HasY Listbox
+
+instance HasY Gridview
+
+instance HasY Repeater
+
+instance HasY Itemsview
+
 class HasOnScroll c where
   onScroll :: (ScrollPos -> msg) -> Attr c msg
   onScroll f = on #{const XTK_EVENT_SCROLL} (HScroll f)
 
 instance HasOnScroll Scroll
+
+instance HasOnScroll List
+
+instance HasOnScroll Listbox
+
+instance HasOnScroll Gridview
+
+instance HasOnScroll Repeater
+
+instance HasOnScroll Itemsview
+
+instance HasOnScroll Colheader
 
 class HasSrc c where
   src :: Word64 -> Attr c msg
@@ -4815,6 +5130,32 @@ instance HasRectsel Gridview
 
 instance HasRectsel Repeater
 
+class HasContentw c where
+  contentw :: P.Float -> Attr c msg
+  contentw v = prop #{const XTK_PROP_CONTENT_WIDTH} (VF32 v)
+
+instance HasContentw List
+
+instance HasContentw Listbox
+
+instance HasContentw Gridview
+
+instance HasContentw Repeater
+
+instance HasContentw Itemsview
+
+class HasSelranges c where
+  selranges :: [SelRange] -> Attr c msg
+  selranges v = prop #{const XTK_PROP_SELECTED_RANGES} (VBytes (encodeSelRanges v))
+
+instance HasSelranges List
+
+instance HasSelranges Listbox
+
+instance HasSelranges Gridview
+
+instance HasSelranges Itemsview
+
 class HasNames c where
   names :: [T.Text] -> Attr c msg
   names v = model (MStrings v)
@@ -4892,6 +5233,24 @@ instance HasOnSelect Pager where
 instance HasOnSelect Looping where
   type OnSelectV Looping = P.Int
   onSelect f = on #{const XTK_EVENT_SELECT} (HI32 f)
+
+class HasOnSelectranges c where
+  onSelectranges :: (RangesEvent -> msg) -> Attr c msg
+  onSelectranges f = on #{const XTK_EVENT_SELECT_RANGES} (HRanges f)
+
+instance HasOnSelectranges List
+
+instance HasOnSelectranges Listbox
+
+instance HasOnSelectranges Gridview
+
+instance HasOnSelectranges Itemsview
+
+class HasDl c where
+  dl :: B.ByteString -> Attr c msg
+  dl v = prop #{const XTK_PROP_CANVAS_DL} (VBytes v)
+
+instance HasDl Canvas
 
 class HasHidespin c where
   hidespin :: P.Bool -> Attr c msg
@@ -5650,6 +6009,250 @@ class HasMirrorrtl c where
   mirrorrtl v = prop #{const XTK_PROP_MIRROR_RTL} (VBool v)
 
 instance HasMirrorrtl Fonticon
+
+class HasStroke c where
+  stroke :: Word32 -> Attr c msg
+  stroke v = prop #{const XTK_PROP_SHAPE_STROKE} (VColor v)
+
+instance HasStroke Rectangle
+
+instance HasStroke Ellipse
+
+instance HasStroke Line
+
+instance HasStroke Polyline
+
+instance HasStroke Polygon
+
+instance HasStroke Path
+
+class HasStrokewidth c where
+  strokewidth :: P.Float -> Attr c msg
+  strokewidth v = prop #{const XTK_PROP_STROKE_WIDTH} (VF32 v)
+
+instance HasStrokewidth Rectangle
+
+instance HasStrokewidth Ellipse
+
+instance HasStrokewidth Line
+
+instance HasStrokewidth Polyline
+
+instance HasStrokewidth Polygon
+
+instance HasStrokewidth Path
+
+class HasStretch c where
+  stretch :: Stretch -> Attr c msg
+  stretch v = prop #{const XTK_PROP_SHAPE_STRETCH} (VEnum (toC v))
+
+instance HasStretch Rectangle
+
+instance HasStretch Ellipse
+
+instance HasStretch Line
+
+instance HasStretch Polyline
+
+instance HasStretch Polygon
+
+instance HasStretch Path
+
+class HasStartcap c where
+  startcap :: LineCap -> Attr c msg
+  startcap v = prop #{const XTK_PROP_STROKE_START_CAP} (VEnum (toC v))
+
+instance HasStartcap Rectangle
+
+instance HasStartcap Ellipse
+
+instance HasStartcap Line
+
+instance HasStartcap Polyline
+
+instance HasStartcap Polygon
+
+instance HasStartcap Path
+
+class HasEndcap c where
+  endcap :: LineCap -> Attr c msg
+  endcap v = prop #{const XTK_PROP_STROKE_END_CAP} (VEnum (toC v))
+
+instance HasEndcap Rectangle
+
+instance HasEndcap Ellipse
+
+instance HasEndcap Line
+
+instance HasEndcap Polyline
+
+instance HasEndcap Polygon
+
+instance HasEndcap Path
+
+class HasDashcap c where
+  dashcap :: LineCap -> Attr c msg
+  dashcap v = prop #{const XTK_PROP_STROKE_DASH_CAP} (VEnum (toC v))
+
+instance HasDashcap Rectangle
+
+instance HasDashcap Ellipse
+
+instance HasDashcap Line
+
+instance HasDashcap Polyline
+
+instance HasDashcap Polygon
+
+instance HasDashcap Path
+
+class HasLinejoin c where
+  linejoin :: LineJoin -> Attr c msg
+  linejoin v = prop #{const XTK_PROP_STROKE_JOIN} (VEnum (toC v))
+
+instance HasLinejoin Rectangle
+
+instance HasLinejoin Ellipse
+
+instance HasLinejoin Line
+
+instance HasLinejoin Polyline
+
+instance HasLinejoin Polygon
+
+instance HasLinejoin Path
+
+class HasMiterlimit c where
+  miterlimit :: P.Float -> Attr c msg
+  miterlimit v = prop #{const XTK_PROP_STROKE_MITER_LIMIT} (VF32 v)
+
+instance HasMiterlimit Rectangle
+
+instance HasMiterlimit Ellipse
+
+instance HasMiterlimit Line
+
+instance HasMiterlimit Polyline
+
+instance HasMiterlimit Polygon
+
+instance HasMiterlimit Path
+
+class HasDashoffset c where
+  dashoffset :: P.Float -> Attr c msg
+  dashoffset v = prop #{const XTK_PROP_STROKE_DASH_OFFSET} (VF32 v)
+
+instance HasDashoffset Rectangle
+
+instance HasDashoffset Ellipse
+
+instance HasDashoffset Line
+
+instance HasDashoffset Polyline
+
+instance HasDashoffset Polygon
+
+instance HasDashoffset Path
+
+class HasRx c where
+  rx :: P.Float -> Attr c msg
+  rx v = prop #{const XTK_PROP_RADIUS_X} (VF32 v)
+
+instance HasRx Rectangle
+
+class HasRy c where
+  ry :: P.Float -> Attr c msg
+  ry v = prop #{const XTK_PROP_RADIUS_Y} (VF32 v)
+
+instance HasRy Rectangle
+
+class HasFillgrad c where
+  fillgrad :: LinearGrad -> Attr c msg
+  fillgrad v = prop #{const XTK_PROP_SHAPE_FILL_GRAD} (VBytes (encodeGrad v))
+
+instance HasFillgrad Rectangle
+
+instance HasFillgrad Ellipse
+
+instance HasFillgrad Line
+
+instance HasFillgrad Polyline
+
+instance HasFillgrad Polygon
+
+instance HasFillgrad Path
+
+class HasStrokegrad c where
+  strokegrad :: LinearGrad -> Attr c msg
+  strokegrad v = prop #{const XTK_PROP_SHAPE_STROKE_GRAD} (VBytes (encodeGrad v))
+
+instance HasStrokegrad Rectangle
+
+instance HasStrokegrad Ellipse
+
+instance HasStrokegrad Line
+
+instance HasStrokegrad Polyline
+
+instance HasStrokegrad Polygon
+
+instance HasStrokegrad Path
+
+class HasDasharray c where
+  dasharray :: [P.Float] -> Attr c msg
+  dasharray v = prop #{const XTK_PROP_STROKE_DASH_ARRAY} (VBytes (encodeFloats v))
+
+instance HasDasharray Rectangle
+
+instance HasDasharray Ellipse
+
+instance HasDasharray Line
+
+instance HasDasharray Polyline
+
+instance HasDasharray Polygon
+
+instance HasDasharray Path
+
+class HasX1 c where
+  x1 :: P.Float -> Attr c msg
+  x1 v = prop #{const XTK_PROP_LINE_X1} (VF32 v)
+
+instance HasX1 Line
+
+class HasY1 c where
+  y1 :: P.Float -> Attr c msg
+  y1 v = prop #{const XTK_PROP_LINE_Y1} (VF32 v)
+
+instance HasY1 Line
+
+class HasX2 c where
+  x2 :: P.Float -> Attr c msg
+  x2 v = prop #{const XTK_PROP_LINE_X2} (VF32 v)
+
+instance HasX2 Line
+
+class HasY2 c where
+  y2 :: P.Float -> Attr c msg
+  y2 v = prop #{const XTK_PROP_LINE_Y2} (VF32 v)
+
+instance HasY2 Line
+
+class HasFillrule c where
+  fillrule :: FillRule -> Attr c msg
+  fillrule v = prop #{const XTK_PROP_FILL_RULE} (VEnum (toC v))
+
+instance HasFillrule Polyline
+
+instance HasFillrule Polygon
+
+class HasPoints c where
+  points :: [(P.Float, P.Float)] -> Attr c msg
+  points v = prop #{const XTK_PROP_SHAPE_POINTS} (VBytes (encodePoints v))
+
+instance HasPoints Polyline
+
+instance HasPoints Polygon
 
 class HasVirtualItems c where
   virtualItems :: P.Int -> (P.Int -> El msg) -> Attr c msg

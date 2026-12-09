@@ -10,8 +10,9 @@ module Xent.FFI where
 import Data.Int (Int32, Int64)
 import Data.Word (Word32, Word64, Word8)
 import Foreign.C.String (CString, CWString)
-import Foreign.C.Types (CBool (..), CDouble (..), CInt (..))
-import Foreign.Ptr (FunPtr, Ptr)
+import Foreign.C.Types (CBool (..), CDouble (..), CFloat (..), CInt (..))
+import Foreign.Marshal.Array (peekArray)
+import Foreign.Ptr (FunPtr, Ptr, nullPtr)
 import Foreign.Storable (peekByteOff)
 
 data FluxApp
@@ -21,6 +22,7 @@ data XtkTxn
 data XtkPropPatch
 data XtkBatchResult
 data XtkEvent
+data XentDlBuilder
 
 type EventFn = Ptr () -> Ptr XtkEvent -> IO Word32
 type FrameFn = Ptr () -> IO ()
@@ -145,6 +147,17 @@ evMove p = (,) <$> #{peek XtkEvent, payload.u.move.from} p <*> #{peek XtkEvent, 
 evRange :: Ptr XtkEvent -> IO (Float, Float)
 evRange p = (,) <$> #{peek XtkEvent, payload.u.range.start} p <*> #{peek XtkEvent, payload.u.range.end} p
 
+evRanges :: Ptr XtkEvent -> IO ([(Int32, Int32)], Int32)
+evRanges p = do
+  ptr <- #{peek XtkEvent, payload.u.ranges.data} p :: IO (Ptr Word8)
+  cnt <- #{peek XtkEvent, payload.u.ranges.count} p :: IO Word32
+  lead <- #{peek XtkEvent, payload.u.ranges.lead} p :: IO Int32
+  if ptr == nullPtr || cnt == 0
+    then pure ([], lead)
+    else do
+      pairs <- mapM (\i -> (,) <$> peekByteOff ptr (i * #{size XtkSelRange}) <*> peekByteOff ptr (i * #{size XtkSelRange} + #{offset XtkSelRange, last})) [0 .. fromIntegral cnt - 1]
+      pure (pairs, lead)
+
 evWindow :: Ptr XtkEvent -> IO (Int32, Int32, Int32)
 evWindow p =
   (,,)
@@ -215,5 +228,33 @@ foreign import ccall unsafe "hsx_set_backdrop" setBackdropC :: CInt -> IO CBool
 foreign import ccall unsafe "hsx_nav_transition" navTransitionC :: CInt -> CInt -> CInt -> CInt
 foreign import ccall unsafe "flux_image_respath" imageRespath :: CString -> IO Word64
 foreign import ccall unsafe "flux_animations_enabled" animationsEnabledC :: IO CBool
-foreign import ccall unsafe "flux_set_animations_override" animationsOverride :: CInt -> IO ()
+foreign import ccall unsafe "flux_anim_override" animationsOverride :: CInt -> IO ()
 foreign import ccall unsafe "flux_theme_systemdark" systemDarkC :: IO CBool
+
+foreign import ccall unsafe "hsx_dl_begin" dlBegin :: IO (Ptr XentDlBuilder)
+foreign import ccall unsafe "hsx_dl_abort" dlAbort :: Ptr XentDlBuilder -> IO ()
+foreign import ccall unsafe "hsx_dl_fillrect" dlFillRect :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_strokerect" dlStrokeRect :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_fillrrect" dlFillRRect :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_strokerrect" dlStrokeRRect :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_fillrectgrad" dlFillRectGrad :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_fillellipse" dlFillEllipse :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_strokeellipse" dlStrokeEllipse :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> CFloat -> CInt -> IO ()
+foreign import ccall unsafe "hsx_dl_strokeline" dlStrokeLine :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> CFloat -> CInt -> IO ()
+foreign import ccall unsafe "hsx_dl_pathbegin" dlPathBegin :: Ptr XentDlBuilder -> IO Word32
+foreign import ccall unsafe "hsx_dl_pathmove" dlPathMove :: Ptr XentDlBuilder -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_pathline" dlPathLine :: Ptr XentDlBuilder -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_pathquad" dlPathQuad :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_pathcubic" dlPathCubic :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_patharc" dlPathArc :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CBool -> CBool -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_pathclose" dlPathClose :: Ptr XentDlBuilder -> IO ()
+foreign import ccall unsafe "hsx_dl_fillpath" dlFillPath :: Ptr XentDlBuilder -> Word32 -> CInt -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_fillpathgrad" dlFillPathGrad :: Ptr XentDlBuilder -> Word32 -> CInt -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_strokepath" dlStrokePath :: Ptr XentDlBuilder -> Word32 -> CFloat -> CFloat -> CFloat -> CInt -> CInt -> CInt -> CInt -> Ptr CFloat -> Word32 -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_strokepathgrad" dlStrokePathGrad :: Ptr XentDlBuilder -> Word32 -> CFloat -> CFloat -> CFloat -> CInt -> CInt -> CInt -> CInt -> Ptr CFloat -> Word32 -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> CFloat -> Word32 -> Word32 -> IO ()
+foreign import ccall unsafe "hsx_dl_pushclip" dlPushClip :: Ptr XentDlBuilder -> CFloat -> CFloat -> CFloat -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_popclip" dlPopClip :: Ptr XentDlBuilder -> IO ()
+foreign import ccall unsafe "hsx_dl_pushopacity" dlPushOpacity :: Ptr XentDlBuilder -> CFloat -> IO ()
+foreign import ccall unsafe "hsx_dl_popopacity" dlPopOpacity :: Ptr XentDlBuilder -> IO ()
+foreign import ccall unsafe "hsx_dl_finish" dlFinish :: Ptr XentDlBuilder -> Ptr Word32 -> IO (Ptr Word8)
+foreign import ccall unsafe "hsx_dl_freebuf" dlFreeBuf :: Ptr Word8 -> IO ()

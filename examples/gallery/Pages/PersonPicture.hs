@@ -46,7 +46,7 @@ view (State badge' isGroup) =
     , example "Live badge + group toggle." $
         card
           [gap 16, items #center]
-          [ avatar [w 96, h 96, text' "Fluxent User", badgevalue badge', group isGroup]
+          [ avatar [w 96, h 96, text' "FluXent User", badgevalue badge', group isGroup]
           , row
               [gap 12, items #center, wrap #wrap]
               [button "Badge -" [onInvoke (Badge (-1))], text ("Badge: " <> shown badge') [fontsize 13], button "Badge +" [onInvoke (Badge 1)]]

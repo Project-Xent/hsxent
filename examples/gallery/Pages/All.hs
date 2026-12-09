@@ -39,6 +39,7 @@ import qualified Pages.RadioButtons
 import qualified Pages.Rating
 import qualified Pages.ScrollBar
 import qualified Pages.SelectorBar
+import qualified Pages.Shapes
 import qualified Pages.Slider
 import qualified Pages.Split
 import qualified Pages.SplitView
@@ -92,6 +93,7 @@ registry =
     , (PageRating, Pages.Rating.page)
     , (PageScrollBar, Pages.ScrollBar.page)
     , (PageSelectorBar, Pages.SelectorBar.page)
+    , (PageShapes, Pages.Shapes.page)
     , (PageSlider, Pages.Slider.page)
     , (PageSplit, Pages.Split.page)
     , (PageSplitView, Pages.SplitView.page)

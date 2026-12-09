@@ -1,3 +1,5 @@
+{-# LANGUAGE LambdaCase #-}
+
 module Xent.Runtime
   ( Attr
   , El
@@ -8,6 +10,21 @@ module Xent.Runtime
   , RatingEvent (..)
   , IndexBoolEvent (..)
   , RangeEvent (..)
+  , SelRange (..)
+  , selrangesHas
+  , selrangesCount
+  , RangesEvent (..)
+  , LinearGrad (..)
+  , linearGrad
+  , PathCmd (..)
+  , StrokeOpts (..)
+  , defaultStroke
+  , DlCmd (..)
+  , encodeDl
+  , encodeSelRanges
+  , encodeGrad
+  , encodeFloats
+  , encodePoints
   , MoveEvent (..)
   , ScrollPos (..)
   , Model (..)
@@ -88,7 +105,10 @@ import Foreign.Marshal.Array (allocaArray, peekArray, withArrayLen)
 import Foreign.Ptr (FunPtr, Ptr, castPtr, freeHaskellFunPtr, nullFunPtr, nullPtr)
 import Foreign.StablePtr
 import System.IO (hPutStrLn, stderr)
+import System.IO.Unsafe (unsafePerformIO)
 import Unsafe.Coerce (unsafeCoerce)
+import Foreign.Marshal.Alloc (alloca)
+import Foreign.Storable (peek)
 import Xent.FFI
 
 class XEnum a where
@@ -136,6 +156,157 @@ data RatingEvent = RatingEvent {ratingValue :: !Double, ratingCount :: !Int}
 data IndexBoolEvent = IndexBoolEvent {indexOf :: !Int, indexValue :: !Bool}
 data RangeEvent = RangeEvent {rangeStart :: !Float, rangeEnd :: !Float}
 
+data SelRange = SelRange {srFirst :: !Int, srLast :: !Int}
+  deriving (Eq, Show)
+
+selrangesHas :: [SelRange] -> Int -> Bool
+selrangesHas rs idx = any (\r -> idx >= srFirst r && idx <= srLast r) rs
+
+selrangesCount :: [SelRange] -> Int
+selrangesCount = sum . map (\r -> max 0 (srLast r - srFirst r + 1))
+
+data RangesEvent = RangesEvent {rangesItems :: ![SelRange], rangesLead :: !Int}
+  deriving (Eq, Show)
+
+data LinearGrad = LinearGrad
+  { lgX0 :: !Float
+  , lgY0 :: !Float
+  , lgX1 :: !Float
+  , lgY1 :: !Float
+  , lgS0 :: !Float
+  , lgS1 :: !Float
+  , lgC0 :: !Word32
+  , lgC1 :: !Word32
+  }
+  deriving (Eq, Show)
+
+linearGrad :: Float -> Float -> Float -> Float -> Word32 -> Word32 -> LinearGrad
+linearGrad x0 y0 x1 y1 c0 c1 = LinearGrad x0 y0 x1 y1 0 1 c0 c1
+
+data PathCmd
+  = PMove !Float !Float
+  | PLine !Float !Float
+  | PQuad !Float !Float !Float !Float
+  | PCubic !Float !Float !Float !Float !Float !Float
+  | PArc !Float !Float !Float !Bool !Bool !Float !Float
+  | PClose
+
+data StrokeOpts = StrokeOpts
+  { soWidth :: !Float
+  , soMiterLimit :: !Float
+  , soDashOffset :: !Float
+  , soStartCap :: !Word32
+  , soEndCap :: !Word32
+  , soDashCap :: !Word32
+  , soJoin :: !Word32
+  , soDashes :: ![Float]
+  }
+
+defaultStroke :: StrokeOpts
+defaultStroke = StrokeOpts 1 10 0 0 0 0 0 []
+
+data DlCmd
+  = DlFillRect !Float !Float !Float !Float !Word32
+  | DlStrokeRect !Float !Float !Float !Float !Word32 !Float
+  | DlFillRRect !Float !Float !Float !Float !Float !Float !Word32
+  | DlStrokeRRect !Float !Float !Float !Float !Float !Float !Word32 !Float
+  | DlFillRectGrad !Float !Float !Float !Float !LinearGrad
+  | DlFillEllipse !Float !Float !Float !Float !Word32
+  | DlStrokeEllipse !Float !Float !Float !Float !Word32 !Float !Word32
+  | DlStrokeLine !Float !Float !Float !Float !Word32 !Float !Word32
+  | DlFillPath ![PathCmd] !Word32 !Word32
+  | DlFillPathGrad ![PathCmd] !Word32 !LinearGrad
+  | DlStrokePath ![PathCmd] !StrokeOpts !Word32
+  | DlStrokePathGrad ![PathCmd] !StrokeOpts !LinearGrad
+  | DlClip !Float !Float !Float !Float ![DlCmd]
+  | DlOpacity !Float ![DlCmd]
+
+encodeSelRanges :: [SelRange] -> B.ByteString
+encodeSelRanges rs = int32s (concatMap (\r -> [srFirst r, srLast r]) rs)
+
+word32LE :: Word32 -> [Word8]
+word32LE w = [fromIntegral ((w `shiftR` s) .&. 255) | s <- [0, 8, 16, 24]]
+
+encodeFloats :: [Float] -> B.ByteString
+encodeFloats = B.pack . concatMap (word32LE . castFloatToWord32)
+
+encodePoints :: [(Float, Float)] -> B.ByteString
+encodePoints = encodeFloats . concatMap (\(x, y) -> [x, y])
+
+encodeGrad :: LinearGrad -> B.ByteString
+encodeGrad g =
+  B.pack $
+    concatMap (word32LE . castFloatToWord32) [lgX0 g, lgY0 g, lgX1 g, lgY1 g, lgS0 g, lgS1 g]
+      ++ rgba (lgC0 g)
+      ++ rgba (lgC1 g)
+  where
+    rgba c = [fromIntegral ((c `shiftR` s) .&. 255) | s <- [24, 16, 8, 0]]
+
+encodeDl :: [DlCmd] -> B.ByteString
+encodeDl cmds = unsafePerformIO $ do
+  b <- dlBegin
+  if b == nullPtr
+    then pure B.empty
+    else
+      onException
+        ( do
+            mapM_ (emitCmd b) cmds
+            alloca $ \lenPtr -> do
+              buf <- dlFinish b lenPtr
+              if buf == nullPtr
+                then pure B.empty
+                else do
+                  n <- peek lenPtr
+                  bs <- B.packCStringLen (castPtr buf, fromIntegral n)
+                  dlFreeBuf buf
+                  pure bs
+        )
+        (dlAbort b)
+  where
+    emitPath b pcmds = do
+      pid <- dlPathBegin b
+      forM_ pcmds $ \case
+        PMove x y -> dlPathMove b (realToFrac x) (realToFrac y)
+        PLine x y -> dlPathLine b (realToFrac x) (realToFrac y)
+        PQuad cx cy x y -> dlPathQuad b (realToFrac cx) (realToFrac cy) (realToFrac x) (realToFrac y)
+        PCubic c1x c1y c2x c2y x y ->
+          dlPathCubic b (realToFrac c1x) (realToFrac c1y) (realToFrac c2x) (realToFrac c2y) (realToFrac x) (realToFrac y)
+        PArc rx ry rot la sw x y ->
+          dlPathArc b (realToFrac rx) (realToFrac ry) (realToFrac rot) (fromIntegral (fromEnum la)) (fromIntegral (fromEnum sw)) (realToFrac x) (realToFrac y)
+        PClose -> dlPathClose b
+      pure pid
+    emitCmd b = \case
+      DlFillRect x y w h c -> dlFillRect b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) c
+      DlStrokeRect x y w h c lw -> dlStrokeRect b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) c (realToFrac lw)
+      DlFillRRect x y w h rx ry c -> dlFillRRect b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) (realToFrac rx) (realToFrac ry) c
+      DlStrokeRRect x y w h rx ry c lw -> dlStrokeRRect b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) (realToFrac rx) (realToFrac ry) c (realToFrac lw)
+      DlFillRectGrad x y w h g ->
+        dlFillRectGrad b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) (realToFrac (lgX0 g)) (realToFrac (lgY0 g)) (realToFrac (lgX1 g)) (realToFrac (lgY1 g)) (realToFrac (lgS0 g)) (realToFrac (lgS1 g)) (lgC0 g) (lgC1 g)
+      DlFillEllipse x y w h c -> dlFillEllipse b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) c
+      DlStrokeEllipse x y w h c lw cap -> dlStrokeEllipse b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h) c (realToFrac lw) (fromIntegral cap)
+      DlStrokeLine x0 y0 x1 y1 c lw cap -> dlStrokeLine b (realToFrac x0) (realToFrac y0) (realToFrac x1) (realToFrac y1) c (realToFrac lw) (fromIntegral cap)
+      DlFillPath pcmds rule c -> emitPath b pcmds >>= \pid -> dlFillPath b pid (fromIntegral rule) c
+      DlFillPathGrad pcmds rule g ->
+        emitPath b pcmds >>= \pid ->
+          dlFillPathGrad b pid (fromIntegral rule) (realToFrac (lgX0 g)) (realToFrac (lgY0 g)) (realToFrac (lgX1 g)) (realToFrac (lgY1 g)) (realToFrac (lgS0 g)) (realToFrac (lgS1 g)) (lgC0 g) (lgC1 g)
+      DlStrokePath pcmds so c -> do
+        pid <- emitPath b pcmds
+        withArrayLen (map realToFrac (soDashes so)) $ \n dp ->
+          dlStrokePath b pid (realToFrac (soWidth so)) (realToFrac (soMiterLimit so)) (realToFrac (soDashOffset so)) (fromIntegral (soStartCap so)) (fromIntegral (soEndCap so)) (fromIntegral (soDashCap so)) (fromIntegral (soJoin so)) dp (fromIntegral n) c
+      DlStrokePathGrad pcmds so g -> do
+        pid <- emitPath b pcmds
+        withArrayLen (map realToFrac (soDashes so)) $ \n dp ->
+          dlStrokePathGrad b pid (realToFrac (soWidth so)) (realToFrac (soMiterLimit so)) (realToFrac (soDashOffset so)) (fromIntegral (soStartCap so)) (fromIntegral (soEndCap so)) (fromIntegral (soDashCap so)) (fromIntegral (soJoin so)) dp (fromIntegral n) (realToFrac (lgX0 g)) (realToFrac (lgY0 g)) (realToFrac (lgX1 g)) (realToFrac (lgY1 g)) (realToFrac (lgS0 g)) (realToFrac (lgS1 g)) (lgC0 g) (lgC1 g)
+      DlClip x y w h inner -> do
+        dlPushClip b (realToFrac x) (realToFrac y) (realToFrac w) (realToFrac h)
+        mapM_ (emitCmd b) inner
+        dlPopClip b
+      DlOpacity o inner -> do
+        dlPushOpacity b (realToFrac o)
+        mapM_ (emitCmd b) inner
+        dlPopClip' b
+    dlPopClip' = dlPopOpacity
+
 data MoveEvent = MoveEvent {moveFrom :: !Int, moveTo :: !Int}
 data ScrollPos = ScrollPos {scrollX :: !Float, scrollY :: !Float, scrollMaxX :: !Float, scrollMaxY :: !Float}
 
@@ -153,6 +324,7 @@ data Handler msg
   | HRating (RatingEvent -> msg)
   | HIndexBool (IndexBoolEvent -> msg)
   | HRange (RangeEvent -> msg)
+  | HRanges (RangesEvent -> msg)
   | HMove (MoveEvent -> msg)
   | HScroll (ScrollPos -> msg)
   | HKey (Word32 -> Word32 -> Maybe msg)
@@ -355,7 +527,7 @@ data NodeState msg = NodeState
   { nsHandlers :: IORef [(Word32, Handler msg)]
   , nsWindow :: IORef (Maybe (Int32, Int32, Int32))
   , nsEcho :: IORef (Word64, Word64)
-  , nsUser :: IORef Word32
+  , nsUser :: IORef Word64
   , nsStale :: IORef Bool
   , nsOwner :: Maybe (NodeState msg)
   }
@@ -421,6 +593,7 @@ decode (HQuery f) ev = do
 decode (HRating f) ev = (\(v, c) -> f (RatingEvent v (fromIntegral c))) <$> evRating ev
 decode (HIndexBool f) ev = (\(i, b) -> f (IndexBoolEvent (fromIntegral i) b)) <$> evIndexBool ev
 decode (HRange f) ev = f . uncurry RangeEvent <$> evRange ev
+decode (HRanges f) ev = (\(rs, l) -> f (RangesEvent [SelRange (fromIntegral a) (fromIntegral b) | (a, b) <- rs] (fromIntegral l))) <$> evRanges ev
 decode (HMove f) ev = (\(a, b) -> f (MoveEvent (fromIntegral a) (fromIntegral b))) <$> evMove ev
 decode (HScroll f) ev = (\(a, b, c, d) -> f (ScrollPos a b c d)) <$> evScroll ev
 decode (HKey _) _ = error "unreachable"
@@ -451,7 +624,7 @@ trampoline rt arg ev = handle `catch` (\e -> report e >> pure eventContinue)
           (_, old) <- readIORef (nsEcho st)
           when (rev > old) (writeIORef (nsEcho st) change)
           cause <- evCause ev
-          when (cause == causeUser && eid < 32) (modifyIORef' (nsUser st) (.|. (1 `shiftL` fromIntegral eid)))
+          when (cause == causeUser && eid < 64) (modifyIORef' (nsUser st) (.|. (1 `shiftL` fromIntegral eid)))
           handlers <- readIORef (nsHandlers st)
           case lookup eid handlers of
             Nothing -> pure eventContinue
@@ -480,7 +653,6 @@ withValue v k = case v of
   VEnum e -> k valueEnum (fromIntegral e) 0 nullPtr 0
   VColor c -> k valueColor (fromIntegral c) 0 nullPtr 0
   VRes r -> k valueResource (fromIntegral r) 0 nullPtr 0
-  VStr _ -> error "unreachable"
 
 withPatches :: [(Word32, Value)] -> (Ptr XtkPropPatch -> Word32 -> IO a) -> IO a
 withPatches ps k = bracket (patchesNew count) patchesFree (\arr -> go arr 0 ps)
@@ -577,7 +749,7 @@ create ctx memoKey el (pk, pv) (bk, bv) = do
 forced :: Node msg -> IO (S.Set Word32)
 forced node = do
   mask <- atomicModifyIORef' (nsUser (nState node)) (\m -> (0, m))
-  fmap S.unions . forM (filter (testBit mask) [1 .. 31]) $ \event ->
+  fmap S.unions . forM (filter (testBit mask) [1 .. 63]) $ \event ->
     allocaArray mirrorMax $ \out -> do
       n <- catalogMirrors (nTy node) (fromIntegral event) out
       S.fromList <$> peekArray (fromIntegral n) out

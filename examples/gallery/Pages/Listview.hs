@@ -12,9 +12,9 @@ import Pages.Def
 import Xent.Prelude
 import Xent.Attr (groups, mode, names, rectsel, virtualItems)
 
-data State = State Int Int
+data State = State Int Int [SelRange]
 
-data Msg = Select Int | Multi Int
+data Msg = Select Int | Multi Int | MultiRanges RangesEvent | MultiPreset Bool
 
 firstNames, lastNames, wordList :: [Text]
 firstNames = ["Ada", "Grace", "Alan", "Edsger", "Donald", "Barbara", "John", "Ken", "Dennis", "Bjarne", "Anders", "Lin"]
@@ -42,8 +42,11 @@ contactNames =
   ]
 
 update :: Msg -> State -> State
-update (Select i) (State _ m) = State i m
-update (Multi i) (State s _) = State s i
+update (Select i) (State _ m rs) = State i m rs
+update (Multi i) (State s _ rs) = State s i rs
+update (MultiRanges ev) (State s _ _) = State s (rangesLead ev) (rangesItems ev)
+update (MultiPreset True) (State s _ _) = State s 6 [SelRange 1 3, SelRange 6 7]
+update (MultiPreset False) (State s _ _) = State s (-1) []
 
 listRow :: Int -> El msg
 listRow i =
@@ -64,8 +67,22 @@ contactHeader g = text (T.singleton (C.chr (C.ord 'A' + g))) []
 contactRow :: Int -> El msg
 contactRow i = text (contactNames !! i) []
 
+multiSummary :: Int -> [SelRange] -> Text
+multiSummary multi [] =
+  if multi >= 0 then "Lead: row " <> shown multi <> " | Selected: 0" else "Selection is control-retained; drag or click rows to read intervals."
+multiSummary multi rs =
+  let fmt (SelRange a b) = if a == b then shown a else shown a <> ".." <> shown b
+   in "Lead: "
+        <> shown multi
+        <> " | Selected: "
+        <> shown (selrangesCount rs)
+        <> " | Ranges: ["
+        <> T.intercalate ", " (map fmt rs)
+        <> "] | contains(2): "
+        <> (if selrangesHas rs 2 then "true" else "false")
+
 view :: State -> El Msg
-view (State s multi) =
+view (State s multi rs) =
   column
     [gap 20, items #stretch]
     [ pageHeader "ListView" "A virtualized list: 100,000 rows, but only the viewport's worth of controls exist. Scrolling recycles rows in place."
@@ -78,8 +95,9 @@ view (State s multi) =
     , example "SelectionMode Extended: Ctrl+click toggles, Shift+click ranges, Ctrl+A selects all. Drag from the empty area below the rows to box-select; Ctrl inverts, Shift extends." $
         column
           [gap 12, items #stretch]
-          [ list [h 600, itemh 40, mode #extended, rectsel True, onSelect Multi, virtualItems 12 listRow] []
-          , text (if multi >= 0 then "Lead selection: row " <> shown multi else "Selection is control-retained; the lead index posts here.") [fontsize 13]
+          [ list [h 600, itemh 40, mode #extended, rectsel True, selranges rs, onSelect Multi, onSelectranges MultiRanges, virtualItems 12 listRow] []
+          , row [gap 8] [button "Select [1..3, 6..7]" [onInvoke (MultiPreset True)], button "Clear selection" [onInvoke (MultiPreset False)]]
+          , text (multiSummary multi rs) [fontsize 13]
           ]
     , example "Variable-height rows: 10,000 notes measured as they are realized; resize the window to rewrap." $
         list [h 360, sel (-1), virtualItems 10000 noteRow] []
@@ -88,4 +106,4 @@ view (State s multi) =
     ]
 
 page :: PageDef
-page = PageDef (State (-1) (-1)) update view
+page = PageDef (State (-1) (-1) []) update view

@@ -7,11 +7,12 @@ module Xent.Controls where
 #include "xtk/xtk_catalog.h"
 
 import qualified Prelude as P
+import qualified Data.ByteString as B
 import qualified Data.Text as T
 import Data.Bits ((.&.))
 import Data.Word (Word32)
 import GHC.OverloadedLabels (IsLabel (..))
-import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)
+import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop, withKids)
 
 data KeyEvent = KeyEvent
   { keyCode :: !KeyCode
@@ -346,6 +347,21 @@ instance IsLabel "default" ElementLabel where
 
 instance IsLabel "collapsed" ElementLabel where
   fromLabel = ElementLabelCollapsed
+
+data FillRule
+  = FillRuleEvenodd
+  | FillRuleNonzero
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum FillRule where
+  toC FillRuleEvenodd = #{const XTK_FILL_EVENODD}
+  toC FillRuleNonzero = #{const XTK_FILL_NONZERO}
+
+instance IsLabel "evenodd" FillRule where
+  fromLabel = FillRuleEvenodd
+
+instance IsLabel "nonzero" FillRule where
+  fromLabel = FillRuleNonzero
 
 data FontWeight
   = FontWeightInherit
@@ -1042,6 +1058,51 @@ instance IsLabel "navigation" Landmark where
 instance IsLabel "search" Landmark where
   fromLabel = LandmarkSearch
 
+data LineCap
+  = LineCapFlat
+  | LineCapRound
+  | LineCapSquare
+  | LineCapTriangle
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum LineCap where
+  toC LineCapFlat = #{const XTK_CAP_FLAT}
+  toC LineCapRound = #{const XTK_CAP_ROUND}
+  toC LineCapSquare = #{const XTK_CAP_SQUARE}
+  toC LineCapTriangle = #{const XTK_CAP_TRIANGLE}
+
+instance IsLabel "flat" LineCap where
+  fromLabel = LineCapFlat
+
+instance IsLabel "round" LineCap where
+  fromLabel = LineCapRound
+
+instance IsLabel "square" LineCap where
+  fromLabel = LineCapSquare
+
+instance IsLabel "triangle" LineCap where
+  fromLabel = LineCapTriangle
+
+data LineJoin
+  = LineJoinMiter
+  | LineJoinBevel
+  | LineJoinRound
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum LineJoin where
+  toC LineJoinMiter = #{const XTK_JOIN_MITER}
+  toC LineJoinBevel = #{const XTK_JOIN_BEVEL}
+  toC LineJoinRound = #{const XTK_JOIN_ROUND}
+
+instance IsLabel "miter" LineJoin where
+  fromLabel = LineJoinMiter
+
+instance IsLabel "bevel" LineJoin where
+  fromLabel = LineJoinBevel
+
+instance IsLabel "round" LineJoin where
+  fromLabel = LineJoinRound
+
 data ListSelMode
   = ListSelModeSingle
   | ListSelModeNone
@@ -1527,6 +1588,31 @@ instance IsLabel "column" StackDirection where
 instance IsLabel "row" StackDirection where
   fromLabel = StackDirectionRow
 
+data Stretch
+  = StretchNone
+  | StretchFill
+  | StretchUniform
+  | StretchUniformToFill
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum Stretch where
+  toC StretchNone = #{const XTK_STRETCH_NONE}
+  toC StretchFill = #{const XTK_STRETCH_FILL}
+  toC StretchUniform = #{const XTK_STRETCH_UNIFORM}
+  toC StretchUniformToFill = #{const XTK_STRETCH_UNIFORM_TO_FILL}
+
+instance IsLabel "none" Stretch where
+  fromLabel = StretchNone
+
+instance IsLabel "fill" Stretch where
+  fromLabel = StretchFill
+
+instance IsLabel "uniform" Stretch where
+  fromLabel = StretchUniform
+
+instance IsLabel "uniformToFill" Stretch where
+  fromLabel = StretchUniformToFill
+
 data TabNav
   = TabNavLocal
   | TabNavCycle
@@ -1971,6 +2057,18 @@ data Frame
 
 data Fonticon
 
+data Rectangle
+
+data Ellipse
+
+data Line
+
+data Polyline
+
+data Polygon
+
+data Path
+
 container :: [Attr Container msg] -> [El msg] -> El msg
 container as ks = element #{const XTK_CTRL_CONTAINER} as ks
 
@@ -2217,6 +2315,24 @@ frame as ks = element #{const XTK_CTRL_FRAME} as ks
 fonticon :: T.Text -> [Attr Fonticon msg] -> El msg
 fonticon t as = element #{const XTK_CTRL_FONTICON} (prop #{const XTK_PROP_ICON} (VStr t) : as) []
 
+rectangle :: [Attr Rectangle msg] -> El msg
+rectangle as = element #{const XTK_CTRL_RECTANGLE} (prop #{const XTK_PROP_SHAPE_STRETCH} (VEnum #{const XTK_STRETCH_FILL}) : as) []
+
+ellipse :: [Attr Ellipse msg] -> El msg
+ellipse as = element #{const XTK_CTRL_ELLIPSE} (prop #{const XTK_PROP_SHAPE_STRETCH} (VEnum #{const XTK_STRETCH_FILL}) : as) []
+
+line :: [Attr Line msg] -> El msg
+line as = element #{const XTK_CTRL_LINE} as []
+
+polyline :: [Attr Polyline msg] -> El msg
+polyline as = element #{const XTK_CTRL_POLYLINE} as []
+
+polygon :: [Attr Polygon msg] -> El msg
+polygon as = element #{const XTK_CTRL_POLYGON} as []
+
+path :: T.Text -> [Attr Path msg] -> El msg
+path t as = element #{const XTK_CTRL_PATH} (prop #{const XTK_PROP_PATH_DATA} (VStr t) : as) []
+
 row :: [Attr Container msg] -> [El msg] -> El msg
 row as ks = element #{const XTK_CTRL_CONTAINER} (prop #{const XTK_PROP_ORIENTATION} (VEnum #{const XTK_STACK_ROW}) : prop #{const XTK_PROP_FILL} (VBool P.False) : as) ks
 
@@ -2237,6 +2353,9 @@ iconappbartoggle as = element #{const XTK_CTRL_APPBARTOGGLE} as []
 
 menusep :: El msg
 menusep = element #{const XTK_CTRL_MENUITEM} [] []
+
+contextMenu :: [El msg] -> El msg -> El msg
+contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]
 
 radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg
 radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)
