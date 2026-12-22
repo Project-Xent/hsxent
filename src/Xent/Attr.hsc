@@ -1978,6 +1978,8 @@ instance HasPl Splitpane
 
 instance HasPl Splitbody
 
+instance HasPl Colitem
+
 class HasPt c where
   pt :: P.Float -> Attr c msg
   pt v = prop #{const XTK_PROP_PADDING_TOP} (VF32 v)
@@ -1999,6 +2001,8 @@ instance HasPt Splitview
 instance HasPt Splitpane
 
 instance HasPt Splitbody
+
+instance HasPt Colitem
 
 class HasPr c where
   pr :: P.Float -> Attr c msg
@@ -2022,6 +2026,8 @@ instance HasPr Splitpane
 
 instance HasPr Splitbody
 
+instance HasPr Colitem
+
 class HasPb c where
   pb :: P.Float -> Attr c msg
   pb v = prop #{const XTK_PROP_PADDING_BOTTOM} (VF32 v)
@@ -2043,6 +2049,8 @@ instance HasPb Splitview
 instance HasPb Splitpane
 
 instance HasPb Splitbody
+
+instance HasPb Colitem
 
 class HasFill c where
   type FillV c
@@ -2802,6 +2810,8 @@ instance HasP Splitpane
 
 instance HasP Splitbody
 
+instance HasP Colitem
+
 class HasPx c where
   px :: P.Float -> Attr c msg
   px v = props [(#{const XTK_PROP_PADDING_LEFT}, VF32 v), (#{const XTK_PROP_PADDING_RIGHT}, VF32 v)]
@@ -2824,6 +2834,8 @@ instance HasPx Splitpane
 
 instance HasPx Splitbody
 
+instance HasPx Colitem
+
 class HasPy c where
   py :: P.Float -> Attr c msg
   py v = props [(#{const XTK_PROP_PADDING_TOP}, VF32 v), (#{const XTK_PROP_PADDING_BOTTOM}, VF32 v)]
@@ -2845,6 +2857,8 @@ instance HasPy Splitview
 instance HasPy Splitpane
 
 instance HasPy Splitbody
+
+instance HasPy Colitem
 
 class HasM c where
   m :: P.Float -> Attr c msg
@@ -3389,6 +3403,8 @@ instance HasPadding Splitview
 instance HasPadding Splitpane
 
 instance HasPadding Splitbody
+
+instance HasPadding Colitem
 
 class HasMargin c where
   margin :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg
@@ -4836,6 +4852,8 @@ instance HasX Repeater
 
 instance HasX Itemsview
 
+instance HasX Tree
+
 instance HasX Colheader
 
 class HasY c where
@@ -4854,6 +4872,8 @@ instance HasY Repeater
 
 instance HasY Itemsview
 
+instance HasY Tree
+
 class HasOnScroll c where
   onScroll :: (ScrollPos -> msg) -> Attr c msg
   onScroll f = on #{const XTK_EVENT_SCROLL} (HScroll f)
@@ -4869,6 +4889,8 @@ instance HasOnScroll Gridview
 instance HasOnScroll Repeater
 
 instance HasOnScroll Itemsview
+
+instance HasOnScroll Tree
 
 instance HasOnScroll Colheader
 
@@ -5114,6 +5136,10 @@ instance HasFirst Itemsview where
   type FirstV Itemsview = P.Int
   first v = prop #{const XTK_PROP_REALIZED_FIRST} (VI32 (P.fromIntegral v))
 
+instance HasFirst Tree where
+  type FirstV Tree = P.Int
+  first v = prop #{const XTK_PROP_REALIZED_FIRST} (VI32 (P.fromIntegral v))
+
 instance HasFirst Pager where
   type FirstV Pager = PagerButtonVis
   first v = prop #{const XTK_PROP_FIRST_BUTTON} (VEnum (toC v))
@@ -5143,6 +5169,8 @@ instance HasContentw Gridview
 instance HasContentw Repeater
 
 instance HasContentw Itemsview
+
+instance HasContentw Tree
 
 class HasSelranges c where
   selranges :: [SelRange] -> Attr c msg
@@ -5620,6 +5648,12 @@ class HasPlacementmargin c where
 
 instance HasPlacementmargin Teachtip
 
+class HasCells c where
+  cells :: P.Int -> Attr c msg
+  cells v = prop #{const XTK_PROP_COLUMN_COUNT} (VI32 (P.fromIntegral v))
+
+instance HasCells Tree
+
 class HasOnExpand c where
   onExpand :: (IndexBoolEvent -> msg) -> Attr c msg
   onExpand f = on #{const XTK_EVENT_TREE_EXPAND} (HIndexBool f)
@@ -5747,6 +5781,12 @@ class HasOnOpen c where
 instance HasOnOpen Splitview
 
 instance HasOnOpen Commandbar
+
+class HasIconimage c where
+  iconimage :: Word64 -> Attr c msg
+  iconimage v = prop #{const XTK_PROP_IMAGE_SOURCE} (VRes v)
+
+instance HasIconimage Titlebar
 
 class HasShowback c where
   showback :: P.Bool -> Attr c msg
@@ -5947,6 +5987,12 @@ class HasDynamic c where
   dynamic v = prop #{const XTK_PROP_DYNAMIC_OVERFLOW} (VBool v)
 
 instance HasDynamic Commandbar
+
+class HasFlat c where
+  flat :: P.Bool -> Attr c msg
+  flat v = prop #{const XTK_PROP_FLAT} (VBool v)
+
+instance HasFlat Commandbar
 
 class HasLabelpos c where
   labelpos :: ElementLabel -> Attr c msg
@@ -6267,6 +6313,11 @@ instance HasVirtualItems Gridview
 instance HasVirtualItems Repeater
 
 instance HasVirtualItems Itemsview
+
+instance HasVirtualItems Tree
+
+treeItem :: (P.Int -> El msg) -> Attr Tree msg
+treeItem = items_ 0
 
 class HasGroups c where
   groups :: [P.Int] -> (P.Int -> El msg) -> Attr c msg

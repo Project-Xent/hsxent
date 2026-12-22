@@ -39,7 +39,11 @@ module Xent
   , motion
   , connected
   , connectedCoord
+  , PixelFormat (..)
   , imageSource
+  , imagePixels
+  , imagePixelsUpdate
+  , imagePixelsFree
   , animationsEnabled
   , setAnimations
   , systemDark

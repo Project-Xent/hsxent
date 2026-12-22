@@ -46,7 +46,11 @@ module Xent.Runtime
   , motion
   , connected
   , connectedCoord
+  , PixelFormat (..)
   , imageSource
+  , imagePixels
+  , imagePixelsUpdate
+  , imagePixelsFree
   , animationsEnabled
   , setAnimations
   , systemDark
@@ -404,7 +408,10 @@ applyOp e (OpProp i v) = e {elProps = upsert i v (elProps e)}
 applyOp e (OpOn i h) = e {elHandlers = upsert i h (elHandlers e)}
 applyOp e (OpKey k) = e {elKey = Just k}
 applyOp e (OpItems n f) =
-  e {elItems = Just (n, f), elProps = upsert propItemCount (VI32 (fromIntegral (min n 2147483647))) (elProps e)}
+  let base = e {elItems = Just (n, f)}
+   in if elTy e == ctrlTree
+        then base
+        else base {elProps = upsert propItemCount (VI32 (fromIntegral (min n 2147483647))) (elProps base)}
 applyOp e (OpGroups cs f) =
   let counts = map (max 0) cs
    in e {elGroups = Just (counts, f), elProps = upsert propGroups (VBytes (int32s counts)) (elProps e)}
@@ -487,13 +494,23 @@ groupRow counts row = go 0 row 0 counts
       | r <= size = (g, item + r - 1)
       | otherwise = go (g + 1) (r - 1 - size) (item + size) rest
 
+treeFlatCount :: [TreeNode] -> Int
+treeFlatCount = sum . map one
+  where
+    one n = 1 + if treeExpanded n then treeFlatCount (treeChildren n) else 0
+
 realize :: Maybe (Int32, Int32, Int32) -> El msg -> El msg
 realize window e = case elItems e of
   Nothing -> e
   Just (itemCount, item) ->
-    let grouped = elGroups e
-        total = maybe itemCount (sum . fst) grouped
-        count = maybe itemCount (\(cs, _) -> total + length cs) grouped
+    let isTree = elTy e == ctrlTree
+        grouped = if isTree then Nothing else elGroups e
+        total
+          | isTree = case elModel e of
+              Just (MTree roots) -> treeFlatCount roots
+              _ -> 0
+          | otherwise = maybe itemCount (sum . fst) grouped
+        count = maybe total (\(cs, _) -> total + length cs) grouped
         num pid d = case lookup pid (elProps e) of
           Just (VF32 v) | v > 0 -> v
           _ -> d
@@ -506,7 +523,8 @@ realize window e = case elItems e of
                in (if isJust grouped then f else f - f `mod` lanes, l)
           | otherwise = (max 0 f0, l0)
         span' = max 1 (lastRow - firstRow + 1)
-        itemRow ri ii = (blank ctrlListItem [item ii]) {elKey = Just (KeyInt (ri `mod` span'))}
+        rowTy = if isTree then ctrlTreeItem else ctrlListItem
+        itemRow ri ii = (blank rowTy [item ii]) {elKey = Just (KeyInt (ri `mod` span'))}
         headerRow header g = (blank ctrlGroupHeader [header g]) {elKey = Just (KeyInt (2 ^ (62 :: Int) + g))}
         rowsFor Nothing = [itemRow i i | i <- [firstRow .. lastRow]]
         rowsFor (Just (cs, header)) =
@@ -518,10 +536,13 @@ realize window e = case elItems e of
                 (_, at) -> itemRow i at
            in lead ++ map one [firstRow .. lastRow]
         counted = maybe id (\_ -> upsert propItemCount (VI32 (fromIntegral (min total 2147483647)))) grouped
-     in e
-          { elProps = upsert propRealizedFirst (VI32 (fromIntegral firstRow)) (counted (elProps e))
-          , elKids = elKids e ++ rowsFor grouped
-          }
+     in if count <= 0
+          then e {elProps = upsert propRealizedFirst (VI32 0) (elProps e)}
+          else
+            e
+              { elProps = upsert propRealizedFirst (VI32 (fromIntegral firstRow)) (counted (elProps e))
+              , elKids = elKids e ++ rowsFor grouped
+              }
 
 data NodeState msg = NodeState
   { nsHandlers :: IORef [(Word32, Handler msg)]
@@ -1113,8 +1134,43 @@ connected name kind e =
 connectedCoord :: T.Text -> El msg -> El msg
 connectedCoord name e = e {elProps = upsert propConnectedCoord (VStr name) (elProps e)}
 
+data PixelFormat
+  = PixelBgra8
+  | PixelRgba8
+  | PixelBgra8Premul
+  | PixelRgba8Premul
+  deriving (Eq, Ord, Show, Enum, Bounded)
+
+toPixelFormat :: PixelFormat -> CInt
+toPixelFormat PixelBgra8 = pixelBgra8
+toPixelFormat PixelRgba8 = pixelRgba8
+toPixelFormat PixelBgra8Premul = pixelBgra8Premul
+toPixelFormat PixelRgba8Premul = pixelRgba8Premul
+
+validPixels :: B.ByteString -> Word32 -> Word32 -> Word32 -> Bool
+validPixels bs w h stride
+  | w == 0 || h == 0 = False
+  | otherwise =
+      let row = toInteger w * 4
+          s = if stride == 0 then row else toInteger stride
+          need = (toInteger h - 1) * s + row
+       in s >= row && toInteger (B.length bs) >= need
+
 imageSource :: FilePath -> IO Word64
 imageSource path = withCString path imageRespath
+
+imagePixels :: B.ByteString -> Word32 -> Word32 -> Word32 -> PixelFormat -> IO Word64
+imagePixels bs w h stride fmt
+  | not (validPixels bs w h stride) = pure 0
+  | otherwise = BU.unsafeUseAsCString bs $ \p -> imageResPixels (castPtr p) w h stride (toPixelFormat fmt)
+
+imagePixelsUpdate :: Word64 -> B.ByteString -> Word32 -> Word32 -> Word32 -> PixelFormat -> IO Bool
+imagePixelsUpdate res bs w h stride fmt
+  | not (validPixels bs w h stride) = pure False
+  | otherwise = (/= 0) <$> BU.unsafeUseAsCString bs (\p -> imageResUpdate res (castPtr p) w h stride (toPixelFormat fmt))
+
+imagePixelsFree :: Word64 -> IO ()
+imagePixelsFree = imageResFree
 
 animationsEnabled :: IO Bool
 animationsEnabled = (/= 0) <$> animationsEnabledC

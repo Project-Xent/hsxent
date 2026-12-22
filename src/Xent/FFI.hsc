@@ -6,6 +6,7 @@ module Xent.FFI where
 #include "xtk/xtk_catalog.h"
 #include "fluxent/flux_theme.h"
 #include "fluxent/flux_app.h"
+#include "fluxent/flux_host.h"
 
 import Data.Int (Int32, Int64)
 import Data.Word (Word32, Word64, Word8)
@@ -43,7 +44,9 @@ valueColor = #{const XTK_VALUE_COLOR}
 valueString = #{const XTK_VALUE_STRING}
 valueResource = #{const XTK_VALUE_RESOURCE}
 
-ctrlListItem, propWidth, propHeight, propEnabled, propTabStop, propTabIndex, propItemCount, propItemHeight, propRealizedFirst :: Word32
+ctrlTree, ctrlTreeItem, ctrlListItem, propWidth, propHeight, propEnabled, propTabStop, propTabIndex, propItemCount, propItemHeight, propRealizedFirst :: Word32
+ctrlTree = #{const XTK_CTRL_TREE}
+ctrlTreeItem = #{const XTK_CTRL_TREEITEM}
 ctrlListItem = #{const XTK_CTRL_LISTITEM}
 propWidth = #{const XTK_PROP_WIDTH}
 propHeight = #{const XTK_PROP_HEIGHT}
@@ -87,6 +90,12 @@ backdropNone = #{const FLUX_BACKDROP_NONE}
 backdropMica = #{const FLUX_BACKDROP_MICA}
 backdropMicaAlt = #{const FLUX_BACKDROP_MICA_ALT}
 backdropAcrylic = #{const FLUX_BACKDROP_ACRYLIC}
+
+pixelBgra8, pixelRgba8, pixelBgra8Premul, pixelRgba8Premul :: CInt
+pixelBgra8 = #{const FLUX_PIXEL_BGRA8}
+pixelRgba8 = #{const FLUX_PIXEL_RGBA8}
+pixelBgra8Premul = #{const FLUX_PIXEL_BGRA8_PREMUL}
+pixelRgba8Premul = #{const FLUX_PIXEL_RGBA8_PREMUL}
 
 eventRealize :: Word32
 eventRealize = #{const XTK_EVENT_REALIZE}
@@ -227,6 +236,11 @@ foreign import ccall unsafe "hsx_live_set" liveSet :: Ptr FluxApp -> IO ()
 foreign import ccall unsafe "hsx_set_backdrop" setBackdropC :: CInt -> IO CBool
 foreign import ccall unsafe "hsx_nav_transition" navTransitionC :: CInt -> CInt -> CInt -> CInt
 foreign import ccall unsafe "flux_image_respath" imageRespath :: CString -> IO Word64
+foreign import ccall unsafe "flux_image_respixels"
+  imageResPixels :: Ptr Word8 -> Word32 -> Word32 -> Word32 -> CInt -> IO Word64
+foreign import ccall unsafe "flux_image_resupdate"
+  imageResUpdate :: Word64 -> Ptr Word8 -> Word32 -> Word32 -> Word32 -> CInt -> IO CBool
+foreign import ccall unsafe "flux_image_resfree" imageResFree :: Word64 -> IO ()
 foreign import ccall unsafe "flux_animations_enabled" animationsEnabledC :: IO CBool
 foreign import ccall unsafe "flux_anim_override" animationsOverride :: CInt -> IO ()
 foreign import ccall unsafe "flux_theme_systemdark" systemDarkC :: IO CBool

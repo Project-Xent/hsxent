@@ -2354,6 +2354,9 @@ iconappbartoggle as = element #{const XTK_CTRL_APPBARTOGGLE} as []
 menusep :: El msg
 menusep = element #{const XTK_CTRL_MENUITEM} [] []
 
+colitemOf :: [Attr Colitem msg] -> [El msg] -> El msg
+colitemOf = element #{const XTK_CTRL_COLITEM}
+
 contextMenu :: [El msg] -> El msg -> El msg
 contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]
 
