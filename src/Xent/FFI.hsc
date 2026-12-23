@@ -44,7 +44,8 @@ valueColor = #{const XTK_VALUE_COLOR}
 valueString = #{const XTK_VALUE_STRING}
 valueResource = #{const XTK_VALUE_RESOURCE}
 
-ctrlTree, ctrlTreeItem, ctrlListItem, propWidth, propHeight, propEnabled, propTabStop, propTabIndex, propItemCount, propItemHeight, propRealizedFirst :: Word32
+ctrlCalendar, ctrlTree, ctrlTreeItem, ctrlListItem, propWidth, propHeight, propEnabled, propTabStop, propTabIndex, propItemCount, propItemHeight, propRealizedFirst :: Word32
+ctrlCalendar = #{const XTK_CTRL_CALENDAR}
 ctrlTree = #{const XTK_CTRL_TREE}
 ctrlTreeItem = #{const XTK_CTRL_TREEITEM}
 ctrlListItem = #{const XTK_CTRL_LISTITEM}
@@ -201,6 +202,7 @@ foreign import ccall unsafe "hsx_create"
   txnCreate :: Ptr XtkTxn -> Word32 -> CInt -> Word64 -> CInt -> Word64 -> Ptr XtkPropPatch -> Word32 -> IO Word32
 foreign import ccall unsafe "hsx_set"
   txnSet :: Ptr XtkTxn -> Word64 -> Word32 -> CInt -> Int64 -> CDouble -> Ptr Word8 -> Word32 -> Word64 -> Word64 -> IO CBool
+foreign import ccall unsafe "hsx_reset" txnReset :: Ptr XtkTxn -> Word64 -> Word32 -> Word32 -> CInt -> IO CBool
 foreign import ccall unsafe "hsx_drop" txnDrop :: Ptr XtkTxn -> Word64 -> IO CBool
 foreign import ccall unsafe "hsx_move" txnMove :: Ptr XtkTxn -> Word64 -> CInt -> Word64 -> CInt -> Word64 -> IO CBool
 foreign import ccall unsafe "hsx_on"
@@ -223,11 +225,13 @@ foreign import ccall "wrapper" mkEventFn :: EventFn -> IO (FunPtr EventFn)
 foreign import ccall "wrapper" mkFrameFn :: FrameFn -> IO (FunPtr FrameFn)
 foreign import ccall unsafe "hsx_setitems" txnSetItems :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> CInt -> IO CBool
 foreign import ccall unsafe "hsx_settabs"
-  txnSetTabs :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> CInt -> IO CBool
+  txnSetTabs :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> Ptr Word8 -> CInt -> IO CBool
+foreign import ccall unsafe "hsx_setsegitems"
+  txnSetSegItems :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> Ptr CString -> Ptr Word8 -> CInt -> IO CBool
 foreign import ccall unsafe "hsx_setselitems"
   txnSetSelItems :: Ptr XtkTxn -> CInt -> Word64 -> Ptr CString -> Ptr CString -> Ptr Word8 -> CInt -> IO CBool
 foreign import ccall unsafe "hsx_setnav"
-  txnSetNav :: Ptr XtkTxn -> CInt -> Word64 -> Ptr Word32 -> Ptr CString -> Ptr CString -> CInt -> CInt -> CString -> IO CBool
+  txnSetNav :: Ptr XtkTxn -> CInt -> Word64 -> Ptr Int32 -> Ptr CString -> Ptr CString -> Ptr CString -> CInt -> CInt -> CString -> IO CBool
 foreign import ccall unsafe "flux_app_setfocus" appSetFocus :: Ptr FluxApp -> Word64 -> IO CBool
 foreign import ccall unsafe "hsx_wake" appWake :: Ptr FluxApp -> IO CBool
 foreign import ccall unsafe "hsx_settree"

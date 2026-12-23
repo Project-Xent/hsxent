@@ -9,7 +9,7 @@ import qualified Prelude as P
 import Pages.Def
 import Xent.Prelude
 import qualified Xent.Attr as XA
-import Xent.Attr (compactlen, display, open, openlen, placement, step, virtualItems)
+import Xent.Attr (compactlen, display, open, header, offcontent, oncontent, openlen, overlaymode, placement, step, virtualItems)
 
 data State = State
   { isOpen :: Bool
@@ -18,9 +18,11 @@ data State = State
   , openLen :: Float
   , compactLen :: Float
   , navIx :: Int
+  , scrim :: Bool
+  , paneEvents :: Int
   }
 
-data Msg = Toggle | Open Bool | Mode Int | Place Bool | OpenLen Float | CompactLen Float | Nav Int
+data Msg = Toggle | Open Bool | Mode Int | Place Bool | OpenLen Float | CompactLen Float | Nav Int | Scrim Bool | PaneEvent
 
 modes :: [Text]
 modes = ["Inline", "CompactInline", "Overlay", "CompactOverlay"]
@@ -36,6 +38,8 @@ update (Place r) s = s {onRight = r}
 update (OpenLen v) s = s {openLen = v}
 update (CompactLen v) s = s {compactLen = v}
 update (Nav i) s = s {navIx = i}
+update (Scrim v) s = s {scrim = v}
+update PaneEvent s = s {paneEvents = paneEvents s + 1}
 
 navRow :: Bool -> Int -> El msg
 navRow right i
@@ -69,10 +73,12 @@ options s =
   column
     [gap 12, items #start]
     [ button "IsPaneOpen" [style (if isOpen s then #accent else #standard), onInvoke Toggle]
-    , option "Placement" (row [gap 12, items #center] [toggleswitch [checked (onRight s), onChange Place], text (if onRight s then "Right" else "Left") []])
+    , toggleswitch [checked (onRight s), header "Placement", oncontent "Right", offcontent "Left", onChange Place]
     , option "DisplayMode" (combo "" [w 196, items modes, sel (modeIx s), onSelect Mode])
     , option "OpenPaneLength" (slider [w 196, XA.min 128, XA.max 500, value (openLen s), step 8, onChange OpenLen])
     , option "CompactPaneLength" (slider [w 196, XA.min 24, XA.max 128, value (compactLen s), step 8, onChange CompactLen])
+    , checkbox "LightDismissOverlayMode: On" [checked (scrim s), onChange Scrim]
+    , text ("Pane events: " <> shown (paneEvents s)) [fontsize 13]
     ]
 
 view :: State -> El Msg
@@ -92,6 +98,11 @@ view s =
               , placement (if onRight s then #right else #left)
               , openlen (openLen s)
               , compactlen (compactLen s)
+              , overlaymode (if scrim s then #on else #auto)
+              , onOpening PaneEvent
+              , onOpened PaneEvent
+              , onClosing PaneEvent
+              , onClosed PaneEvent
               ]
               [splitbody [] [content s], splitpane [] [pane s]]
           , options s
@@ -99,4 +110,4 @@ view s =
     ]
 
 page :: PageDef
-page = PageDef (State True 0 False 256 48 (-1)) update view
+page = PageDef (State True 0 False 256 48 (-1) False 0) update view

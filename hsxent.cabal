@@ -54,7 +54,7 @@ library
       fluxent xtk xent_core cwinrt-rt
       cwinrt-bindings-foundation cwinrt-bindings-ui-composition cwinrt-bindings-ui-composition-interactions
       cwinrt-bindings-ui-viewmanagement cwinrt-bindings-globalization cwinrt-bindings-globalization-datetimeformatting
-      cwinrt-bindings-globalization-numberformatting cwinrt-bindings-data-text cwinrt-bindings-ui-input
+      cwinrt-bindings-globalization-numberformatting cwinrt-bindings-data-text cwinrt-bindings-system-userprofile cwinrt-bindings-ui-input
   else
     include-dirs:    include
     extra-libraries: xent
@@ -128,7 +128,9 @@ executable gallery
     Pages.RadioButtons
     Pages.Rating
     Pages.ScrollBar
+    Pages.Segmented
     Pages.SelectorBar
+    Pages.SettingsControls
     Pages.Shapes
     Pages.Slider
     Pages.Split

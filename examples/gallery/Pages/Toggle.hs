@@ -6,25 +6,31 @@ module Pages.Toggle (page) where
 
 import Common
 import Pages.Def
+import Xent.Attr (header, offcontent, oncontent)
 import Xent.Prelude
 
-newtype State = State Bool
+data State = State Bool Bool
 
-newtype Msg = Light Bool
+data Msg = Light Bool | Work Bool
 
 update :: Msg -> State -> State
-update (Light v) _ = State v
+update (Light v) (State _ b) = State v b
+update (Work v) (State a _) = State a v
 
 view :: State -> El Msg
-view (State isOn) =
+view (State isOn working) =
   column
     [gap 20, items #stretch]
     [ pageHeader "ToggleSwitch" "Use a ToggleSwitch for binary on/off settings that take effect immediately."
     , example "A simple ToggleSwitch." $
         demo
-          [row [gap 12, items #center] [toggleswitch [checked isOn, onChange Light], text (if isOn then "On" else "Off") []]]
+          [toggleswitch [checked isOn, onChange Light]]
           (if isOn then "The lights are on." else "The lights are off.")
+    , example "A ToggleSwitch with custom Header, OnContent, and OffContent." $
+        demo
+          [toggleswitch [checked working, header "Toggle work", oncontent "Working", offcontent "Do work", onChange Work]]
+          (if working then "Working" else "Do work")
     ]
 
 page :: PageDef
-page = PageDef (State False) update view
+page = PageDef (State False False) update view

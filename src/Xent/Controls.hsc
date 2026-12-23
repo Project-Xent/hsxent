@@ -223,6 +223,26 @@ instance IsLabel "text" ButtonStyle where
 instance IsLabel "accent" ButtonStyle where
   fromLabel = ButtonStyleAccent
 
+data CalendarDisplayMode
+  = CalendarDisplayModeMonth
+  | CalendarDisplayModeYear
+  | CalendarDisplayModeDecade
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum CalendarDisplayMode where
+  toC CalendarDisplayModeMonth = #{const XTK_CALENDAR_DISPLAY_MONTH}
+  toC CalendarDisplayModeYear = #{const XTK_CALENDAR_DISPLAY_YEAR}
+  toC CalendarDisplayModeDecade = #{const XTK_CALENDAR_DISPLAY_DECADE}
+
+instance IsLabel "month" CalendarDisplayMode where
+  fromLabel = CalendarDisplayModeMonth
+
+instance IsLabel "year" CalendarDisplayMode where
+  fromLabel = CalendarDisplayModeYear
+
+instance IsLabel "decade" CalendarDisplayMode where
+  fromLabel = CalendarDisplayModeDecade
+
 data CalendarMode
   = CalendarModeSingle
   | CalendarModeNone
@@ -242,6 +262,46 @@ instance IsLabel "none" CalendarMode where
 
 instance IsLabel "multiple" CalendarMode where
   fromLabel = CalendarModeMultiple
+
+data Casing
+  = CasingNormal
+  | CasingLower
+  | CasingUpper
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum Casing where
+  toC CasingNormal = #{const XTK_CASING_NORMAL}
+  toC CasingLower = #{const XTK_CASING_LOWER}
+  toC CasingUpper = #{const XTK_CASING_UPPER}
+
+instance IsLabel "normal" Casing where
+  fromLabel = CasingNormal
+
+instance IsLabel "lower" Casing where
+  fromLabel = CasingLower
+
+instance IsLabel "upper" Casing where
+  fromLabel = CasingUpper
+
+data ClickMode
+  = ClickModeRelease
+  | ClickModePress
+  | ClickModeHover
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum ClickMode where
+  toC ClickModeRelease = #{const XTK_CLICK_RELEASE}
+  toC ClickModePress = #{const XTK_CLICK_PRESS}
+  toC ClickModeHover = #{const XTK_CLICK_HOVER}
+
+instance IsLabel "release" ClickMode where
+  fromLabel = ClickModeRelease
+
+instance IsLabel "press" ClickMode where
+  fromLabel = ClickModePress
+
+instance IsLabel "hover" ClickMode where
+  fromLabel = ClickModeHover
 
 data Clock
   = ClockSystem
@@ -333,6 +393,21 @@ instance IsLabel "move" DropOperation where
 instance IsLabel "link" DropOperation where
   fromLabel = DropOperationLink
 
+data DynamicOverflowAction
+  = DynamicOverflowActionAdding
+  | DynamicOverflowActionRemoving
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum DynamicOverflowAction where
+  toC DynamicOverflowActionAdding = #{const XTK_OVERFLOW_ADDING}
+  toC DynamicOverflowActionRemoving = #{const XTK_OVERFLOW_REMOVING}
+
+instance IsLabel "adding" DynamicOverflowAction where
+  fromLabel = DynamicOverflowActionAdding
+
+instance IsLabel "removing" DynamicOverflowAction where
+  fromLabel = DynamicOverflowActionRemoving
+
 data ElementLabel
   = ElementLabelDefault
   | ElementLabelCollapsed
@@ -348,6 +423,21 @@ instance IsLabel "default" ElementLabel where
 instance IsLabel "collapsed" ElementLabel where
   fromLabel = ElementLabelCollapsed
 
+data ExpandDirection
+  = ExpandDirectionDown
+  | ExpandDirectionUp
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum ExpandDirection where
+  toC ExpandDirectionDown = #{const XTK_EXPAND_DOWN}
+  toC ExpandDirectionUp = #{const XTK_EXPAND_UP}
+
+instance IsLabel "down" ExpandDirection where
+  fromLabel = ExpandDirectionDown
+
+instance IsLabel "up" ExpandDirection where
+  fromLabel = ExpandDirectionUp
+
 data FillRule
   = FillRuleEvenodd
   | FillRuleNonzero
@@ -362,6 +452,126 @@ instance IsLabel "evenodd" FillRule where
 
 instance IsLabel "nonzero" FillRule where
   fromLabel = FillRuleNonzero
+
+data FlyoutPlacement
+  = FlyoutPlacementTop
+  | FlyoutPlacementBottom
+  | FlyoutPlacementLeft
+  | FlyoutPlacementRight
+  | FlyoutPlacementFull
+  | FlyoutPlacementTopEdgeLeft
+  | FlyoutPlacementTopEdgeRight
+  | FlyoutPlacementBottomEdgeLeft
+  | FlyoutPlacementBottomEdgeRight
+  | FlyoutPlacementLeftEdgeTop
+  | FlyoutPlacementLeftEdgeBottom
+  | FlyoutPlacementRightEdgeTop
+  | FlyoutPlacementRightEdgeBottom
+  | FlyoutPlacementAuto
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum FlyoutPlacement where
+  toC FlyoutPlacementTop = #{const XTK_FLYOUT_PLACE_TOP}
+  toC FlyoutPlacementBottom = #{const XTK_FLYOUT_PLACE_BOTTOM}
+  toC FlyoutPlacementLeft = #{const XTK_FLYOUT_PLACE_LEFT}
+  toC FlyoutPlacementRight = #{const XTK_FLYOUT_PLACE_RIGHT}
+  toC FlyoutPlacementFull = #{const XTK_FLYOUT_PLACE_FULL}
+  toC FlyoutPlacementTopEdgeLeft = #{const XTK_FLYOUT_PLACE_TOP_EDGE_LEFT}
+  toC FlyoutPlacementTopEdgeRight = #{const XTK_FLYOUT_PLACE_TOP_EDGE_RIGHT}
+  toC FlyoutPlacementBottomEdgeLeft = #{const XTK_FLYOUT_PLACE_BOTTOM_EDGE_LEFT}
+  toC FlyoutPlacementBottomEdgeRight = #{const XTK_FLYOUT_PLACE_BOTTOM_EDGE_RIGHT}
+  toC FlyoutPlacementLeftEdgeTop = #{const XTK_FLYOUT_PLACE_LEFT_EDGE_TOP}
+  toC FlyoutPlacementLeftEdgeBottom = #{const XTK_FLYOUT_PLACE_LEFT_EDGE_BOTTOM}
+  toC FlyoutPlacementRightEdgeTop = #{const XTK_FLYOUT_PLACE_RIGHT_EDGE_TOP}
+  toC FlyoutPlacementRightEdgeBottom = #{const XTK_FLYOUT_PLACE_RIGHT_EDGE_BOTTOM}
+  toC FlyoutPlacementAuto = #{const XTK_FLYOUT_PLACE_AUTO}
+
+instance IsLabel "top" FlyoutPlacement where
+  fromLabel = FlyoutPlacementTop
+
+instance IsLabel "bottom" FlyoutPlacement where
+  fromLabel = FlyoutPlacementBottom
+
+instance IsLabel "left" FlyoutPlacement where
+  fromLabel = FlyoutPlacementLeft
+
+instance IsLabel "right" FlyoutPlacement where
+  fromLabel = FlyoutPlacementRight
+
+instance IsLabel "full" FlyoutPlacement where
+  fromLabel = FlyoutPlacementFull
+
+instance IsLabel "topEdgeLeft" FlyoutPlacement where
+  fromLabel = FlyoutPlacementTopEdgeLeft
+
+instance IsLabel "topEdgeRight" FlyoutPlacement where
+  fromLabel = FlyoutPlacementTopEdgeRight
+
+instance IsLabel "bottomEdgeLeft" FlyoutPlacement where
+  fromLabel = FlyoutPlacementBottomEdgeLeft
+
+instance IsLabel "bottomEdgeRight" FlyoutPlacement where
+  fromLabel = FlyoutPlacementBottomEdgeRight
+
+instance IsLabel "leftEdgeTop" FlyoutPlacement where
+  fromLabel = FlyoutPlacementLeftEdgeTop
+
+instance IsLabel "leftEdgeBottom" FlyoutPlacement where
+  fromLabel = FlyoutPlacementLeftEdgeBottom
+
+instance IsLabel "rightEdgeTop" FlyoutPlacement where
+  fromLabel = FlyoutPlacementRightEdgeTop
+
+instance IsLabel "rightEdgeBottom" FlyoutPlacement where
+  fromLabel = FlyoutPlacementRightEdgeBottom
+
+instance IsLabel "auto" FlyoutPlacement where
+  fromLabel = FlyoutPlacementAuto
+
+data FlyoutShowMode
+  = FlyoutShowModeAuto
+  | FlyoutShowModeStandard
+  | FlyoutShowModeTransient
+  | FlyoutShowModeTransientDismissOnMoveAway
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum FlyoutShowMode where
+  toC FlyoutShowModeAuto = #{const XTK_FLYOUT_SHOW_AUTO}
+  toC FlyoutShowModeStandard = #{const XTK_FLYOUT_SHOW_STANDARD}
+  toC FlyoutShowModeTransient = #{const XTK_FLYOUT_SHOW_TRANSIENT}
+  toC FlyoutShowModeTransientDismissOnMoveAway = #{const XTK_FLYOUT_SHOW_TRANSIENT_DISMISS_ON_MOVE_AWAY}
+
+instance IsLabel "auto" FlyoutShowMode where
+  fromLabel = FlyoutShowModeAuto
+
+instance IsLabel "standard" FlyoutShowMode where
+  fromLabel = FlyoutShowModeStandard
+
+instance IsLabel "transient" FlyoutShowMode where
+  fromLabel = FlyoutShowModeTransient
+
+instance IsLabel "transientDismissOnMoveAway" FlyoutShowMode where
+  fromLabel = FlyoutShowModeTransientDismissOnMoveAway
+
+data FontStyle
+  = FontStyleNormal
+  | FontStyleOblique
+  | FontStyleItalic
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum FontStyle where
+  toC FontStyleNormal = #{const XTK_FONT_STYLE_NORMAL}
+  toC FontStyleOblique = #{const XTK_FONT_STYLE_OBLIQUE}
+  toC FontStyleItalic = #{const XTK_FONT_STYLE_ITALIC}
+
+instance IsLabel "normal" FontStyle where
+  fromLabel = FontStyleNormal
+
+instance IsLabel "oblique" FontStyle where
+  fromLabel = FontStyleOblique
+
+instance IsLabel "italic" FontStyle where
+  fromLabel = FontStyleItalic
 
 data FontWeight
   = FontWeightInherit
@@ -1058,6 +1268,26 @@ instance IsLabel "navigation" Landmark where
 instance IsLabel "search" Landmark where
   fromLabel = LandmarkSearch
 
+data LightDismissOverlay
+  = LightDismissOverlayAuto
+  | LightDismissOverlayOn
+  | LightDismissOverlayOff
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum LightDismissOverlay where
+  toC LightDismissOverlayAuto = #{const XTK_LIGHT_DISMISS_AUTO}
+  toC LightDismissOverlayOn = #{const XTK_LIGHT_DISMISS_ON}
+  toC LightDismissOverlayOff = #{const XTK_LIGHT_DISMISS_OFF}
+
+instance IsLabel "auto" LightDismissOverlay where
+  fromLabel = LightDismissOverlayAuto
+
+instance IsLabel "on" LightDismissOverlay where
+  fromLabel = LightDismissOverlayOn
+
+instance IsLabel "off" LightDismissOverlay where
+  fromLabel = LightDismissOverlayOff
+
 data LineCap
   = LineCapFlat
   | LineCapRound
@@ -1148,6 +1378,26 @@ instance IsLabel "polite" LiveSetting where
 instance IsLabel "assertive" LiveSetting where
   fromLabel = LiveSettingAssertive
 
+data MenuItemKind
+  = MenuItemKindNormal
+  | MenuItemKindToggle
+  | MenuItemKindRadio
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum MenuItemKind where
+  toC MenuItemKindNormal = #{const XTK_MENU_ITEM_NORMAL}
+  toC MenuItemKindToggle = #{const XTK_MENU_ITEM_TOGGLE}
+  toC MenuItemKindRadio = #{const XTK_MENU_ITEM_RADIO}
+
+instance IsLabel "normal" MenuItemKind where
+  fromLabel = MenuItemKindNormal
+
+instance IsLabel "toggle" MenuItemKind where
+  fromLabel = MenuItemKindToggle
+
+instance IsLabel "radio" MenuItemKind where
+  fromLabel = MenuItemKindRadio
+
 data NavBackButton
   = NavBackButtonAuto
   | NavBackButtonVisible
@@ -1167,6 +1417,26 @@ instance IsLabel "visible" NavBackButton where
 
 instance IsLabel "collapsed" NavBackButton where
   fromLabel = NavBackButtonCollapsed
+
+data NavDisplayMode
+  = NavDisplayModeMinimal
+  | NavDisplayModeCompact
+  | NavDisplayModeExpanded
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum NavDisplayMode where
+  toC NavDisplayModeMinimal = #{const XTK_NAV_DISPLAY_MINIMAL}
+  toC NavDisplayModeCompact = #{const XTK_NAV_DISPLAY_COMPACT}
+  toC NavDisplayModeExpanded = #{const XTK_NAV_DISPLAY_EXPANDED}
+
+instance IsLabel "minimal" NavDisplayMode where
+  fromLabel = NavDisplayModeMinimal
+
+instance IsLabel "compact" NavDisplayMode where
+  fromLabel = NavDisplayModeCompact
+
+instance IsLabel "expanded" NavDisplayMode where
+  fromLabel = NavDisplayModeExpanded
 
 data NavKind
   = NavKindItem
@@ -1328,6 +1598,21 @@ instance IsLabel "drillIn" NavTransitionKind where
 instance IsLabel "suppress" NavTransitionKind where
   fromLabel = NavTransitionKindSuppress
 
+data NumberValidation
+  = NumberValidationOverwrite
+  | NumberValidationDisabled
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum NumberValidation where
+  toC NumberValidationOverwrite = #{const XTK_NUMBER_VALIDATE_OVERWRITE}
+  toC NumberValidationDisabled = #{const XTK_NUMBER_VALIDATE_DISABLED}
+
+instance IsLabel "overwrite" NumberValidation where
+  fromLabel = NumberValidationOverwrite
+
+instance IsLabel "disabled" NumberValidation where
+  fromLabel = NumberValidationDisabled
+
 data OverflowButton
   = OverflowButtonAuto
   | OverflowButtonVisible
@@ -1413,6 +1698,21 @@ instance IsLabel "visible" PipsNavVis where
 instance IsLabel "onHover" PipsNavVis where
   fromLabel = PipsNavVisOnHover
 
+data PipsWrap
+  = PipsWrapNone
+  | PipsWrapWrap
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum PipsWrap where
+  toC PipsWrapNone = #{const XTK_PIPS_WRAP_NONE}
+  toC PipsWrapWrap = #{const XTK_PIPS_WRAP_WRAP}
+
+instance IsLabel "none" PipsWrap where
+  fromLabel = PipsWrapNone
+
+instance IsLabel "wrap" PipsWrap where
+  fromLabel = PipsWrapWrap
+
 data ProgressState
   = ProgressStateNormal
   | ProgressStatePaused
@@ -1458,6 +1758,26 @@ instance IsLabel "rightToLeft" PullDirection where
 instance IsLabel "bottomToTop" PullDirection where
   fromLabel = PullDirectionBottomToTop
 
+data RevealMode
+  = RevealModePeek
+  | RevealModeHidden
+  | RevealModeVisible
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum RevealMode where
+  toC RevealModePeek = #{const XTK_REVEAL_PEEK}
+  toC RevealModeHidden = #{const XTK_REVEAL_HIDDEN}
+  toC RevealModeVisible = #{const XTK_REVEAL_VISIBLE}
+
+instance IsLabel "peek" RevealMode where
+  fromLabel = RevealModePeek
+
+instance IsLabel "hidden" RevealMode where
+  fromLabel = RevealModeHidden
+
+instance IsLabel "visible" RevealMode where
+  fromLabel = RevealModeVisible
+
 data ScrollBarIndicator
   = ScrollBarIndicatorNone
   | ScrollBarIndicatorTouch
@@ -1477,6 +1797,121 @@ instance IsLabel "touch" ScrollBarIndicator where
 
 instance IsLabel "mouse" ScrollBarIndicator where
   fromLabel = ScrollBarIndicatorMouse
+
+data ScrollBarVis
+  = ScrollBarVisAuto
+  | ScrollBarVisVisible
+  | ScrollBarVisHidden
+  | ScrollBarVisDisabled
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum ScrollBarVis where
+  toC ScrollBarVisAuto = #{const XTK_SCROLLBAR_VIS_AUTO}
+  toC ScrollBarVisVisible = #{const XTK_SCROLLBAR_VIS_VISIBLE}
+  toC ScrollBarVisHidden = #{const XTK_SCROLLBAR_VIS_HIDDEN}
+  toC ScrollBarVisDisabled = #{const XTK_SCROLLBAR_VIS_DISABLED}
+
+instance IsLabel "auto" ScrollBarVis where
+  fromLabel = ScrollBarVisAuto
+
+instance IsLabel "visible" ScrollBarVis where
+  fromLabel = ScrollBarVisVisible
+
+instance IsLabel "hidden" ScrollBarVis where
+  fromLabel = ScrollBarVisHidden
+
+instance IsLabel "disabled" ScrollBarVis where
+  fromLabel = ScrollBarVisDisabled
+
+data ScrollMode
+  = ScrollModeEnabled
+  | ScrollModeDisabled
+  | ScrollModeAuto
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum ScrollMode where
+  toC ScrollModeEnabled = #{const XTK_SCROLL_MODE_ENABLED}
+  toC ScrollModeDisabled = #{const XTK_SCROLL_MODE_DISABLED}
+  toC ScrollModeAuto = #{const XTK_SCROLL_MODE_AUTO}
+
+instance IsLabel "enabled" ScrollMode where
+  fromLabel = ScrollModeEnabled
+
+instance IsLabel "disabled" ScrollMode where
+  fromLabel = ScrollModeDisabled
+
+instance IsLabel "auto" ScrollMode where
+  fromLabel = ScrollModeAuto
+
+data SegmentedStyle
+  = SegmentedStyleDefault
+  | SegmentedStylePivot
+  | SegmentedStyleButton
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum SegmentedStyle where
+  toC SegmentedStyleDefault = #{const XTK_SEGMENTED_DEFAULT}
+  toC SegmentedStylePivot = #{const XTK_SEGMENTED_PIVOT}
+  toC SegmentedStyleButton = #{const XTK_SEGMENTED_BUTTON}
+
+instance IsLabel "default" SegmentedStyle where
+  fromLabel = SegmentedStyleDefault
+
+instance IsLabel "pivot" SegmentedStyle where
+  fromLabel = SegmentedStylePivot
+
+instance IsLabel "button" SegmentedStyle where
+  fromLabel = SegmentedStyleButton
+
+data SettingsAlign
+  = SettingsAlignRight
+  | SettingsAlignLeft
+  | SettingsAlignVertical
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum SettingsAlign where
+  toC SettingsAlignRight = #{const XTK_SETTINGS_ALIGN_RIGHT}
+  toC SettingsAlignLeft = #{const XTK_SETTINGS_ALIGN_LEFT}
+  toC SettingsAlignVertical = #{const XTK_SETTINGS_ALIGN_VERTICAL}
+
+instance IsLabel "right" SettingsAlign where
+  fromLabel = SettingsAlignRight
+
+instance IsLabel "left" SettingsAlign where
+  fromLabel = SettingsAlignLeft
+
+instance IsLabel "vertical" SettingsAlign where
+  fromLabel = SettingsAlignVertical
+
+data SettingsSlot
+  = SettingsSlotContent
+  | SettingsSlotDescription
+  | SettingsSlotHeaderContent
+  | SettingsSlotItemsHeader
+  | SettingsSlotItemsFooter
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum SettingsSlot where
+  toC SettingsSlotContent = #{const XTK_SETTINGS_SLOT_CONTENT}
+  toC SettingsSlotDescription = #{const XTK_SETTINGS_SLOT_DESCRIPTION}
+  toC SettingsSlotHeaderContent = #{const XTK_SETTINGS_SLOT_HEADER_CONTENT}
+  toC SettingsSlotItemsHeader = #{const XTK_SETTINGS_SLOT_ITEMS_HEADER}
+  toC SettingsSlotItemsFooter = #{const XTK_SETTINGS_SLOT_ITEMS_FOOTER}
+
+instance IsLabel "content" SettingsSlot where
+  fromLabel = SettingsSlotContent
+
+instance IsLabel "description" SettingsSlot where
+  fromLabel = SettingsSlotDescription
+
+instance IsLabel "headerContent" SettingsSlot where
+  fromLabel = SettingsSlotHeaderContent
+
+instance IsLabel "itemsHeader" SettingsSlot where
+  fromLabel = SettingsSlotItemsHeader
+
+instance IsLabel "itemsFooter" SettingsSlot where
+  fromLabel = SettingsSlotItemsFooter
 
 data SliderSnap
   = SliderSnapStep
@@ -1517,12 +1952,18 @@ data Spectrum
   = SpectrumHueSaturation
   | SpectrumHueValue
   | SpectrumSaturationValue
+  | SpectrumValueHue
+  | SpectrumSaturationHue
+  | SpectrumValueSaturation
   deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
 
 instance XEnum Spectrum where
   toC SpectrumHueSaturation = #{const XTK_SPECTRUM_HUE_SATURATION}
   toC SpectrumHueValue = #{const XTK_SPECTRUM_HUE_VALUE}
   toC SpectrumSaturationValue = #{const XTK_SPECTRUM_SATURATION_VALUE}
+  toC SpectrumValueHue = #{const XTK_SPECTRUM_VALUE_HUE}
+  toC SpectrumSaturationHue = #{const XTK_SPECTRUM_SATURATION_HUE}
+  toC SpectrumValueSaturation = #{const XTK_SPECTRUM_VALUE_SATURATION}
 
 instance IsLabel "hueSaturation" Spectrum where
   fromLabel = SpectrumHueSaturation
@@ -1532,6 +1973,50 @@ instance IsLabel "hueValue" Spectrum where
 
 instance IsLabel "saturationValue" Spectrum where
   fromLabel = SpectrumSaturationValue
+
+instance IsLabel "valueHue" Spectrum where
+  fromLabel = SpectrumValueHue
+
+instance IsLabel "saturationHue" Spectrum where
+  fromLabel = SpectrumSaturationHue
+
+instance IsLabel "valueSaturation" Spectrum where
+  fromLabel = SpectrumValueSaturation
+
+data SpectrumShape
+  = SpectrumShapeBox
+  | SpectrumShapeRing
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum SpectrumShape where
+  toC SpectrumShapeBox = #{const XTK_SPECTRUM_BOX}
+  toC SpectrumShapeRing = #{const XTK_SPECTRUM_RING}
+
+instance IsLabel "box" SpectrumShape where
+  fromLabel = SpectrumShapeBox
+
+instance IsLabel "ring" SpectrumShape where
+  fromLabel = SpectrumShapeRing
+
+data SpinPlacement
+  = SpinPlacementHidden
+  | SpinPlacementCompact
+  | SpinPlacementInline
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum SpinPlacement where
+  toC SpinPlacementHidden = #{const XTK_SPIN_HIDDEN}
+  toC SpinPlacementCompact = #{const XTK_SPIN_COMPACT}
+  toC SpinPlacementInline = #{const XTK_SPIN_INLINE}
+
+instance IsLabel "hidden" SpinPlacement where
+  fromLabel = SpinPlacementHidden
+
+instance IsLabel "compact" SpinPlacement where
+  fromLabel = SpinPlacementCompact
+
+instance IsLabel "inline" SpinPlacement where
+  fromLabel = SpinPlacementInline
 
 data SplitViewDisplayMode
   = SplitViewDisplayModeInline
@@ -1613,6 +2098,26 @@ instance IsLabel "uniform" Stretch where
 instance IsLabel "uniformToFill" Stretch where
   fromLabel = StretchUniformToFill
 
+data TabCloseOverlay
+  = TabCloseOverlayAuto
+  | TabCloseOverlayOnHover
+  | TabCloseOverlayAlways
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TabCloseOverlay where
+  toC TabCloseOverlayAuto = #{const XTK_TAB_CLOSE_AUTO}
+  toC TabCloseOverlayOnHover = #{const XTK_TAB_CLOSE_ON_HOVER}
+  toC TabCloseOverlayAlways = #{const XTK_TAB_CLOSE_ALWAYS}
+
+instance IsLabel "auto" TabCloseOverlay where
+  fromLabel = TabCloseOverlayAuto
+
+instance IsLabel "onHover" TabCloseOverlay where
+  fromLabel = TabCloseOverlayOnHover
+
+instance IsLabel "always" TabCloseOverlay where
+  fromLabel = TabCloseOverlayAlways
+
 data TabNav
   = TabNavLocal
   | TabNavCycle
@@ -1632,6 +2137,46 @@ instance IsLabel "cycle" TabNav where
 
 instance IsLabel "once" TabNav where
   fromLabel = TabNavOnce
+
+data TabWidthMode
+  = TabWidthModeEqual
+  | TabWidthModeSizeToContent
+  | TabWidthModeCompact
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TabWidthMode where
+  toC TabWidthModeEqual = #{const XTK_TAB_WIDTH_EQUAL}
+  toC TabWidthModeSizeToContent = #{const XTK_TAB_WIDTH_SIZE_TO_CONTENT}
+  toC TabWidthModeCompact = #{const XTK_TAB_WIDTH_COMPACT}
+
+instance IsLabel "equal" TabWidthMode where
+  fromLabel = TabWidthModeEqual
+
+instance IsLabel "sizeToContent" TabWidthMode where
+  fromLabel = TabWidthModeSizeToContent
+
+instance IsLabel "compact" TabWidthMode where
+  fromLabel = TabWidthModeCompact
+
+data TeachTipHeroPlacement
+  = TeachTipHeroPlacementAuto
+  | TeachTipHeroPlacementTop
+  | TeachTipHeroPlacementBottom
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TeachTipHeroPlacement where
+  toC TeachTipHeroPlacementAuto = #{const XTK_TIP_HERO_AUTO}
+  toC TeachTipHeroPlacementTop = #{const XTK_TIP_HERO_TOP}
+  toC TeachTipHeroPlacementBottom = #{const XTK_TIP_HERO_BOTTOM}
+
+instance IsLabel "auto" TeachTipHeroPlacement where
+  fromLabel = TeachTipHeroPlacementAuto
+
+instance IsLabel "top" TeachTipHeroPlacement where
+  fromLabel = TeachTipHeroPlacementTop
+
+instance IsLabel "bottom" TeachTipHeroPlacement where
+  fromLabel = TeachTipHeroPlacementBottom
 
 data TeachingTipPlacement
   = TeachingTipPlacementAuto
@@ -1853,6 +2398,16 @@ instance IsLabel "outside" TickPlacement where
 instance IsLabel "none" TickPlacement where
   fromLabel = TickPlacementNone
 
+data TipSlot
+  = TipSlotHero
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum TipSlot where
+  toC TipSlotHero = #{const XTK_TIP_SLOT_HERO}
+
+instance IsLabel "hero" TipSlot where
+  fromLabel = TipSlotHero
+
 data TitleBarSlot
   = TitleBarSlotLeftHeader
   | TitleBarSlotContent
@@ -1892,6 +2447,26 @@ instance IsLabel "none" TreeSelMode where
 
 instance IsLabel "multiple" TreeSelMode where
   fromLabel = TreeSelModeMultiple
+
+data VerticalTipPlacement
+  = VerticalTipPlacementRight
+  | VerticalTipPlacementLeft
+  | VerticalTipPlacementNone
+  deriving (P.Eq, P.Ord, P.Show, P.Enum, P.Bounded)
+
+instance XEnum VerticalTipPlacement where
+  toC VerticalTipPlacementRight = #{const XTK_VTIP_RIGHT}
+  toC VerticalTipPlacementLeft = #{const XTK_VTIP_LEFT}
+  toC VerticalTipPlacementNone = #{const XTK_VTIP_NONE}
+
+instance IsLabel "right" VerticalTipPlacement where
+  fromLabel = VerticalTipPlacementRight
+
+instance IsLabel "left" VerticalTipPlacement where
+  fromLabel = VerticalTipPlacementLeft
+
+instance IsLabel "none" VerticalTipPlacement where
+  fromLabel = VerticalTipPlacementNone
 
 data Container
 
@@ -2049,6 +2624,8 @@ data Appbartoggle
 
 data Appbarsep
 
+data Appbarelement
+
 data Groupheader
 
 data Navslot
@@ -2068,6 +2645,14 @@ data Polyline
 data Polygon
 
 data Path
+
+data Segmented
+
+data Segitem
+
+data Settingscard
+
+data Settingsexpander
 
 container :: [Attr Container msg] -> [El msg] -> El msg
 container as ks = element #{const XTK_CTRL_CONTAINER} as ks
@@ -2165,8 +2750,8 @@ exphead as ks = element #{const XTK_CTRL_EXPHEAD} as ks
 expbody :: [Attr Expbody msg] -> [El msg] -> El msg
 expbody as ks = element #{const XTK_CTRL_EXPBODY} as ks
 
-infobar :: T.Text -> [Attr Infobar msg] -> El msg
-infobar t as = element #{const XTK_CTRL_INFOBAR} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+infobar :: T.Text -> [Attr Infobar msg] -> [El msg] -> El msg
+infobar t as ks = element #{const XTK_CTRL_INFOBAR} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
 
 dialog :: T.Text -> [Attr Dialog msg] -> [El msg] -> El msg
 dialog t as ks = element #{const XTK_CTRL_DIALOG} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
@@ -2303,6 +2888,9 @@ appbartoggle t as = element #{const XTK_CTRL_APPBARTOGGLE} (prop #{const XTK_PRO
 appbarsep :: [Attr Appbarsep msg] -> El msg
 appbarsep as = element #{const XTK_CTRL_APPBARSEP} as []
 
+appbarelement :: [Attr Appbarelement msg] -> [El msg] -> El msg
+appbarelement as ks = element #{const XTK_CTRL_APPBARELEMENT} as ks
+
 groupheader :: [Attr Groupheader msg] -> El msg
 groupheader as = element #{const XTK_CTRL_GROUPHEADER} as []
 
@@ -2333,6 +2921,18 @@ polygon as = element #{const XTK_CTRL_POLYGON} as []
 path :: T.Text -> [Attr Path msg] -> El msg
 path t as = element #{const XTK_CTRL_PATH} (prop #{const XTK_PROP_PATH_DATA} (VStr t) : as) []
 
+segmented :: [Attr Segmented msg] -> [El msg] -> El msg
+segmented as ks = element #{const XTK_CTRL_SEGMENTED} as ks
+
+segitem :: T.Text -> [Attr Segitem msg] -> El msg
+segitem t as = element #{const XTK_CTRL_SEGITEM} (prop #{const XTK_PROP_TEXT} (VStr t) : as) []
+
+settingscard :: T.Text -> [Attr Settingscard msg] -> [El msg] -> El msg
+settingscard t as ks = element #{const XTK_CTRL_SETTINGSCARD} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
+settingsexpander :: T.Text -> [Attr Settingsexpander msg] -> [El msg] -> El msg
+settingsexpander t as ks = element #{const XTK_CTRL_SETTINGSEXPANDER} (prop #{const XTK_PROP_TEXT} (VStr t) : as) ks
+
 row :: [Attr Container msg] -> [El msg] -> El msg
 row as ks = element #{const XTK_CTRL_CONTAINER} (prop #{const XTK_PROP_ORIENTATION} (VEnum #{const XTK_STACK_ROW}) : prop #{const XTK_PROP_FILL} (VBool P.False) : as) ks
 
@@ -2359,6 +2959,9 @@ colitemOf = element #{const XTK_CTRL_COLITEM}
 
 contextMenu :: [El msg] -> El msg -> El msg
 contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]
+
+popup :: El msg -> El msg -> El msg
+popup content el = withKids el [content]
 
 radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg
 radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)

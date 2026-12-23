@@ -7,7 +7,7 @@ module Pages.Typography (page) where
 import Common
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (maxlines, mirrorrtl, selectable, trim)
+import Xent.Attr (decorations, fontstyle, maxlines, mirrorrtl, selectable, trim)
 import qualified Xent.A11y as A
 
 data State = State
@@ -67,6 +67,12 @@ view _ =
           , text
               "Selectable paragraph:\nDrag with the mouse or use Shift+Arrow keys and Ctrl+C to copy across multiple lines."
               [fontsize 14, textwrap True, selectable True]
+          ]
+    , example "Font style and decorations." $
+        card
+          [gap 8]
+          [ text "Italic underlined sample" [fontsize 16, fontstyle #italic, decorations 1]
+          , text "Strikethrough sample" [fontsize 16, decorations 2]
           ]
     ]
 

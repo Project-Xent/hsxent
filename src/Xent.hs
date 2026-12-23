@@ -4,6 +4,7 @@ module Xent
   , Attr
   , A11y
   , ScrollPos (..)
+  , DateRange (..)
   , QueryEvent (..)
   , RatingEvent (..)
   , IndexBoolEvent (..)
@@ -31,6 +32,13 @@ module Xent
   , invalidate
   , TreeNode (..)
   , treeNode
+  , TabPage (..)
+  , tabPage
+  , Segment (..)
+  , segment
+  , NavItem (..)
+  , navItem
+  , NavBadge (..)
   , Style (..)
   , noStyle
   , styled

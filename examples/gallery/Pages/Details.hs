@@ -9,7 +9,7 @@ import qualified Data.Text as T
 import Common
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (contentw, sort, trim, virtualItems, x, y)
+import Xent.Attr (contentw, maxw, menukind, minw, sort, textalign, trim, virtualItems, x, y)
 
 data State = State
   { sortCol :: Int
@@ -19,9 +19,10 @@ data State = State
   , scrollXPos :: Float
   , ctxAct :: Text
   , ctxName :: Text
+  , hidden :: [Int]
   }
 
-data Msg = Sort Int | Resize Int Float | Fit Int | Reorder Int Int | Scroll Float | Ctx Text Text
+data Msg = Sort Int | Resize Int Float | Fit Int | Reorder Int Int | Scroll Float | Ctx Text Text | ToggleCol Int | FitAll
 
 headers :: [Text]
 headers = ["Name", "Date modified", "Type", "Size"]
@@ -42,6 +43,9 @@ dataRows =
   , (["theme.xaml", "2026/05/11 18:27", "XAML File", "22 KB"], 22)
   ]
 
+visible :: State -> [Int]
+visible s = filter (`notElem` hidden s) (colOrder s)
+
 cellPad :: Float
 cellPad = 8
 
@@ -56,12 +60,15 @@ update (Sort c) s = s {descending = if sortCol s == c then not (descending s) el
 update (Resize c v) s = s {widths = setAt c v (widths s)}
 update (Fit c) s = s {widths = setAt c (fitWidth c) (widths s)}
 update (Reorder c to) s
-  | c `elem` colOrder s && to >= 0 && to < 4 = s {colOrder = L.take to rest ++ [c] ++ L.drop to rest}
+  | to >= 0 && to < length (visible s) = s {colOrder = L.take at rest ++ [c] ++ L.drop at rest}
   | otherwise = s
   where
     rest = filter (/= c) (colOrder s)
+    at = length (L.takeWhile (/= visible s !! to) (colOrder s))
 update (Scroll sx) s = s {scrollXPos = sx}
 update (Ctx act name) s = s {ctxAct = act, ctxName = name}
+update (ToggleCol c) s = s {hidden = if c `elem` hidden s then filter (/= c) (hidden s) else c : hidden s}
+update FitAll s = s {widths = [if c `elem` hidden s then old else fitWidth c | (c, old) <- zip [0 ..] (widths s)]}
 
 sortedRows :: State -> [[Text]]
 sortedRows s = map fst (applyOrder (L.sortOn key dataRows))
@@ -69,11 +76,30 @@ sortedRows s = map fst (applyOrder (L.sortOn key dataRows))
     key (cells, size) = if sortCol s == 3 then (size, "") else (0, cells !! sortCol s)
     applyOrder = if descending s then reverse else id
 
+align :: Int -> TextAlign
+align c = if c == 3 then #right else #left
+
+columnMenu :: State -> [El Msg]
+columnMenu s =
+  [menuitem (headers !! c) [menukind #toggle, checked (c `notElem` hidden s), onInvoke (ToggleCol c)] [] | c <- [1 .. 3]]
+    ++ [menusep, menuitem "Size all columns to fit" [icon "AutoEnhanceOn", onInvoke FitAll] []]
+
+toolbar :: State -> El Msg
+toolbar s =
+  row
+    [gap 12, items #center, wrap #wrap]
+    ( [checkbox (headers !! c) [checked (c `notElem` hidden s), onChange (const (ToggleCol c))] | c <- [1 .. 3]]
+        ++ [button "Size all to fit" [onInvoke FitAll]]
+    )
+
 column' :: State -> Int -> El Msg
 column' s c =
   colitem
     (headers !! c)
     [ w (widths s !! c)
+    , minw 80
+    , maxw 480
+    , textalign (align c)
     , sort (if sortCol s /= c then #none else if descending s then #descending else #ascending)
     , onInvoke (Sort c)
     , onResize (Resize c)
@@ -84,15 +110,15 @@ column' s c =
 detailsRow :: State -> [[Text]] -> Int -> El Msg
 detailsRow s rows index =
   contextMenu
-    [ menuitem "Open item" [icon "OpenInNewWindow", onInvoke (Ctx "Open item" rowName)] []
-    , menuitem "Copy name" [icon "Copy", onInvoke (Ctx "Copy name" rowName)] []
+    [ menuitem "Open item" [icon "OpenInNewWindow", onInvoke (Ctx "Open" rowName)] []
+    , menuitem "Copy name" [icon "Copy", onInvoke (Ctx "Copy" rowName)] []
     , menusep
     , menuitem "Properties" [icon "Info", onInvoke (Ctx "Properties" rowName)] []
     ]
     $ row
       [items #center]
-      [ text ((rows !! index) !! c) [w (widths s !! c - cellPad), ml cellPad, fontsize (if c > 0 then 12 else 14), textwrap False, trim #char]
-      | c <- colOrder s
+      [ text ((rows !! index) !! c) [w (widths s !! c - 2 * cellPad), mx cellPad, textalign (align c), fontsize (if c > 0 then 12 else 14), textwrap False, trim #char]
+      | c <- visible s
       ]
   where
     rowName = head (rows !! index)
@@ -102,33 +128,39 @@ view s =
   column
     [gap 20, items #stretch]
     [ pageHeader "Details header" "File Explorer's column header over a virtualized list, horizontally synced."
-    , example "Click a header to sort, drag/Shift+wheel to scroll header & list together, right-click any row." $
-        column
-          [gap 8, items #stretch]
-          [ contextMenu
-              [ menuitem "Reset sort" [icon "Sort", onInvoke (Sort 0)] []
-              , menuitem "Fit first column" [icon "AutoEnhanceOn", onInvoke (Fit 0)] []
-              ]
-              $ card
-                [items #stretch]
-                [ column
-                    [items #stretch]
-                    [ colheader [ml 16, mr 12, x (scrollXPos s), onScroll (Scroll . scrollX)] (map (column' s) (colOrder s))
-                    , list
-                        [h 380, itemh 36, contentw (sum (widths s) + 28), x (scrollXPos s), y (0 / 0), onScroll (Scroll . scrollX), virtualItems (length rows) (detailsRow s rows)]
-                        []
-                    ]
-                ]
-          , text status [fontsize 12]
+    , example "Click to sort, drag/double-click/keyboard splitter to resize, drag or Alt+Left/Right to reorder." $
+        contextMenu
+          [ menuitem "Reset sort" [icon "Sort", onInvoke (Sort 0)] []
+          , menuitem "Size all to fit" [icon "AutoEnhanceOn", onInvoke FitAll] []
           ]
+          $ column
+            [gap 8, items #stretch]
+            [ toolbar s
+            , column
+                [items #stretch]
+                [ contextMenu (columnMenu s) $
+                    colheader [ml 16, mr 12, x (scrollXPos s), onScroll (Scroll . scrollX)] (map (column' s) (visible s))
+                , list
+                    [ h 380
+                    , itemh 36
+                    , contentw (sum [widths s !! c | c <- visible s] + 28)
+                    , x (scrollXPos s)
+                    , y (0 / 0)
+                    , onScroll (Scroll . scrollX)
+                    , virtualItems (length rows) (detailsRow s rows)
+                    ]
+                    []
+                ]
+            , text status [fontsize 12]
+            ]
     ]
   where
     rows = sortedRows s
     sxText = shown (round (scrollXPos s) :: Int)
     status =
       if T.null (ctxAct s)
-        then "Scroll X: " <> sxText <> " px | Right-click any row for ContextFlyout"
+        then "Scroll X: " <> sxText <> " px | Right-click header to toggle columns, Tab to splitter or Alt+Left/Right to reorder"
         else "Scroll X: " <> sxText <> " px | Context menu: " <> ctxAct s <> " \"" <> ctxName s <> "\""
 
 page :: PageDef
-page = PageDef (State 0 False [0, 1, 2, 3] [340, 280, 240, 200] 0 "" "") update view
+page = PageDef (State 0 False [0, 1, 2, 3] [340, 280, 240, 200] 0 "" "" []) update view

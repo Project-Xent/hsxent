@@ -7,11 +7,12 @@ module Pages.TreeView (page) where
 import Common
 import qualified Prelude as P
 import Pages.Def
+import Xent.Attr (collapsedglyph, expandedglyph)
 import Xent.Prelude
 
-data State = State {rowSel :: Int, invokedRow :: Int, docsExpanded :: Bool, picturesExpanded :: Bool}
+data State = State {rowSel :: Int, invokedRow :: Int, docsExpanded :: Bool, picturesExpanded :: Bool, lazyLoaded :: Bool, lazyExpanded :: Bool}
 
-data Msg = Select Int | Invoke Int | Expand Int Bool
+data Msg = Select Int | Invoke Int | Expand Int Bool | LazyExpand Int Bool
 
 update :: Msg -> State -> State
 update (Select i) s = s {rowSel = P.max 0 i}
@@ -20,6 +21,15 @@ update (Expand 0 e) s = s {docsExpanded = e}
 update (Expand i e) s = if i == pictures then s {picturesExpanded = e} else s
   where
     pictures = if docsExpanded s then 3 else 1
+update (LazyExpand 0 e) s = s {lazyLoaded = lazyLoaded s || e, lazyExpanded = e}
+update (LazyExpand _ _) s = s
+
+lazyFolder :: State -> TreeNode
+lazyFolder s
+  | lazyLoaded s = folder {treeText = "Lazy Folder (Loaded)", treeChildren = [treeNode "Loaded A", treeNode "Loaded B"]}
+  | otherwise = folder {treeUnrealized = True}
+  where
+    folder = (treeNode "Lazy Folder (Click chevron)") {treeIcon = Just "Folder", treeExpanded = lazyExpanded s}
 
 view :: State -> El Msg
 view s =
@@ -41,6 +51,10 @@ view s =
           , text (if rowSel s > 0 then "Selected flat row: " <> shown (rowSel s - 1) else "Nothing selected.") [fontsize 13]
           , text (if invokedRow s >= 0 then "Last invoked: " <> shown (invokedRow s) else "Double-click a row to invoke.") [fontsize 13]
           ]
+    , example "Custom glyphs (+/-) and HasUnrealizedChildren lazy loading on expand." $
+        tree
+          [h 140, items [lazyFolder s], expandedglyph "-", collapsedglyph "+", onExpand (\(IndexBoolEvent i on') -> LazyExpand i on')]
+          []
     ]
   where
     roots =
@@ -50,4 +64,4 @@ view s =
       ]
 
 page :: PageDef
-page = PageDef (State 0 (-1) True False) update view
+page = PageDef (State 0 (-1) True False False False) update view

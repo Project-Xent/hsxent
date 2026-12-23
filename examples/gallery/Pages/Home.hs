@@ -23,7 +23,7 @@ view =
   column
     [gap 20, items #stretch]
     [ pageHeader "FluXent Gallery" "WinUI 3-style controls driven from Haskell — every page is a view function over one model."
-    , infobar "Welcome" [message "Pick a control in the navigation pane; everything you see is reconciled per frame.", severity #success]
+    , infobar "Welcome" [message "Pick a control in the navigation pane; everything you see is reconciled per frame.", severity #success] []
     , row
         [gap 12, items #stretch, fill True]
         [ tile "Send" "Elm loop" "Controls post messages; update evolves the model; view rebuilds."

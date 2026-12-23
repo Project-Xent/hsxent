@@ -9,7 +9,7 @@ import Common
 import qualified Prelude as P
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (addvisible)
+import Xent.Attr (addvisible, closeoverlay, reorder, widthmode)
 
 data State = State {tabIds :: [Int], nextId :: Int, tabSel :: Int}
 
@@ -61,8 +61,22 @@ view s =
     [ pageHeader "TabView" "Tabs live in the model: selection, close, and add update the retained control."
     , example "A TabView with closable tabs and an add button." $
         tabs
-          [h 280, items [(Just "OpenFile", "Document " <> shown i) | i <- tabIds s], sel cur, addvisible True, onSelect Select, onClose Close, onMove (\(MoveEvent a b) -> Move a b), onInvoke Add]
+          [h 280, items [(tabPage ("Document " <> shown i)) {tabIcon = Just "OpenFile"} | i <- tabIds s], sel cur, addvisible True, onSelect Select, onClose Close, onMove (\(MoveEvent a b) -> Move a b), onInvoke Add]
           content
+    , example "Compact width mode, OnHover close buttons, non-closable first tab, reorder disabled." $
+        tabs
+          [ h 160
+          , items
+              [ (tabPage "Pinned") {tabIcon = Just "Pin", tabClosable = False}
+              , (tabPage "Alpha") {tabIcon = Just "Document"}
+              , (tabPage "Beta") {tabIcon = Just "Document"}
+              ]
+          , sel 0
+          , widthmode #compact
+          , closeoverlay #onHover
+          , reorder False
+          ]
+          [column [p 12] [text "Compact + OnHover close + Pinned tab" []]]
     ]
   where
     cur = if tabSel s >= 0 && tabSel s < length (tabIds s) then tabSel s else 0

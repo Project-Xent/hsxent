@@ -29,6 +29,10 @@ static XtkValue value(int kind, int64_t i, double d, char const *s, uint32_t len
 		v.u.string.data = ( char * ) s;
 		v.u.string.len  = len;
 		break;
+	case XTK_VALUE_BYTES :
+		v.u.bytes.data = ( uint8_t * ) s;
+		v.u.bytes.len  = len;
+		break;
 	default : break;
 	}
 	return v;
@@ -86,6 +90,11 @@ bool hsx_set(
 	return xtk_txn_set(txn, xtk_ref_existing(ctrl), id, value(kind, i, d, s, len), stamp);
 }
 
+bool hsx_reset(XtkTxn *txn, uint64_t ctrl, uint32_t type, uint32_t id, int kind) {
+	XtkValue v = xtk_prop_default(type, id, ( XtkValueKind ) kind);
+	return xtk_txn_set(txn, xtk_ref_existing(ctrl), id, v, (XtkChangeStamp) {0});
+}
+
 bool hsx_drop(XtkTxn *txn, uint64_t ctrl) { return xtk_txn_drop(txn, xtk_ref_existing(ctrl)); }
 
 bool hsx_move(XtkTxn *txn, uint64_t parent, int ck, uint64_t cv, int bk, uint64_t bv) {
@@ -126,11 +135,13 @@ bool         hsx_setitems(XtkTxn *txn, int kind, uint64_t target, char const *co
 }
 
 bool hsx_settabs(
-  XtkTxn *txn, int kind, uint64_t target, char const *const *icons, char const *const *labels, int count
+  XtkTxn *txn, int kind, uint64_t target, char const *const *icons, char const *const *labels,
+  uint8_t const *not_closable, int count
 ) {
 	XtkTabDesc *tabs = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*tabs));
 	if (!tabs) return false;
-	for (int i = 0; i < count; i++) tabs [i] = (XtkTabDesc) {.icon = icons [i], .label = labels [i]};
+	for (int i = 0; i < count; i++)
+		tabs [i] = (XtkTabDesc) {.icon = icons [i], .label = labels [i], .not_closable = not_closable [i] != 0};
 	bool ok = xtk_txn_settabs(txn, ref(kind, target), tabs, count);
 	free(tabs);
 	return ok;
@@ -149,14 +160,40 @@ bool hsx_setselitems(
 	return ok;
 }
 
+bool hsx_setsegitems(
+  XtkTxn *txn, int kind, uint64_t target, char const *const *texts, char const *const *icons, char const *const *tips,
+  uint8_t const *disabled, int count
+) {
+	XtkSegmentedItem *items = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*items));
+	if (!items) return false;
+	for (int i = 0; i < count; i++)
+		items [i]
+		  = (XtkSegmentedItem) {.text = texts [i], .icon = icons [i], .tip = tips [i], .disabled = disabled [i] != 0};
+	bool ok = xtk_txn_setsegitems(txn, ref(kind, target), items, count);
+	free(items);
+	return ok;
+}
+
 bool hsx_setnav(
-  XtkTxn *txn, int kind, uint64_t target, uint32_t const *kinds, char const *const *icons, char const *const *labels,
-  int count, int titlebar, char const *title
+  XtkTxn *txn, int kind, uint64_t target, int32_t const *fields, char const *const *icons, char const *const *labels,
+  char const *const *badge_icons, int count, int titlebar, char const *title
 ) {
 	XtkNavItemDesc *items = calloc(count > 0 ? ( size_t ) count : 1u, sizeof(*items));
 	if (!items) return false;
-	for (int i = 0; i < count; i++)
-		items [i] = (XtkNavItemDesc) {.kind = ( XtkNavKind ) kinds [i], .icon = icons [i], .label = labels [i]};
+	for (int i = 0; i < count; i++) {
+		int32_t const *f = &fields [i * 4];
+		items [i]        = (XtkNavItemDesc) {
+		  .kind        = ( XtkNavKind ) f [0],
+		  .icon        = icons [i],
+		  .label       = labels [i],
+		  .expanded    = (f [1] & 1) != 0,
+		  .unrealized  = (f [1] & 2) != 0,
+		  .has_badge   = (f [1] & 4) != 0,
+		  .badge_mode  = ( XtkBadgeMode ) f [2],
+		  .badge_value = f [3],
+		  .badge_icon  = badge_icons [i],
+		};
+	}
 	XtkNavDesc desc = {.items = items, .nitem = count, .window_title_bar = ( uint8_t ) titlebar, .app_title = title};
 	bool       ok   = xtk_txn_setnav(txn, ref(kind, target), &desc);
 	free(items);
@@ -181,55 +218,40 @@ bool hsx_settree(
   XtkTxn *txn, int kind, uint64_t target, int count, char const *const *texts, char const *const *icons,
   uint8_t const *flags, int32_t const *depths
 ) {
-	size_t           n      = count > 0 ? ( size_t ) count : 1u;
-	XtkTreeNodeDesc *desc   = calloc(n, sizeof(*desc));
-	int             *parent = calloc(n, sizeof(*parent));
-	int             *stack  = calloc(n, sizeof(*stack));
-	void           **owned  = calloc(n + 1u, sizeof(*owned));
-	if (!desc || !parent || !stack || !owned) {
-		free(desc);
-		free(parent);
-		free(stack);
-		free(owned);
-		return false;
+	size_t           n     = count > 0 ? ( size_t ) count : 0u;
+	XtkTreeNodeDesc *nodes = calloc(n + 1u, sizeof(*nodes));
+	size_t          *owner = calloc(n + 1u, sizeof(*owner));
+	size_t          *stack = calloc(n + 1u, sizeof(*stack));
+	size_t          *first = calloc(n + 2u, sizeof(*first));
+	size_t          *used  = calloc(n + 1u, sizeof(*used));
+	bool             ok    = nodes && owner && stack && first && used;
+	for (size_t i = 0; ok && i < n; i++) {
+		owner [i]          = depths [i] > 0 ? stack [depths [i] - 1] : 0u;
+		stack [depths [i]] = i + 1u;
+		first [owner [i] + 1u]++;
 	}
-	int nowned = 0;
-	for (int i = 0; i < count; i++) {
-		int depth     = depths [i];
-		parent [i]    = depth > 0 ? stack [depth - 1] : -1;
-		stack [depth] = i;
-		desc [i]      = (XtkTreeNodeDesc) {
-		  .text     = texts [i],
-		  .icon     = icons [i],
-		  .expanded = (flags [i] & 1u) != 0,
-		  .disabled = (flags [i] & 2u) != 0,
-		  .checked  = (flags [i] & 4u) != 0,
+	for (size_t i = 0; ok && i <= n; i++) first [i + 1u] += first [i];
+	for (size_t i = 0; ok && i < n; i++)
+		nodes [first [owner [i]] + used [owner [i]]++] = (XtkTreeNodeDesc) {
+		  .text        = texts [i],
+		  .icon        = icons [i],
+		  .expanded    = (flags [i] & 1u) != 0,
+		  .disabled    = (flags [i] & 2u) != 0,
+		  .checked     = (flags [i] & 4u) != 0,
+		  .unrealized  = (flags [i] & 8u) != 0,
+		  .children    = &nodes [first [i + 1u]],
+		  .child_count = ( int32_t ) (first [i + 2u] - first [i + 1u]),
 		};
+	if (ok) {
+		XtkTreeDesc tree = {.roots = nodes, .nroot = ( int32_t ) first [1]};
+		ok               = xtk_txn_settree(txn, ref(kind, target), &tree);
 	}
-	for (int i = count - 1; i >= -1; i--) {
-		int nkids = 0;
-		for (int j = i + 1; j < count; j++) nkids += parent [j] == i;
-		XtkTreeNodeDesc *kids = nkids ? calloc(( size_t ) nkids, sizeof(*kids)) : NULL;
-		int              at   = 0;
-		for (int j = i + 1; j < count && kids; j++)
-			if (parent [j] == i) kids [at++] = desc [j];
-		if (kids) owned [nowned++] = kids;
-		if (i >= 0) {
-			desc [i].children    = kids;
-			desc [i].child_count = nkids;
-		}
-		else {
-			XtkTreeDesc tree = {.roots = kids, .nroot = nkids};
-			bool        ok   = xtk_txn_settree(txn, ref(kind, target), &tree);
-			for (int k = 0; k < nowned; k++) free(owned [k]);
-			free(desc);
-			free(parent);
-			free(stack);
-			free(owned);
-			return ok;
-		}
-	}
-	return false;
+	free(nodes);
+	free(owner);
+	free(stack);
+	free(first);
+	free(used);
+	return ok;
 }
 
 static void      hsx_redraw(void *app) { flux_app_redraw(( FluxApp * ) app); }

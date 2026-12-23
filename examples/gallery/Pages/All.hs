@@ -38,7 +38,9 @@ import qualified Pages.Radio
 import qualified Pages.RadioButtons
 import qualified Pages.Rating
 import qualified Pages.ScrollBar
+import qualified Pages.Segmented
 import qualified Pages.SelectorBar
+import qualified Pages.SettingsControls
 import qualified Pages.Shapes
 import qualified Pages.Slider
 import qualified Pages.Split
@@ -92,6 +94,8 @@ registry =
     , (PageRadioButtons, Pages.RadioButtons.page)
     , (PageRating, Pages.Rating.page)
     , (PageScrollBar, Pages.ScrollBar.page)
+    , (PageSegmented, Pages.Segmented.page)
+    , (PageSettingsControls, Pages.SettingsControls.page)
     , (PageSelectorBar, Pages.SelectorBar.page)
     , (PageShapes, Pages.Shapes.page)
     , (PageSlider, Pages.Slider.page)

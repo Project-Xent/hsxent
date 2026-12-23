@@ -9,7 +9,7 @@ import qualified Prelude as P
 import qualified Data.ByteString as B
 import qualified Data.Text as T
 import Data.Word (Word32, Word64)
-import Xent.Controls hiding (text, nav)
+import Xent.Controls hiding (text, image, nav)
 import Xent.Runtime
 
 class HasW c where
@@ -172,6 +172,8 @@ instance HasW Appbartoggle
 
 instance HasW Appbarsep
 
+instance HasW Appbarelement
+
 instance HasW Groupheader
 
 instance HasW Navslot
@@ -191,6 +193,14 @@ instance HasW Polyline
 instance HasW Polygon
 
 instance HasW Path
+
+instance HasW Segmented
+
+instance HasW Segitem
+
+instance HasW Settingscard
+
+instance HasW Settingsexpander
 
 class HasH c where
   h :: P.Float -> Attr c msg
@@ -350,6 +360,8 @@ instance HasH Appbartoggle
 
 instance HasH Appbarsep
 
+instance HasH Appbarelement
+
 instance HasH Groupheader
 
 instance HasH Navslot
@@ -369,6 +381,14 @@ instance HasH Polyline
 instance HasH Polygon
 
 instance HasH Path
+
+instance HasH Segmented
+
+instance HasH Segitem
+
+instance HasH Settingscard
+
+instance HasH Settingsexpander
 
 class HasGrow c where
   grow :: P.Float -> Attr c msg
@@ -528,6 +548,8 @@ instance HasGrow Appbartoggle
 
 instance HasGrow Appbarsep
 
+instance HasGrow Appbarelement
+
 instance HasGrow Groupheader
 
 instance HasGrow Navslot
@@ -547,6 +569,14 @@ instance HasGrow Polyline
 instance HasGrow Polygon
 
 instance HasGrow Path
+
+instance HasGrow Segmented
+
+instance HasGrow Segitem
+
+instance HasGrow Settingscard
+
+instance HasGrow Settingsexpander
 
 class HasShrink c where
   shrink :: P.Float -> Attr c msg
@@ -756,6 +786,8 @@ instance HasAlignself Appbartoggle
 
 instance HasAlignself Appbarsep
 
+instance HasAlignself Appbarelement
+
 instance HasAlignself Groupheader
 
 instance HasAlignself Navslot
@@ -775,6 +807,14 @@ instance HasAlignself Polyline
 instance HasAlignself Polygon
 
 instance HasAlignself Path
+
+instance HasAlignself Segmented
+
+instance HasAlignself Segitem
+
+instance HasAlignself Settingscard
+
+instance HasAlignself Settingsexpander
 
 class HasMl c where
   ml :: P.Float -> Attr c msg
@@ -934,6 +974,8 @@ instance HasMl Appbartoggle
 
 instance HasMl Appbarsep
 
+instance HasMl Appbarelement
+
 instance HasMl Groupheader
 
 instance HasMl Fonticon
@@ -949,6 +991,14 @@ instance HasMl Polyline
 instance HasMl Polygon
 
 instance HasMl Path
+
+instance HasMl Segmented
+
+instance HasMl Segitem
+
+instance HasMl Settingscard
+
+instance HasMl Settingsexpander
 
 class HasMt c where
   mt :: P.Float -> Attr c msg
@@ -1108,6 +1158,8 @@ instance HasMt Appbartoggle
 
 instance HasMt Appbarsep
 
+instance HasMt Appbarelement
+
 instance HasMt Groupheader
 
 instance HasMt Fonticon
@@ -1123,6 +1175,14 @@ instance HasMt Polyline
 instance HasMt Polygon
 
 instance HasMt Path
+
+instance HasMt Segmented
+
+instance HasMt Segitem
+
+instance HasMt Settingscard
+
+instance HasMt Settingsexpander
 
 class HasMr c where
   mr :: P.Float -> Attr c msg
@@ -1282,6 +1342,8 @@ instance HasMr Appbartoggle
 
 instance HasMr Appbarsep
 
+instance HasMr Appbarelement
+
 instance HasMr Groupheader
 
 instance HasMr Fonticon
@@ -1297,6 +1359,14 @@ instance HasMr Polyline
 instance HasMr Polygon
 
 instance HasMr Path
+
+instance HasMr Segmented
+
+instance HasMr Segitem
+
+instance HasMr Settingscard
+
+instance HasMr Settingsexpander
 
 class HasMb c where
   mb :: P.Float -> Attr c msg
@@ -1456,6 +1526,8 @@ instance HasMb Appbartoggle
 
 instance HasMb Appbarsep
 
+instance HasMb Appbarelement
+
 instance HasMb Groupheader
 
 instance HasMb Fonticon
@@ -1471,6 +1543,14 @@ instance HasMb Polyline
 instance HasMb Polygon
 
 instance HasMb Path
+
+instance HasMb Segmented
+
+instance HasMb Segitem
+
+instance HasMb Settingscard
+
+instance HasMb Settingsexpander
 
 class HasTip c where
   tip :: T.Text -> Attr c msg
@@ -1632,6 +1712,8 @@ instance HasTip Appbartoggle
 
 instance HasTip Appbarsep
 
+instance HasTip Appbarelement
+
 instance HasTip Groupheader
 
 instance HasTip Fonticon
@@ -1647,6 +1729,14 @@ instance HasTip Polyline
 instance HasTip Polygon
 
 instance HasTip Path
+
+instance HasTip Segmented
+
+instance HasTip Segitem
+
+instance HasTip Settingscard
+
+instance HasTip Settingsexpander
 
 class HasLang c where
   lang :: T.Text -> Attr c msg
@@ -1808,6 +1898,8 @@ instance HasLang Appbartoggle
 
 instance HasLang Appbarsep
 
+instance HasLang Appbarelement
+
 instance HasLang Groupheader
 
 instance HasLang Fonticon
@@ -1823,6 +1915,14 @@ instance HasLang Polyline
 instance HasLang Polygon
 
 instance HasLang Path
+
+instance HasLang Segmented
+
+instance HasLang Segitem
+
+instance HasLang Settingscard
+
+instance HasLang Settingsexpander
 
 class HasDir c where
   dir :: StackDirection -> Attr c msg
@@ -1851,6 +1951,8 @@ instance HasDir Splitpane
 instance HasDir Splitbody
 
 instance HasDir Scrollbar
+
+instance HasDir Segmented
 
 class HasItems c where
   type ItemsV c
@@ -1881,11 +1983,11 @@ instance HasItems Dialogbody where
   items v = prop #{const XTK_PROP_ALIGN_ITEMS} (VEnum (toC v))
 
 instance HasItems Nav where
-  type ItemsV Nav = [(NavKind, P.Maybe T.Text, P.Maybe T.Text)]
-  items v = navItems [(toC k, i, l) | (k, i, l) <- v]
+  type ItemsV Nav = [NavItem NavKind BadgeMode]
+  items v = navItems [navItemC toC toC i | i <- v]
 
 instance HasItems Tabs where
-  type ItemsV Tabs = [(P.Maybe T.Text, T.Text)]
+  type ItemsV Tabs = [TabPage]
   items v = model (MTabs v)
 
 instance HasItems Suggest where
@@ -1915,6 +2017,10 @@ instance HasItems Splitbody where
 instance HasItems Looping where
   type ItemsV Looping = [T.Text]
   items v = model (MStrings v)
+
+instance HasItems Segmented where
+  type ItemsV Segmented = [Segment]
+  items v = model (MSegments v)
 
 class HasJustify c where
   justify :: FlexJustify -> Attr c msg
@@ -1980,6 +2086,8 @@ instance HasPl Splitbody
 
 instance HasPl Colitem
 
+instance HasPl Appbarelement
+
 class HasPt c where
   pt :: P.Float -> Attr c msg
   pt v = prop #{const XTK_PROP_PADDING_TOP} (VF32 v)
@@ -2003,6 +2111,8 @@ instance HasPt Splitpane
 instance HasPt Splitbody
 
 instance HasPt Colitem
+
+instance HasPt Appbarelement
 
 class HasPr c where
   pr :: P.Float -> Attr c msg
@@ -2028,6 +2138,8 @@ instance HasPr Splitbody
 
 instance HasPr Colitem
 
+instance HasPr Appbarelement
+
 class HasPb c where
   pb :: P.Float -> Attr c msg
   pb v = prop #{const XTK_PROP_PADDING_BOTTOM} (VF32 v)
@@ -2051,6 +2163,8 @@ instance HasPb Splitpane
 instance HasPb Splitbody
 
 instance HasPb Colitem
+
+instance HasPb Appbarelement
 
 class HasFill c where
   type FillV c
@@ -2171,6 +2285,10 @@ instance HasWrap Expbody where
 instance HasWrap Dialogbody where
   type WrapV Dialogbody = FlexWrap
   wrap v = prop #{const XTK_PROP_WRAP} (VEnum (toC v))
+
+instance HasWrap Pips where
+  type WrapV Pips = PipsWrap
+  wrap v = prop #{const XTK_PROP_WRAP_MODE} (VEnum (toC v))
 
 instance HasWrap Splitpane where
   type WrapV Splitpane = FlexWrap
@@ -2408,6 +2526,8 @@ instance HasTabstop Appbartoggle
 
 instance HasTabstop Appbarsep
 
+instance HasTabstop Appbarelement
+
 instance HasTabstop Groupheader
 
 instance HasTabstop Navslot
@@ -2427,6 +2547,14 @@ instance HasTabstop Polyline
 instance HasTabstop Polygon
 
 instance HasTabstop Path
+
+instance HasTabstop Segmented
+
+instance HasTabstop Segitem
+
+instance HasTabstop Settingscard
+
+instance HasTabstop Settingsexpander
 
 class HasTabindex c where
   tabindex :: P.Int -> Attr c msg
@@ -2588,6 +2716,8 @@ instance HasTabindex Appbartoggle
 
 instance HasTabindex Appbarsep
 
+instance HasTabindex Appbarelement
+
 instance HasTabindex Groupheader
 
 instance HasTabindex Navslot
@@ -2607,6 +2737,14 @@ instance HasTabindex Polyline
 instance HasTabindex Polygon
 
 instance HasTabindex Path
+
+instance HasTabindex Segmented
+
+instance HasTabindex Segitem
+
+instance HasTabindex Settingscard
+
+instance HasTabindex Settingsexpander
 
 class HasTabnav c where
   tabnav :: TabNav -> Attr c msg
@@ -2768,6 +2906,8 @@ instance HasTabnav Appbartoggle
 
 instance HasTabnav Appbarsep
 
+instance HasTabnav Appbarelement
+
 instance HasTabnav Groupheader
 
 instance HasTabnav Navslot
@@ -2787,6 +2927,14 @@ instance HasTabnav Polyline
 instance HasTabnav Polygon
 
 instance HasTabnav Path
+
+instance HasTabnav Segmented
+
+instance HasTabnav Segitem
+
+instance HasTabnav Settingscard
+
+instance HasTabnav Settingsexpander
 
 class HasP c where
   p :: P.Float -> Attr c msg
@@ -2812,6 +2960,8 @@ instance HasP Splitbody
 
 instance HasP Colitem
 
+instance HasP Appbarelement
+
 class HasPx c where
   px :: P.Float -> Attr c msg
   px v = props [(#{const XTK_PROP_PADDING_LEFT}, VF32 v), (#{const XTK_PROP_PADDING_RIGHT}, VF32 v)]
@@ -2836,6 +2986,8 @@ instance HasPx Splitbody
 
 instance HasPx Colitem
 
+instance HasPx Appbarelement
+
 class HasPy c where
   py :: P.Float -> Attr c msg
   py v = props [(#{const XTK_PROP_PADDING_TOP}, VF32 v), (#{const XTK_PROP_PADDING_BOTTOM}, VF32 v)]
@@ -2859,6 +3011,8 @@ instance HasPy Splitpane
 instance HasPy Splitbody
 
 instance HasPy Colitem
+
+instance HasPy Appbarelement
 
 class HasM c where
   m :: P.Float -> Attr c msg
@@ -3018,6 +3172,8 @@ instance HasM Appbartoggle
 
 instance HasM Appbarsep
 
+instance HasM Appbarelement
+
 instance HasM Groupheader
 
 instance HasM Fonticon
@@ -3033,6 +3189,14 @@ instance HasM Polyline
 instance HasM Polygon
 
 instance HasM Path
+
+instance HasM Segmented
+
+instance HasM Segitem
+
+instance HasM Settingscard
+
+instance HasM Settingsexpander
 
 class HasMx c where
   mx :: P.Float -> Attr c msg
@@ -3192,6 +3356,8 @@ instance HasMx Appbartoggle
 
 instance HasMx Appbarsep
 
+instance HasMx Appbarelement
+
 instance HasMx Groupheader
 
 instance HasMx Fonticon
@@ -3207,6 +3373,14 @@ instance HasMx Polyline
 instance HasMx Polygon
 
 instance HasMx Path
+
+instance HasMx Segmented
+
+instance HasMx Segitem
+
+instance HasMx Settingscard
+
+instance HasMx Settingsexpander
 
 class HasMy c where
   my :: P.Float -> Attr c msg
@@ -3366,6 +3540,8 @@ instance HasMy Appbartoggle
 
 instance HasMy Appbarsep
 
+instance HasMy Appbarelement
+
 instance HasMy Groupheader
 
 instance HasMy Fonticon
@@ -3381,6 +3557,14 @@ instance HasMy Polyline
 instance HasMy Polygon
 
 instance HasMy Path
+
+instance HasMy Segmented
+
+instance HasMy Segitem
+
+instance HasMy Settingscard
+
+instance HasMy Settingsexpander
 
 class HasPadding c where
   padding :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg
@@ -3405,6 +3589,8 @@ instance HasPadding Splitpane
 instance HasPadding Splitbody
 
 instance HasPadding Colitem
+
+instance HasPadding Appbarelement
 
 class HasMargin c where
   margin :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg
@@ -3564,6 +3750,8 @@ instance HasMargin Appbartoggle
 
 instance HasMargin Appbarsep
 
+instance HasMargin Appbarelement
+
 instance HasMargin Groupheader
 
 instance HasMargin Fonticon
@@ -3579,6 +3767,14 @@ instance HasMargin Polyline
 instance HasMargin Polygon
 
 instance HasMargin Path
+
+instance HasMargin Segmented
+
+instance HasMargin Segitem
+
+instance HasMargin Settingscard
+
+instance HasMargin Settingsexpander
 
 class HasA11y c where
   a11y :: [A11y] -> Attr c msg
@@ -3740,6 +3936,8 @@ instance HasA11y Appbartoggle
 
 instance HasA11y Appbarsep
 
+instance HasA11y Appbarelement
+
 instance HasA11y Groupheader
 
 instance HasA11y Fonticon
@@ -3755,6 +3953,14 @@ instance HasA11y Polyline
 instance HasA11y Polygon
 
 instance HasA11y Path
+
+instance HasA11y Segmented
+
+instance HasA11y Segitem
+
+instance HasA11y Settingscard
+
+instance HasA11y Settingsexpander
 
 class HasOnDraghover c where
   onDraghover :: (P.Bool -> msg) -> Attr c msg
@@ -3980,6 +4186,8 @@ instance HasOnKeydown Appbartoggle
 
 instance HasOnKeydown Appbarsep
 
+instance HasOnKeydown Appbarelement
+
 instance HasOnKeydown Groupheader
 
 instance HasOnKeydown Navslot
@@ -3999,6 +4207,14 @@ instance HasOnKeydown Polyline
 instance HasOnKeydown Polygon
 
 instance HasOnKeydown Path
+
+instance HasOnKeydown Segmented
+
+instance HasOnKeydown Segitem
+
+instance HasOnKeydown Settingscard
+
+instance HasOnKeydown Settingsexpander
 
 class HasOnKeyup c where
   onKeyup :: (KeyEvent -> P.Maybe msg) -> Attr c msg
@@ -4160,6 +4376,8 @@ instance HasOnKeyup Appbartoggle
 
 instance HasOnKeyup Appbarsep
 
+instance HasOnKeyup Appbarelement
+
 instance HasOnKeyup Groupheader
 
 instance HasOnKeyup Navslot
@@ -4180,6 +4398,14 @@ instance HasOnKeyup Polygon
 
 instance HasOnKeyup Path
 
+instance HasOnKeyup Segmented
+
+instance HasOnKeyup Segitem
+
+instance HasOnKeyup Settingscard
+
+instance HasOnKeyup Settingsexpander
+
 class HasFontsize c where
   fontsize :: P.Float -> Attr c msg
   fontsize v = prop #{const XTK_PROP_FONT_SIZE} (VF32 v)
@@ -4196,11 +4422,27 @@ instance HasFontweight TextBlock
 
 instance HasFontweight Fonticon
 
+class HasFontstyle c where
+  fontstyle :: FontStyle -> Attr c msg
+  fontstyle v = prop #{const XTK_PROP_FONT_STYLE} (VEnum (toC v))
+
+instance HasFontstyle TextBlock
+
+class HasDecorations c where
+  decorations :: P.Int -> Attr c msg
+  decorations v = prop #{const XTK_PROP_TEXT_DECORATIONS} (VI32 (P.fromIntegral v))
+
+instance HasDecorations TextBlock
+
 class HasTextalign c where
   textalign :: TextAlign -> Attr c msg
   textalign v = prop #{const XTK_PROP_TEXT_ALIGN} (VEnum (toC v))
 
 instance HasTextalign TextBlock
+
+instance HasTextalign Textbox
+
+instance HasTextalign Number
 
 instance HasTextalign Colitem
 
@@ -4229,6 +4471,8 @@ class HasTextwrap c where
   textwrap v = prop #{const XTK_PROP_TEXT_WRAP} (VBool v)
 
 instance HasTextwrap TextBlock
+
+instance HasTextwrap Textbox
 
 class HasSelectable c where
   selectable :: P.Bool -> Attr c msg
@@ -4348,6 +4592,16 @@ instance HasEnabled Appbarbutton
 
 instance HasEnabled Appbartoggle
 
+instance HasEnabled Appbarelement
+
+instance HasEnabled Segmented
+
+instance HasEnabled Segitem
+
+instance HasEnabled Settingscard
+
+instance HasEnabled Settingsexpander
+
 class HasIcon c where
   icon :: T.Text -> Attr c msg
   icon v = prop #{const XTK_PROP_ICON} (VStr v)
@@ -4371,6 +4625,8 @@ instance HasIcon Dropdown
 instance HasIcon Split
 
 instance HasIcon Exphead
+
+instance HasIcon Infobar
 
 instance HasIcon Menuitem
 
@@ -4398,17 +4654,63 @@ instance HasIcon Appbarbutton
 
 instance HasIcon Appbartoggle
 
+instance HasIcon Segitem
+
+instance HasIcon Settingscard
+
+instance HasIcon Settingsexpander
+
 class HasStyle c where
-  style :: ButtonStyle -> Attr c msg
+  type StyleV c
+  style :: StyleV c -> Attr c msg
+
+instance HasStyle Button where
+  type StyleV Button = ButtonStyle
   style v = prop #{const XTK_PROP_BUTTON_STYLE} (VEnum (toC v))
 
-instance HasStyle Button
+instance HasStyle Repeat where
+  type StyleV Repeat = ButtonStyle
+  style v = prop #{const XTK_PROP_BUTTON_STYLE} (VEnum (toC v))
 
-instance HasStyle Repeat
+instance HasStyle Dropdown where
+  type StyleV Dropdown = ButtonStyle
+  style v = prop #{const XTK_PROP_BUTTON_STYLE} (VEnum (toC v))
 
-instance HasStyle Dropdown
+instance HasStyle Split where
+  type StyleV Split = ButtonStyle
+  style v = prop #{const XTK_PROP_BUTTON_STYLE} (VEnum (toC v))
 
-instance HasStyle Split
+instance HasStyle Segmented where
+  type StyleV Segmented = SegmentedStyle
+  style v = prop #{const XTK_PROP_SEGMENTED_STYLE} (VEnum (toC v))
+
+class HasClickmode c where
+  clickmode :: ClickMode -> Attr c msg
+  clickmode v = prop #{const XTK_PROP_CLICK_MODE} (VEnum (toC v))
+
+instance HasClickmode Button
+
+instance HasClickmode Toggle
+
+instance HasClickmode Checkbox
+
+instance HasClickmode Radio
+
+instance HasClickmode Switch
+
+instance HasClickmode Link
+
+instance HasClickmode Repeat
+
+instance HasClickmode Dropdown
+
+instance HasClickmode Split
+
+instance HasClickmode Togglesplit
+
+instance HasClickmode Appbarbutton
+
+instance HasClickmode Appbartoggle
 
 class HasOnInvoke c where
   type OnInvokeV c msg
@@ -4440,6 +4742,10 @@ instance HasOnInvoke Split where
 
 instance HasOnInvoke Combo where
   type OnInvokeV Combo msg = msg
+  onInvoke m = on #{const XTK_EVENT_INVOKE} (HValue m)
+
+instance HasOnInvoke Infobar where
+  type OnInvokeV Infobar msg = msg
   onInvoke m = on #{const XTK_EVENT_INVOKE} (HValue m)
 
 instance HasOnInvoke Dialog where
@@ -4546,6 +4852,14 @@ instance HasOnInvoke Appbarbutton where
   type OnInvokeV Appbarbutton msg = msg
   onInvoke m = on #{const XTK_EVENT_INVOKE} (HValue m)
 
+instance HasOnInvoke Segitem where
+  type OnInvokeV Segitem msg = msg
+  onInvoke m = on #{const XTK_EVENT_INVOKE} (HValue m)
+
+instance HasOnInvoke Settingscard where
+  type OnInvokeV Settingscard msg = msg
+  onInvoke m = on #{const XTK_EVENT_INVOKE} (HValue m)
+
 class HasChecked c where
   checked :: P.Bool -> Attr c msg
   checked v = prop #{const XTK_PROP_CHECKED} (VBool v)
@@ -4558,9 +4872,27 @@ instance HasChecked Radio
 
 instance HasChecked Switch
 
+instance HasChecked Exphead
+
+instance HasChecked Menuitem
+
+instance HasChecked Navitem
+
+instance HasChecked Tabitem
+
+instance HasChecked Listitem
+
 instance HasChecked Togglesplit
 
+instance HasChecked Selectoritem
+
+instance HasChecked Crumb
+
+instance HasChecked Treeitem
+
 instance HasChecked Appbartoggle
+
+instance HasChecked Segitem
 
 class HasOnChange c where
   type OnChangeV c
@@ -4597,6 +4929,10 @@ instance HasOnChange Password where
 instance HasOnChange Number where
   type OnChangeV Number = P.Double
   onChange f = on #{const XTK_EVENT_CHANGE_F64} (HF64 f)
+
+instance HasOnChange Menuitem where
+  type OnChangeV Menuitem = P.Bool
+  onChange f = on #{const XTK_EVENT_CHANGE_BOOL} (HBool f)
 
 instance HasOnChange Suggest where
   type OnChangeV Suggest = T.Text
@@ -4636,6 +4972,30 @@ class HasOnState c where
 
 instance HasOnState Checkbox
 
+class HasGroupname c where
+  groupname :: T.Text -> Attr c msg
+  groupname v = prop #{const XTK_PROP_GROUP_NAME} (VStr v)
+
+instance HasGroupname Radio
+
+instance HasGroupname Exphead
+
+instance HasGroupname Menuitem
+
+instance HasGroupname Navitem
+
+instance HasGroupname Tabitem
+
+instance HasGroupname Listitem
+
+instance HasGroupname Selectoritem
+
+instance HasGroupname Crumb
+
+instance HasGroupname Treeitem
+
+instance HasGroupname Segitem
+
 class HasText c where
   text :: T.Text -> Attr c msg
   text v = prop #{const XTK_PROP_TEXT} (VStr v)
@@ -4663,6 +5023,40 @@ instance HasText Suggest
 instance HasText Rating
 
 instance HasText Avatar
+
+class HasHeader c where
+  header :: T.Text -> Attr c msg
+  header v = prop #{const XTK_PROP_HEADER} (VStr v)
+
+instance HasHeader Switch
+
+instance HasHeader Slider
+
+instance HasHeader Textbox
+
+instance HasHeader Password
+
+instance HasHeader Number
+
+instance HasHeader Combo
+
+instance HasHeader Suggest
+
+instance HasHeader Datepicker
+
+instance HasHeader Timepicker
+
+class HasOncontent c where
+  oncontent :: T.Text -> Attr c msg
+  oncontent v = prop #{const XTK_PROP_ON_CONTENT} (VStr v)
+
+instance HasOncontent Switch
+
+class HasOffcontent c where
+  offcontent :: T.Text -> Attr c msg
+  offcontent v = prop #{const XTK_PROP_OFF_CONTENT} (VStr v)
+
+instance HasOffcontent Switch
 
 class HasMin c where
   type MinV c
@@ -4816,11 +5210,41 @@ class HasRangeend c where
 
 instance HasRangeend Slider
 
+class HasReversed c where
+  reversed :: P.Bool -> Attr c msg
+  reversed v = prop #{const XTK_PROP_DIRECTION_REVERSED} (VBool v)
+
+instance HasReversed Slider
+
+class HasThumbtip c where
+  thumbtip :: P.Bool -> Attr c msg
+  thumbtip v = prop #{const XTK_PROP_THUMB_TOOLTIP} (VBool v)
+
+instance HasThumbtip Slider
+
+class HasVtip c where
+  vtip :: VerticalTipPlacement -> Attr c msg
+  vtip v = prop #{const XTK_PROP_VERTICAL_TIP_PLACEMENT} (VEnum (toC v))
+
+instance HasVtip Slider
+
 class HasOnRange c where
   onRange :: (RangeEvent -> msg) -> Attr c msg
   onRange f = on #{const XTK_EVENT_CHANGE_RANGE} (HRange f)
 
 instance HasOnRange Slider
+
+class HasOnThumbstart c where
+  onThumbstart :: (P.Int -> msg) -> Attr c msg
+  onThumbstart f = on #{const XTK_EVENT_THUMB_DRAG_START} (HI32 f)
+
+instance HasOnThumbstart Slider
+
+class HasOnThumbend c where
+  onThumbend :: (P.Int -> msg) -> Attr c msg
+  onThumbend f = on #{const XTK_EVENT_THUMB_DRAG_END} (HI32 f)
+
+instance HasOnThumbend Slider
 
 class HasMultiline c where
   multiline :: P.Bool -> Attr c msg
@@ -4835,6 +5259,62 @@ class HasReadonly c where
 instance HasReadonly Textbox
 
 instance HasReadonly Rating
+
+class HasDescription c where
+  description :: T.Text -> Attr c msg
+  description v = prop #{const XTK_PROP_DESCRIPTION} (VStr v)
+
+instance HasDescription Textbox
+
+instance HasDescription Password
+
+instance HasDescription Number
+
+instance HasDescription Combo
+
+instance HasDescription Suggest
+
+instance HasDescription Settingscard
+
+instance HasDescription Settingsexpander
+
+class HasMaxlength c where
+  maxlength :: P.Int -> Attr c msg
+  maxlength v = prop #{const XTK_PROP_MAX_LENGTH} (VI32 (P.fromIntegral v))
+
+instance HasMaxlength Textbox
+
+instance HasMaxlength Password
+
+class HasCasing c where
+  casing :: Casing -> Attr c msg
+  casing v = prop #{const XTK_PROP_CHARACTER_CASING} (VEnum (toC v))
+
+instance HasCasing Textbox
+
+class HasSelstart c where
+  selstart :: P.Int -> Attr c msg
+  selstart v = prop #{const XTK_PROP_SELECTION_START} (VI32 (P.fromIntegral v))
+
+instance HasSelstart Textbox
+
+class HasSellength c where
+  sellength :: P.Int -> Attr c msg
+  sellength v = prop #{const XTK_PROP_SELECTION_LENGTH} (VI32 (P.fromIntegral v))
+
+instance HasSellength Textbox
+
+class HasOnSelection c where
+  onSelection :: (RangeEvent -> msg) -> Attr c msg
+  onSelection f = on #{const XTK_EVENT_SELECTION_CHANGED} (HRange f)
+
+instance HasOnSelection Textbox
+
+class HasOnPaste c where
+  onPaste :: (T.Text -> msg) -> Attr c msg
+  onPaste f = on #{const XTK_EVENT_PASTE} (HStr f)
+
+instance HasOnPaste Textbox
 
 class HasX c where
   x :: P.Float -> Attr c msg
@@ -4874,6 +5354,42 @@ instance HasY Itemsview
 
 instance HasY Tree
 
+class HasHbar c where
+  hbar :: ScrollBarVis -> Attr c msg
+  hbar v = prop #{const XTK_PROP_H_SCROLLBAR_VIS} (VEnum (toC v))
+
+instance HasHbar Scroll
+
+class HasVbar c where
+  vbar :: ScrollBarVis -> Attr c msg
+  vbar v = prop #{const XTK_PROP_V_SCROLLBAR_VIS} (VEnum (toC v))
+
+instance HasVbar Scroll
+
+class HasHmode c where
+  hmode :: ScrollMode -> Attr c msg
+  hmode v = prop #{const XTK_PROP_H_SCROLL_MODE} (VEnum (toC v))
+
+instance HasHmode Scroll
+
+class HasVmode c where
+  vmode :: ScrollMode -> Attr c msg
+  vmode v = prop #{const XTK_PROP_V_SCROLL_MODE} (VEnum (toC v))
+
+instance HasVmode Scroll
+
+class HasHanchor c where
+  hanchor :: P.Float -> Attr c msg
+  hanchor v = prop #{const XTK_PROP_H_ANCHOR_RATIO} (VF32 v)
+
+instance HasHanchor Scroll
+
+class HasVanchor c where
+  vanchor :: P.Float -> Attr c msg
+  vanchor v = prop #{const XTK_PROP_V_ANCHOR_RATIO} (VF32 v)
+
+instance HasVanchor Scroll
+
 class HasOnScroll c where
   onScroll :: (ScrollPos -> msg) -> Attr c msg
   onScroll f = on #{const XTK_EVENT_SCROLL} (HScroll f)
@@ -4893,6 +5409,12 @@ instance HasOnScroll Itemsview
 instance HasOnScroll Tree
 
 instance HasOnScroll Colheader
+
+class HasOnScrollend c where
+  onScrollend :: (ScrollPos -> msg) -> Attr c msg
+  onScrollend f = on #{const XTK_EVENT_SCROLL_COMPLETED} (HScroll f)
+
+instance HasOnScrollend Scroll
 
 class HasSrc c where
   src :: Word64 -> Attr c msg
@@ -4935,10 +5457,48 @@ class HasNb c where
 instance HasNb Image
 
 class HasOnOpened c where
+  type OnOpenedV c
   onOpened :: msg -> Attr c msg
+
+instance HasOnOpened Image where
+  type OnOpenedV Image = ()
   onOpened m = on #{const XTK_EVENT_IMAGE_OPENED} (HValue m)
 
-instance HasOnOpened Image
+instance HasOnOpened Tooltip where
+  type OnOpenedV Tooltip = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Flyout where
+  type OnOpenedV Flyout = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Menufly where
+  type OnOpenedV Menufly = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Infobar where
+  type OnOpenedV Infobar = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Dialog where
+  type OnOpenedV Dialog = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Nav where
+  type OnOpenedV Nav = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Teachtip where
+  type OnOpenedV Teachtip = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Splitview where
+  type OnOpenedV Splitview = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
+
+instance HasOnOpened Commandbar where
+  type OnOpenedV Commandbar = ()
+  onOpened m = on #{const XTK_EVENT_OPENED} (HValue m)
 
 class HasOnFailed c where
   onFailed :: msg -> Attr c msg
@@ -4996,6 +5556,8 @@ instance HasSel Pager
 
 instance HasSel Looping
 
+instance HasSel Segmented
+
 class HasNitem c where
   nitem :: P.Int -> Attr c msg
   nitem v = prop #{const XTK_PROP_ITEM_COUNT} (VI32 (P.fromIntegral v))
@@ -5025,6 +5587,8 @@ instance HasNitem Tree
 instance HasNitem Pager
 
 instance HasNitem Looping
+
+instance HasNitem Segmented
 
 class HasItemh c where
   itemh :: P.Float -> Attr c msg
@@ -5112,6 +5676,10 @@ instance HasMode Commandbar where
   type ModeV Commandbar = AppBarMode
   mode v = prop #{const XTK_PROP_CLOSED_DISPLAY_MODE} (VEnum (toC v))
 
+instance HasMode Segmented where
+  type ModeV Segmented = ListSelMode
+  mode v = prop #{const XTK_PROP_SELECTION_MODE} (VEnum (toC v))
+
 class HasFirst c where
   type FirstV c
   first :: FirstV c -> Attr c msg
@@ -5156,6 +5724,50 @@ instance HasRectsel Gridview
 
 instance HasRectsel Repeater
 
+class HasMulticheck c where
+  multicheck :: P.Bool -> Attr c msg
+  multicheck v = prop #{const XTK_PROP_MULTI_CHECKBOX} (VBool v)
+
+instance HasMulticheck List
+
+instance HasMulticheck Listbox
+
+instance HasMulticheck Gridview
+
+instance HasMulticheck Repeater
+
+instance HasMulticheck Itemsview
+
+class HasFollowfocus c where
+  followfocus :: P.Bool -> Attr c msg
+  followfocus v = prop #{const XTK_PROP_SELECTION_FOLLOWS_FOCUS} (VBool v)
+
+instance HasFollowfocus List
+
+instance HasFollowfocus Nav
+
+instance HasFollowfocus Listbox
+
+instance HasFollowfocus Gridview
+
+instance HasFollowfocus Repeater
+
+instance HasFollowfocus Itemsview
+
+class HasCachelen c where
+  cachelen :: P.Float -> Attr c msg
+  cachelen v = prop #{const XTK_PROP_CACHE_LENGTH} (VF32 v)
+
+instance HasCachelen List
+
+instance HasCachelen Listbox
+
+instance HasCachelen Gridview
+
+instance HasCachelen Repeater
+
+instance HasCachelen Itemsview
+
 class HasContentw c where
   contentw :: P.Float -> Attr c msg
   contentw v = prop #{const XTK_PROP_CONTENT_WIDTH} (VF32 v)
@@ -5183,6 +5795,8 @@ instance HasSelranges Listbox
 instance HasSelranges Gridview
 
 instance HasSelranges Itemsview
+
+instance HasSelranges Segmented
 
 class HasNames c where
   names :: [T.Text] -> Attr c msg
@@ -5262,6 +5876,10 @@ instance HasOnSelect Looping where
   type OnSelectV Looping = P.Int
   onSelect f = on #{const XTK_EVENT_SELECT} (HI32 f)
 
+instance HasOnSelect Segmented where
+  type OnSelectV Segmented = P.Int
+  onSelect f = on #{const XTK_EVENT_SELECT} (HI32 f)
+
 class HasOnSelectranges c where
   onSelectranges :: (RangesEvent -> msg) -> Attr c msg
   onSelectranges f = on #{const XTK_EVENT_SELECT_RANGES} (HRanges f)
@@ -5274,23 +5892,85 @@ instance HasOnSelectranges Gridview
 
 instance HasOnSelectranges Itemsview
 
+instance HasOnSelectranges Segmented
+
 class HasDl c where
   dl :: B.ByteString -> Attr c msg
   dl v = prop #{const XTK_PROP_CANVAS_DL} (VBytes v)
 
 instance HasDl Canvas
 
-class HasHidespin c where
-  hidespin :: P.Bool -> Attr c msg
-  hidespin v = prop #{const XTK_PROP_HIDE_SPIN} (VBool v)
+class HasPasswordchar c where
+  passwordchar :: T.Text -> Attr c msg
+  passwordchar v = prop #{const XTK_PROP_PASSWORD_CHAR} (VStr v)
 
-instance HasHidespin Number
+instance HasPasswordchar Password
+
+class HasReveal c where
+  reveal :: RevealMode -> Attr c msg
+  reveal v = prop #{const XTK_PROP_REVEAL_MODE} (VEnum (toC v))
+
+instance HasReveal Password
+
+class HasSpin c where
+  spin :: SpinPlacement -> Attr c msg
+  spin v = prop #{const XTK_PROP_SPIN_PLACEMENT} (VEnum (toC v))
+
+instance HasSpin Number
+
+class HasLargestep c where
+  largestep :: P.Double -> Attr c msg
+  largestep v = prop #{const XTK_PROP_LARGE_STEP_F64} (VF64 v)
+
+instance HasLargestep Number
+
+class HasValidation c where
+  validation :: NumberValidation -> Attr c msg
+  validation v = prop #{const XTK_PROP_VALIDATION_MODE} (VEnum (toC v))
+
+instance HasValidation Number
+
+class HasWrapenabled c where
+  wrapenabled :: P.Bool -> Attr c msg
+  wrapenabled v = prop #{const XTK_PROP_WRAP_ENABLED} (VBool v)
+
+instance HasWrapenabled Number
+
+class HasExpression c where
+  expression :: P.Bool -> Attr c msg
+  expression v = prop #{const XTK_PROP_ACCEPTS_EXPRESSION} (VBool v)
+
+instance HasExpression Number
+
+class HasPlaceholder c where
+  type PlaceholderV c
+  placeholder :: PlaceholderV c -> Attr c msg
+
+instance HasPlaceholder Number where
+  type PlaceholderV Number = T.Text
+  placeholder v = prop #{const XTK_PROP_PLACEHOLDER} (VStr v)
+
+instance HasPlaceholder Rating where
+  type PlaceholderV Rating = P.Double
+  placeholder v = prop #{const XTK_PROP_PLACEHOLDER_F64} (VF64 v)
 
 class HasUrl c where
   url :: T.Text -> Attr c msg
   url v = prop #{const XTK_PROP_URL} (VStr v)
 
 instance HasUrl Link
+
+class HasDelay c where
+  delay :: P.Int -> Attr c msg
+  delay v = prop #{const XTK_PROP_REPEAT_DELAY} (VI32 (P.fromIntegral v))
+
+instance HasDelay Repeat
+
+class HasInterval c where
+  interval :: P.Int -> Attr c msg
+  interval v = prop #{const XTK_PROP_REPEAT_INTERVAL} (VI32 (P.fromIntegral v))
+
+instance HasInterval Repeat
 
 class HasActive c where
   active :: P.Bool -> Attr c msg
@@ -5314,7 +5994,13 @@ instance HasOpen Flyout
 
 instance HasOpen Menufly
 
+instance HasOpen Combo
+
+instance HasOpen Infobar
+
 instance HasOpen Dialog
+
+instance HasOpen Suggest
 
 instance HasOpen Teachtip
 
@@ -5322,17 +6008,179 @@ instance HasOpen Splitview
 
 instance HasOpen Commandbar
 
+class HasPlacement c where
+  type PlacementV c
+  placement :: PlacementV c -> Attr c msg
+
+instance HasPlacement Tooltip where
+  type PlacementV Tooltip = FlyoutPlacement
+  placement v = prop #{const XTK_PROP_PLACEMENT} (VEnum (toC v))
+
+instance HasPlacement Flyout where
+  type PlacementV Flyout = FlyoutPlacement
+  placement v = prop #{const XTK_PROP_PLACEMENT} (VEnum (toC v))
+
+instance HasPlacement Menufly where
+  type PlacementV Menufly = FlyoutPlacement
+  placement v = prop #{const XTK_PROP_PLACEMENT} (VEnum (toC v))
+
+instance HasPlacement Teachtip where
+  type PlacementV Teachtip = TeachingTipPlacement
+  placement v = prop #{const XTK_PROP_PLACEMENT} (VEnum (toC v))
+
+instance HasPlacement Splitview where
+  type PlacementV Splitview = SplitViewPanePlacement
+  placement v = prop #{const XTK_PROP_PANE_PLACEMENT} (VEnum (toC v))
+
+class HasShowmode c where
+  showmode :: FlyoutShowMode -> Attr c msg
+  showmode v = prop #{const XTK_PROP_SHOW_MODE} (VEnum (toC v))
+
+instance HasShowmode Tooltip
+
+instance HasShowmode Flyout
+
+instance HasShowmode Menufly
+
+class HasOverlaymode c where
+  overlaymode :: LightDismissOverlay -> Attr c msg
+  overlaymode v = prop #{const XTK_PROP_OVERLAY_MODE} (VEnum (toC v))
+
+instance HasOverlaymode Tooltip
+
+instance HasOverlaymode Flyout
+
+instance HasOverlaymode Menufly
+
+instance HasOverlaymode Splitview
+
+class HasOpenanim c where
+  openanim :: P.Bool -> Attr c msg
+  openanim v = prop #{const XTK_PROP_OPEN_CLOSE_ANIM} (VBool v)
+
+instance HasOpenanim Tooltip
+
+instance HasOpenanim Flyout
+
+instance HasOpenanim Menufly
+
+class HasOffsetx c where
+  offsetx :: P.Float -> Attr c msg
+  offsetx v = prop #{const XTK_PROP_OFFSET_X} (VF32 v)
+
+instance HasOffsetx Tooltip
+
+instance HasOffsetx Flyout
+
+instance HasOffsetx Menufly
+
+class HasOffsety c where
+  offsety :: P.Float -> Attr c msg
+  offsety v = prop #{const XTK_PROP_OFFSET_Y} (VF32 v)
+
+instance HasOffsety Tooltip
+
+instance HasOffsety Flyout
+
+instance HasOffsety Menufly
+
+class HasTargetid c where
+  targetid :: T.Text -> Attr c msg
+  targetid v = prop #{const XTK_PROP_TARGET_ID} (VStr v)
+
+instance HasTargetid Tooltip
+
+instance HasTargetid Flyout
+
+instance HasTargetid Menufly
+
+class HasOnClosed c where
+  onClosed :: msg -> Attr c msg
+  onClosed m = on #{const XTK_EVENT_CLOSED} (HValue m)
+
+instance HasOnClosed Tooltip
+
+instance HasOnClosed Flyout
+
+instance HasOnClosed Menufly
+
+instance HasOnClosed Infobar
+
+instance HasOnClosed Nav
+
+instance HasOnClosed Splitview
+
+instance HasOnClosed Commandbar
+
+class HasOnOpening c where
+  onOpening :: msg -> Attr c msg
+  onOpening m = on #{const XTK_EVENT_OPENING} (HValue m)
+
+instance HasOnOpening Flyout
+
+instance HasOnOpening Menufly
+
+instance HasOnOpening Nav
+
+instance HasOnOpening Splitview
+
+instance HasOnOpening Commandbar
+
+class HasOnClosing c where
+  onClosing :: msg -> Attr c msg
+  onClosing m = on #{const XTK_EVENT_CLOSING} (HValue m)
+
+instance HasOnClosing Flyout
+
+instance HasOnClosing Menufly
+
+instance HasOnClosing Infobar
+
+instance HasOnClosing Dialog
+
+instance HasOnClosing Nav
+
+instance HasOnClosing Teachtip
+
+instance HasOnClosing Splitview
+
+instance HasOnClosing Commandbar
+
 class HasEditable c where
   editable :: P.Bool -> Attr c msg
   editable v = prop #{const XTK_PROP_IS_EDITABLE} (VBool v)
 
 instance HasEditable Combo
 
+class HasMaxdropdownh c where
+  maxdropdownh :: P.Float -> Attr c msg
+  maxdropdownh v = prop #{const XTK_PROP_MAX_DROPDOWN_HEIGHT} (VF32 v)
+
+instance HasMaxdropdownh Combo
+
+class HasTextsearch c where
+  textsearch :: P.Bool -> Attr c msg
+  textsearch v = prop #{const XTK_PROP_TEXT_SEARCH} (VBool v)
+
+instance HasTextsearch Combo
+
 class HasOnSubmit c where
   onSubmit :: (T.Text -> msg) -> Attr c msg
   onSubmit f = on #{const XTK_EVENT_SUBMIT_STRING} (HStr f)
 
 instance HasOnSubmit Combo
+
+class HasOnOpen c where
+  onOpen :: (P.Bool -> msg) -> Attr c msg
+  onOpen f = on #{const XTK_EVENT_OPEN} (HBool f)
+
+instance HasOnOpen Combo
+
+instance HasOnOpen Suggest
+
+instance HasOnOpen Splitview
+
+instance HasOnOpen Commandbar
 
 class HasExpanded c where
   expanded :: P.Bool -> Attr c msg
@@ -5356,6 +6204,10 @@ instance HasExpanded Crumb
 
 instance HasExpanded Treeitem
 
+instance HasExpanded Segitem
+
+instance HasExpanded Settingsexpander
+
 class HasContenth c where
   contenth :: P.Float -> Attr c msg
   contenth v = prop #{const XTK_PROP_CONTENT_HEIGHT} (VF32 v)
@@ -5364,6 +6216,18 @@ instance HasContenth Expander
 
 instance HasContenth Dialog
 
+class HasDirection c where
+  type DirectionV c
+  direction :: DirectionV c -> Attr c msg
+
+instance HasDirection Expander where
+  type DirectionV Expander = ExpandDirection
+  direction v = prop #{const XTK_PROP_EXPAND_DIRECTION} (VEnum (toC v))
+
+instance HasDirection Refresh where
+  type DirectionV Refresh = PullDirection
+  direction v = prop #{const XTK_PROP_PULL_DIRECTION} (VEnum (toC v))
+
 class HasOnToggle c where
   onToggle :: (P.Bool -> msg) -> Attr c msg
   onToggle f = on #{const XTK_EVENT_TOGGLE} (HBool f)
@@ -5371,6 +6235,24 @@ class HasOnToggle c where
 instance HasOnToggle Expander
 
 instance HasOnToggle Titlebar
+
+instance HasOnToggle Settingsexpander
+
+class HasOnExpanding c where
+  onExpanding :: msg -> Attr c msg
+  onExpanding m = on #{const XTK_EVENT_EXPANDING} (HValue m)
+
+instance HasOnExpanding Expander
+
+instance HasOnExpanding Settingsexpander
+
+class HasOnCollapsed c where
+  onCollapsed :: msg -> Attr c msg
+  onCollapsed m = on #{const XTK_EVENT_COLLAPSED} (HValue m)
+
+instance HasOnCollapsed Expander
+
+instance HasOnCollapsed Settingsexpander
 
 class HasSelected c where
   selected :: P.Bool -> Attr c msg
@@ -5392,6 +6274,56 @@ instance HasSelected Crumb
 
 instance HasSelected Treeitem
 
+instance HasSelected Segitem
+
+class HasMenukind c where
+  menukind :: MenuItemKind -> Attr c msg
+  menukind v = prop #{const XTK_PROP_MENU_ITEM_KIND} (VEnum (toC v))
+
+instance HasMenukind Exphead
+
+instance HasMenukind Menuitem
+
+instance HasMenukind Navitem
+
+instance HasMenukind Tabitem
+
+instance HasMenukind Listitem
+
+instance HasMenukind Selectoritem
+
+instance HasMenukind Crumb
+
+instance HasMenukind Treeitem
+
+instance HasMenukind Segitem
+
+class HasAccel c where
+  accel :: T.Text -> Attr c msg
+  accel v = prop #{const XTK_PROP_ACCELERATOR_TEXT} (VStr v)
+
+instance HasAccel Exphead
+
+instance HasAccel Menuitem
+
+instance HasAccel Navitem
+
+instance HasAccel Tabitem
+
+instance HasAccel Listitem
+
+instance HasAccel Selectoritem
+
+instance HasAccel Crumb
+
+instance HasAccel Treeitem
+
+instance HasAccel Appbarbutton
+
+instance HasAccel Appbartoggle
+
+instance HasAccel Segitem
+
 class HasMessage c where
   message :: T.Text -> Attr c msg
   message v = prop #{const XTK_PROP_MESSAGE} (VStr v)
@@ -5409,6 +6341,22 @@ class HasClosable c where
   closable v = prop #{const XTK_PROP_CLOSABLE} (VBool v)
 
 instance HasClosable Infobar
+
+instance HasClosable Dialog
+
+class HasIconvisible c where
+  iconvisible :: P.Bool -> Attr c msg
+  iconvisible v = prop #{const XTK_PROP_ICON_VISIBLE} (VBool v)
+
+instance HasIconvisible Infobar
+
+class HasAction c where
+  action :: T.Text -> Attr c msg
+  action v = prop #{const XTK_PROP_ACTION_TEXT} (VStr v)
+
+instance HasAction Infobar
+
+instance HasAction Teachtip
 
 class HasOnClose c where
   onClose :: (P.Int -> msg) -> Attr c msg
@@ -5448,6 +6396,10 @@ instance HasSecondary Appbarsep where
   type SecondaryV Appbarsep = P.Bool
   secondary v = prop #{const XTK_PROP_SECONDARY} (VBool v)
 
+instance HasSecondary Appbarelement where
+  type SecondaryV Appbarelement = P.Bool
+  secondary v = prop #{const XTK_PROP_SECONDARY} (VBool v)
+
 class HasClose c where
   close :: T.Text -> Attr c msg
   close v = prop #{const XTK_PROP_CLOSE_TEXT} (VStr v)
@@ -5461,6 +6413,30 @@ class HasDefault_button c where
   default_button v = prop #{const XTK_PROP_DIALOG_DEFAULT_BUTTON} (VEnum (toC v))
 
 instance HasDefault_button Dialog
+
+class HasPrimary_enabled c where
+  primary_enabled :: P.Bool -> Attr c msg
+  primary_enabled v = prop #{const XTK_PROP_PRIMARY_ENABLED} (VBool v)
+
+instance HasPrimary_enabled Dialog
+
+class HasSecondary_enabled c where
+  secondary_enabled :: P.Bool -> Attr c msg
+  secondary_enabled v = prop #{const XTK_PROP_SECONDARY_ENABLED} (VBool v)
+
+instance HasSecondary_enabled Dialog
+
+class HasFull_size c where
+  full_size :: P.Bool -> Attr c msg
+  full_size v = prop #{const XTK_PROP_FULL_SIZE} (VBool v)
+
+instance HasFull_size Dialog
+
+class HasDefer_close c where
+  defer_close :: P.Bool -> Attr c msg
+  defer_close v = prop #{const XTK_PROP_DEFER_CLOSE} (VBool v)
+
+instance HasDefer_close Dialog
 
 class HasDisplay c where
   type DisplayV c
@@ -5476,6 +6452,10 @@ instance HasDisplay Pager where
 
 instance HasDisplay Splitview where
   type DisplayV Splitview = SplitViewDisplayMode
+  display v = prop #{const XTK_PROP_DISPLAY_MODE} (VEnum (toC v))
+
+instance HasDisplay Calendar where
+  type DisplayV Calendar = CalendarDisplayMode
   display v = prop #{const XTK_PROP_DISPLAY_MODE} (VEnum (toC v))
 
 class HasSettings_visible c where
@@ -5508,6 +6488,42 @@ class HasBack_enabled c where
 
 instance HasBack_enabled Nav
 
+class HasShowtoggle c where
+  showtoggle :: P.Bool -> Attr c msg
+  showtoggle v = prop #{const XTK_PROP_SHOW_PANE_TOGGLE} (VBool v)
+
+instance HasShowtoggle Nav
+
+instance HasShowtoggle Titlebar
+
+class HasOpenlen c where
+  openlen :: P.Float -> Attr c msg
+  openlen v = prop #{const XTK_PROP_OPEN_PANE_LENGTH} (VF32 v)
+
+instance HasOpenlen Nav
+
+instance HasOpenlen Splitview
+
+class HasCompactlen c where
+  compactlen :: P.Float -> Attr c msg
+  compactlen v = prop #{const XTK_PROP_COMPACT_PANE_LENGTH} (VF32 v)
+
+instance HasCompactlen Nav
+
+instance HasCompactlen Splitview
+
+class HasCompactthresh c where
+  compactthresh :: P.Float -> Attr c msg
+  compactthresh v = prop #{const XTK_PROP_COMPACT_THRESHOLD} (VF32 v)
+
+instance HasCompactthresh Nav
+
+class HasExpandedthresh c where
+  expandedthresh :: P.Float -> Attr c msg
+  expandedthresh v = prop #{const XTK_PROP_EXPANDED_THRESHOLD} (VF32 v)
+
+instance HasExpandedthresh Nav
+
 class HasWindowTitlebar c where
   windowTitlebar :: NavTitleBar -> Attr c msg
   windowTitlebar v = navTitlebar (P.fromEnum v)
@@ -5526,11 +6542,45 @@ class HasOnBackrequested c where
 
 instance HasOnBackrequested Nav
 
+class HasOnExpand c where
+  onExpand :: (IndexBoolEvent -> msg) -> Attr c msg
+  onExpand f = on #{const XTK_EVENT_TREE_EXPAND} (HIndexBool f)
+
+instance HasOnExpand Nav
+
+instance HasOnExpand Tree
+
+class HasOnDisplaychanged c where
+  onDisplaychanged :: (P.Int -> msg) -> Attr c msg
+  onDisplaychanged f = on #{const XTK_EVENT_DISPLAY_CHANGED} (HI32 f)
+
+instance HasOnDisplaychanged Nav
+
+instance HasOnDisplaychanged Calendar
+
 class HasAddvisible c where
   addvisible :: P.Bool -> Attr c msg
   addvisible v = prop #{const XTK_PROP_ADD_VISIBLE} (VBool v)
 
 instance HasAddvisible Tabs
+
+class HasWidthmode c where
+  widthmode :: TabWidthMode -> Attr c msg
+  widthmode v = prop #{const XTK_PROP_TAB_WIDTH_MODE} (VEnum (toC v))
+
+instance HasWidthmode Tabs
+
+class HasCloseoverlay c where
+  closeoverlay :: TabCloseOverlay -> Attr c msg
+  closeoverlay v = prop #{const XTK_PROP_CLOSE_OVERLAY_MODE} (VEnum (toC v))
+
+instance HasCloseoverlay Tabs
+
+class HasReorder c where
+  reorder :: P.Bool -> Attr c msg
+  reorder v = prop #{const XTK_PROP_CAN_REORDER} (VBool v)
+
+instance HasReorder Tabs
 
 class HasOnMove c where
   onMove :: (MoveEvent -> msg) -> Attr c msg
@@ -5556,17 +6606,35 @@ class HasNav c where
 
 instance HasNav Pips
 
+class HasPrevvis c where
+  prevvis :: PipsNavVis -> Attr c msg
+  prevvis v = prop #{const XTK_PROP_PREV_VISIBILITY} (VEnum (toC v))
+
+instance HasPrevvis Pips
+
+class HasNextvis c where
+  nextvis :: PipsNavVis -> Attr c msg
+  nextvis v = prop #{const XTK_PROP_NEXT_VISIBILITY} (VEnum (toC v))
+
+instance HasNextvis Pips
+
+class HasMaxlist c where
+  maxlist :: P.Float -> Attr c msg
+  maxlist v = prop #{const XTK_PROP_MAX_SUGGESTION_HEIGHT} (VF32 v)
+
+instance HasMaxlist Suggest
+
+class HasUpdatetext c where
+  updatetext :: P.Bool -> Attr c msg
+  updatetext v = prop #{const XTK_PROP_UPDATE_TEXT_ON_SELECT} (VBool v)
+
+instance HasUpdatetext Suggest
+
 class HasOnQuery c where
   onQuery :: (QueryEvent -> msg) -> Attr c msg
   onQuery f = on #{const XTK_EVENT_QUERY} (HQuery f)
 
 instance HasOnQuery Suggest
-
-class HasPlaceholder c where
-  placeholder :: P.Double -> Attr c msg
-  placeholder v = prop #{const XTK_PROP_PLACEHOLDER_F64} (VF64 v)
-
-instance HasPlaceholder Rating
 
 class HasInitial c where
   initial :: P.Int -> Attr c msg
@@ -5579,6 +6647,78 @@ class HasClear c where
   clear v = prop #{const XTK_PROP_CLEAR_ENABLED} (VBool v)
 
 instance HasClear Rating
+
+class HasGlyph c where
+  glyph :: T.Text -> Attr c msg
+  glyph v = prop #{const XTK_PROP_RATING_GLYPH} (VStr v)
+
+instance HasGlyph Rating
+
+class HasUnsetglyph c where
+  unsetglyph :: T.Text -> Attr c msg
+  unsetglyph v = prop #{const XTK_PROP_RATING_UNSET_GLYPH} (VStr v)
+
+instance HasUnsetglyph Rating
+
+class HasImage c where
+  image :: Word64 -> Attr c msg
+  image v = prop #{const XTK_PROP_RATING_IMAGE} (VRes v)
+
+instance HasImage Rating
+
+class HasUnsetimage c where
+  unsetimage :: Word64 -> Attr c msg
+  unsetimage v = prop #{const XTK_PROP_RATING_UNSET_IMAGE} (VRes v)
+
+instance HasUnsetimage Rating
+
+class HasPlaceholderglyph c where
+  placeholderglyph :: T.Text -> Attr c msg
+  placeholderglyph v = prop #{const XTK_PROP_RATING_PLACEHOLDER_GLYPH} (VStr v)
+
+instance HasPlaceholderglyph Rating
+
+class HasPlaceholderimage c where
+  placeholderimage :: Word64 -> Attr c msg
+  placeholderimage v = prop #{const XTK_PROP_RATING_PLACEHOLDER_IMAGE} (VRes v)
+
+instance HasPlaceholderimage Rating
+
+class HasHoverglyph c where
+  hoverglyph :: T.Text -> Attr c msg
+  hoverglyph v = prop #{const XTK_PROP_RATING_HOVER_GLYPH} (VStr v)
+
+instance HasHoverglyph Rating
+
+class HasHoverimage c where
+  hoverimage :: Word64 -> Attr c msg
+  hoverimage v = prop #{const XTK_PROP_RATING_HOVER_IMAGE} (VRes v)
+
+instance HasHoverimage Rating
+
+class HasHoverplaceholderglyph c where
+  hoverplaceholderglyph :: T.Text -> Attr c msg
+  hoverplaceholderglyph v = prop #{const XTK_PROP_RATING_HOVER_PLACEHOLDER_GLYPH} (VStr v)
+
+instance HasHoverplaceholderglyph Rating
+
+class HasHoverplaceholderimage c where
+  hoverplaceholderimage :: Word64 -> Attr c msg
+  hoverplaceholderimage v = prop #{const XTK_PROP_RATING_HOVER_PLACEHOLDER_IMAGE} (VRes v)
+
+instance HasHoverplaceholderimage Rating
+
+class HasDisabledglyph c where
+  disabledglyph :: T.Text -> Attr c msg
+  disabledglyph v = prop #{const XTK_PROP_RATING_DISABLED_GLYPH} (VStr v)
+
+instance HasDisabledglyph Rating
+
+class HasDisabledimage c where
+  disabledimage :: Word64 -> Attr c msg
+  disabledimage v = prop #{const XTK_PROP_RATING_DISABLED_IMAGE} (VRes v)
+
+instance HasDisabledimage Rating
 
 class HasOnRating c where
   onRating :: (RatingEvent -> msg) -> Attr c msg
@@ -5600,29 +6740,11 @@ instance HasSubtitle Teachtip
 
 instance HasSubtitle Titlebar
 
-class HasAction c where
-  action :: T.Text -> Attr c msg
-  action v = prop #{const XTK_PROP_ACTION_TEXT} (VStr v)
-
-instance HasAction Teachtip
-
 class HasActionaccent c where
   actionaccent :: P.Bool -> Attr c msg
   actionaccent v = prop #{const XTK_PROP_ACTION_ACCENT} (VBool v)
 
 instance HasActionaccent Teachtip
-
-class HasPlacement c where
-  type PlacementV c
-  placement :: PlacementV c -> Attr c msg
-
-instance HasPlacement Teachtip where
-  type PlacementV Teachtip = TeachingTipPlacement
-  placement v = prop #{const XTK_PROP_PLACEMENT} (VEnum (toC v))
-
-instance HasPlacement Splitview where
-  type PlacementV Splitview = SplitViewPanePlacement
-  placement v = prop #{const XTK_PROP_PANE_PLACEMENT} (VEnum (toC v))
 
 class HasUntargeted c where
   untargeted :: P.Bool -> Attr c msg
@@ -5648,23 +6770,35 @@ class HasPlacementmargin c where
 
 instance HasPlacementmargin Teachtip
 
+class HasConstrain c where
+  constrain :: P.Bool -> Attr c msg
+  constrain v = prop #{const XTK_PROP_CONSTRAIN_TO_ROOT} (VBool v)
+
+instance HasConstrain Teachtip
+
+class HasHeroplacement c where
+  heroplacement :: TeachTipHeroPlacement -> Attr c msg
+  heroplacement v = prop #{const XTK_PROP_HERO_PLACEMENT} (VEnum (toC v))
+
+instance HasHeroplacement Teachtip
+
+class HasExpandedglyph c where
+  expandedglyph :: T.Text -> Attr c msg
+  expandedglyph v = prop #{const XTK_PROP_EXPANDED_GLYPH} (VStr v)
+
+instance HasExpandedglyph Tree
+
+class HasCollapsedglyph c where
+  collapsedglyph :: T.Text -> Attr c msg
+  collapsedglyph v = prop #{const XTK_PROP_COLLAPSED_GLYPH} (VStr v)
+
+instance HasCollapsedglyph Tree
+
 class HasCells c where
   cells :: P.Int -> Attr c msg
   cells v = prop #{const XTK_PROP_COLUMN_COUNT} (VI32 (P.fromIntegral v))
 
 instance HasCells Tree
-
-class HasOnExpand c where
-  onExpand :: (IndexBoolEvent -> msg) -> Attr c msg
-  onExpand f = on #{const XTK_EVENT_TREE_EXPAND} (HIndexBool f)
-
-instance HasOnExpand Tree
-
-class HasDirection c where
-  direction :: PullDirection -> Attr c msg
-  direction v = prop #{const XTK_PROP_PULL_DIRECTION} (VEnum (toC v))
-
-instance HasDirection Refresh
 
 class HasVisualizer c where
   visualizer :: P.Float -> Attr c msg
@@ -5762,26 +6896,6 @@ class HasHideends c where
 
 instance HasHideends Pager
 
-class HasOpenlen c where
-  openlen :: P.Float -> Attr c msg
-  openlen v = prop #{const XTK_PROP_OPEN_PANE_LENGTH} (VF32 v)
-
-instance HasOpenlen Splitview
-
-class HasCompactlen c where
-  compactlen :: P.Float -> Attr c msg
-  compactlen v = prop #{const XTK_PROP_COMPACT_PANE_LENGTH} (VF32 v)
-
-instance HasCompactlen Splitview
-
-class HasOnOpen c where
-  onOpen :: (P.Bool -> msg) -> Attr c msg
-  onOpen f = on #{const XTK_EVENT_OPEN} (HBool f)
-
-instance HasOnOpen Splitview
-
-instance HasOnOpen Commandbar
-
 class HasIconimage c where
   iconimage :: Word64 -> Attr c msg
   iconimage v = prop #{const XTK_PROP_IMAGE_SOURCE} (VRes v)
@@ -5800,12 +6914,6 @@ class HasBackdisabled c where
 
 instance HasBackdisabled Titlebar
 
-class HasShowtoggle c where
-  showtoggle :: P.Bool -> Attr c msg
-  showtoggle v = prop #{const XTK_PROP_SHOW_PANE_TOGGLE} (VBool v)
-
-instance HasShowtoggle Titlebar
-
 class HasIntegrate c where
   integrate :: P.Bool -> Attr c msg
   integrate v = prop #{const XTK_PROP_INTEGRATE_WINDOW} (VBool v)
@@ -5823,14 +6931,6 @@ class HasIndicator c where
   indicator v = prop #{const XTK_PROP_INDICATOR_MODE} (VEnum (toC v))
 
 instance HasIndicator Scrollbar
-
-class HasHeader c where
-  header :: T.Text -> Attr c msg
-  header v = prop #{const XTK_PROP_HEADER} (VStr v)
-
-instance HasHeader Datepicker
-
-instance HasHeader Timepicker
 
 class HasDate c where
   date :: P.Int -> Attr c msg
@@ -5851,6 +6951,48 @@ class HasMaxyear c where
   maxyear v = prop #{const XTK_PROP_MAX_YEAR} (VI32 (P.fromIntegral v))
 
 instance HasMaxyear Datepicker
+
+class HasDayvisible c where
+  dayvisible :: P.Bool -> Attr c msg
+  dayvisible v = prop #{const XTK_PROP_DAY_VISIBLE} (VBool v)
+
+instance HasDayvisible Datepicker
+
+class HasMonthvisible c where
+  monthvisible :: P.Bool -> Attr c msg
+  monthvisible v = prop #{const XTK_PROP_MONTH_VISIBLE} (VBool v)
+
+instance HasMonthvisible Datepicker
+
+class HasYearvisible c where
+  yearvisible :: P.Bool -> Attr c msg
+  yearvisible v = prop #{const XTK_PROP_YEAR_VISIBLE} (VBool v)
+
+instance HasYearvisible Datepicker
+
+class HasDayformat c where
+  dayformat :: T.Text -> Attr c msg
+  dayformat v = prop #{const XTK_PROP_DAY_FORMAT} (VStr v)
+
+instance HasDayformat Datepicker
+
+class HasMonthformat c where
+  monthformat :: T.Text -> Attr c msg
+  monthformat v = prop #{const XTK_PROP_MONTH_FORMAT} (VStr v)
+
+instance HasMonthformat Datepicker
+
+class HasYearformat c where
+  yearformat :: T.Text -> Attr c msg
+  yearformat v = prop #{const XTK_PROP_YEAR_FORMAT} (VStr v)
+
+instance HasYearformat Datepicker
+
+class HasCalendarid c where
+  calendarid :: T.Text -> Attr c msg
+  calendarid v = prop #{const XTK_PROP_CALENDAR_ID} (VStr v)
+
+instance HasCalendarid Datepicker
 
 class HasOnValue c where
   onValue :: (P.Int -> msg) -> Attr c msg
@@ -5892,17 +7034,83 @@ class HasFirstday c where
 
 instance HasFirstday Calendar
 
+class HasWeeks c where
+  weeks :: P.Int -> Attr c msg
+  weeks v = prop #{const XTK_PROP_WEEKS_IN_VIEW} (VI32 (P.fromIntegral v))
+
+instance HasWeeks Calendar
+
+class HasOutofscope c where
+  outofscope :: P.Bool -> Attr c msg
+  outofscope v = prop #{const XTK_PROP_OUT_OF_SCOPE_ENABLED} (VBool v)
+
+instance HasOutofscope Calendar
+
+class HasTodayhighlighted c where
+  todayhighlighted :: P.Bool -> Attr c msg
+  todayhighlighted v = prop #{const XTK_PROP_TODAY_HIGHLIGHTED} (VBool v)
+
+instance HasTodayhighlighted Calendar
+
+class HasGrouplabel c where
+  grouplabel :: P.Bool -> Attr c msg
+  grouplabel v = prop #{const XTK_PROP_GROUP_LABEL_VISIBLE} (VBool v)
+
+instance HasGrouplabel Calendar
+
+class HasDayofweekformat c where
+  dayofweekformat :: T.Text -> Attr c msg
+  dayofweekformat v = prop #{const XTK_PROP_DAY_OF_WEEK_FORMAT} (VStr v)
+
+instance HasDayofweekformat Calendar
+
+class HasSelecteddates c where
+  selecteddates :: [P.Int] -> Attr c msg
+  selecteddates v = prop #{const XTK_PROP_SELECTED_DATES} (VBytes (encodeDates v))
+
+instance HasSelecteddates Calendar
+
+class HasBlackoutdates c where
+  blackoutdates :: [P.Int] -> Attr c msg
+  blackoutdates v = prop #{const XTK_PROP_BLACKOUT_DATES} (VBytes (encodeDates v))
+
+instance HasBlackoutdates Calendar
+
+class HasDensities c where
+  densities :: [(P.Int, [Word32])] -> Attr c msg
+  densities v = prop #{const XTK_PROP_DENSITY_BARS} (VBytes (encodeDensities v))
+
+instance HasDensities Calendar
+
 class HasOnDate c where
   onDate :: (IndexBoolEvent -> msg) -> Attr c msg
   onDate f = on #{const XTK_EVENT_DATE_SELECT} (HIndexBool f)
 
 instance HasOnDate Calendar
 
+class HasOnVisiblerange c where
+  onVisiblerange :: (DateRange -> msg) -> Attr c msg
+  onVisiblerange f = on #{const XTK_EVENT_REALIZE} (HDates f)
+
+instance HasOnVisiblerange Calendar
+
 class HasColor c where
   color :: Word32 -> Attr c msg
   color v = prop #{const XTK_PROP_COLOR} (VColor v)
 
 instance HasColor Colorpicker
+
+class HasPrevcolor c where
+  prevcolor :: Word32 -> Attr c msg
+  prevcolor v = prop #{const XTK_PROP_PREV_COLOR} (VColor v)
+
+instance HasPrevcolor Colorpicker
+
+class HasHasprevcolor c where
+  hasprevcolor :: P.Bool -> Attr c msg
+  hasprevcolor v = prop #{const XTK_PROP_HAS_PREV_COLOR} (VBool v)
+
+instance HasHasprevcolor Colorpicker
 
 class HasAlpha c where
   alpha :: P.Bool -> Attr c msg
@@ -5916,11 +7124,95 @@ class HasMorebutton c where
 
 instance HasMorebutton Colorpicker
 
+class HasSpectrumvis c where
+  spectrumvis :: P.Bool -> Attr c msg
+  spectrumvis v = prop #{const XTK_PROP_SPECTRUM_VISIBLE} (VBool v)
+
+instance HasSpectrumvis Colorpicker
+
+class HasPreviewvis c where
+  previewvis :: P.Bool -> Attr c msg
+  previewvis v = prop #{const XTK_PROP_COLOR_PREVIEW_VISIBLE} (VBool v)
+
+instance HasPreviewvis Colorpicker
+
+class HasSlidervis c where
+  slidervis :: P.Bool -> Attr c msg
+  slidervis v = prop #{const XTK_PROP_COLOR_SLIDER_VISIBLE} (VBool v)
+
+instance HasSlidervis Colorpicker
+
+class HasAlphaslidervis c where
+  alphaslidervis :: P.Bool -> Attr c msg
+  alphaslidervis v = prop #{const XTK_PROP_ALPHA_SLIDER_VISIBLE} (VBool v)
+
+instance HasAlphaslidervis Colorpicker
+
+class HasChannelinputvis c where
+  channelinputvis :: P.Bool -> Attr c msg
+  channelinputvis v = prop #{const XTK_PROP_CHANNEL_INPUT_VISIBLE} (VBool v)
+
+instance HasChannelinputvis Colorpicker
+
+class HasAlphainputvis c where
+  alphainputvis :: P.Bool -> Attr c msg
+  alphainputvis v = prop #{const XTK_PROP_ALPHA_INPUT_VISIBLE} (VBool v)
+
+instance HasAlphainputvis Colorpicker
+
+class HasHexinputvis c where
+  hexinputvis :: P.Bool -> Attr c msg
+  hexinputvis v = prop #{const XTK_PROP_HEX_INPUT_VISIBLE} (VBool v)
+
+instance HasHexinputvis Colorpicker
+
 class HasSpectrum c where
   spectrum :: Spectrum -> Attr c msg
   spectrum v = prop #{const XTK_PROP_SPECTRUM} (VEnum (toC v))
 
 instance HasSpectrum Colorpicker
+
+class HasSpectrumshape c where
+  spectrumshape :: SpectrumShape -> Attr c msg
+  spectrumshape v = prop #{const XTK_PROP_SPECTRUM_SHAPE} (VEnum (toC v))
+
+instance HasSpectrumshape Colorpicker
+
+class HasMinhue c where
+  minhue :: P.Int -> Attr c msg
+  minhue v = prop #{const XTK_PROP_MIN_HUE} (VI32 (P.fromIntegral v))
+
+instance HasMinhue Colorpicker
+
+class HasMaxhue c where
+  maxhue :: P.Int -> Attr c msg
+  maxhue v = prop #{const XTK_PROP_MAX_HUE} (VI32 (P.fromIntegral v))
+
+instance HasMaxhue Colorpicker
+
+class HasMinsat c where
+  minsat :: P.Int -> Attr c msg
+  minsat v = prop #{const XTK_PROP_MIN_SATURATION} (VI32 (P.fromIntegral v))
+
+instance HasMinsat Colorpicker
+
+class HasMaxsat c where
+  maxsat :: P.Int -> Attr c msg
+  maxsat v = prop #{const XTK_PROP_MAX_SATURATION} (VI32 (P.fromIntegral v))
+
+instance HasMaxsat Colorpicker
+
+class HasMinval c where
+  minval :: P.Int -> Attr c msg
+  minval v = prop #{const XTK_PROP_MIN_VALUE} (VI32 (P.fromIntegral v))
+
+instance HasMinval Colorpicker
+
+class HasMaxval c where
+  maxval :: P.Int -> Attr c msg
+  maxval v = prop #{const XTK_PROP_MAX_VALUE} (VI32 (P.fromIntegral v))
+
+instance HasMaxval Colorpicker
 
 class HasMinw c where
   minw :: P.Float -> Attr c msg
@@ -5994,6 +7286,12 @@ class HasFlat c where
 
 instance HasFlat Commandbar
 
+class HasOnOverflowchanging c where
+  onOverflowchanging :: (P.Int -> msg) -> Attr c msg
+  onOverflowchanging f = on #{const XTK_EVENT_OVERFLOW_CHANGING} (HI32 f)
+
+instance HasOnOverflowchanging Commandbar
+
 class HasLabelpos c where
   labelpos :: ElementLabel -> Attr c msg
   labelpos v = prop #{const XTK_PROP_LABEL_POSITION} (VEnum (toC v))
@@ -6001,14 +7299,6 @@ class HasLabelpos c where
 instance HasLabelpos Appbarbutton
 
 instance HasLabelpos Appbartoggle
-
-class HasAccel c where
-  accel :: T.Text -> Attr c msg
-  accel v = prop #{const XTK_PROP_ACCELERATOR_TEXT} (VStr v)
-
-instance HasAccel Appbarbutton
-
-instance HasAccel Appbartoggle
 
 class HasOrder c where
   order :: P.Int -> Attr c msg
@@ -6019,6 +7309,8 @@ instance HasOrder Appbarbutton
 instance HasOrder Appbartoggle
 
 instance HasOrder Appbarsep
+
+instance HasOrder Appbarelement
 
 class HasSlot c where
   slot :: NavSlot -> Attr c msg
@@ -6031,6 +7323,18 @@ class HasTitleslot c where
   titleslot v = prop #{const XTK_PROP_NAV_SLOT} (VEnum (toC v))
 
 instance HasTitleslot Navslot
+
+class HasSettingsslot c where
+  settingsslot :: SettingsSlot -> Attr c msg
+  settingsslot v = prop #{const XTK_PROP_NAV_SLOT} (VEnum (toC v))
+
+instance HasSettingsslot Navslot
+
+class HasTipslot c where
+  tipslot :: TipSlot -> Attr c msg
+  tipslot v = prop #{const XTK_PROP_NAV_SLOT} (VEnum (toC v))
+
+instance HasTipslot Navslot
 
 class HasTransition c where
   transition :: NavTransitionKind -> Attr c msg
@@ -6299,6 +7603,52 @@ class HasPoints c where
 instance HasPoints Polyline
 
 instance HasPoints Polygon
+
+class HasClickable c where
+  clickable :: P.Bool -> Attr c msg
+  clickable v = prop #{const XTK_PROP_CLICK_ENABLED} (VBool v)
+
+instance HasClickable Settingscard
+
+class HasActionicon c where
+  actionicon :: T.Text -> Attr c msg
+  actionicon v = prop #{const XTK_PROP_ACTION_ICON} (VStr v)
+
+instance HasActionicon Settingscard
+
+class HasActiontip c where
+  actiontip :: T.Text -> Attr c msg
+  actiontip v = prop #{const XTK_PROP_ACTION_TOOLTIP} (VStr v)
+
+instance HasActiontip Settingscard
+
+class HasActionvisible c where
+  actionvisible :: P.Bool -> Attr c msg
+  actionvisible v = prop #{const XTK_PROP_ACTION_VISIBLE} (VBool v)
+
+instance HasActionvisible Settingscard
+
+class HasAlign c where
+  align :: SettingsAlign -> Attr c msg
+  align v = prop #{const XTK_PROP_CONTENT_ALIGN} (VEnum (toC v))
+
+instance HasAlign Settingscard
+
+class HasWrapwidth c where
+  wrapwidth :: P.Float -> Attr c msg
+  wrapwidth v = prop #{const XTK_PROP_WRAP_THRESHOLD} (VF32 v)
+
+instance HasWrapwidth Settingscard
+
+instance HasWrapwidth Settingsexpander
+
+class HasNoiconwidth c where
+  noiconwidth :: P.Float -> Attr c msg
+  noiconwidth v = prop #{const XTK_PROP_WRAP_NO_ICON_THRESHOLD} (VF32 v)
+
+instance HasNoiconwidth Settingscard
+
+instance HasNoiconwidth Settingsexpander
 
 class HasVirtualItems c where
   virtualItems :: P.Int -> (P.Int -> El msg) -> Attr c msg

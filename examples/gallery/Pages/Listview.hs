@@ -10,7 +10,7 @@ import Common
 import qualified Prelude as P
 import Pages.Def
 import Xent.Prelude
-import Xent.Attr (groups, mode, names, rectsel, virtualItems)
+import Xent.Attr (groups, mode, multicheck, names, rectsel, virtualItems)
 
 data State = State Int Int [SelRange]
 
@@ -103,6 +103,8 @@ view (State s multi rs) =
         list [h 360, sel (-1), virtualItems 10000 noteRow] []
     , example "Grouped with sticky headers: the current group's header stays pinned until the next one pushes it out." $
         list [h 360, sel (-1), groups contactGroups contactHeader, names contactNames, virtualItems 0 contactRow] []
+    , example "Multi-select without check boxes (NoMultiCheckBox)." $
+        list [h 160, itemh 36, mode #multiple, multicheck False, virtualItems 6 listRow] []
     ]
 
 page :: PageDef

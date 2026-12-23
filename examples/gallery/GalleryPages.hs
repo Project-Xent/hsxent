@@ -35,6 +35,7 @@ data Page
   | PageLooping
   | PageCatLayout
   | PageExpander
+  | PageSettingsControls
   | PageSplitView
   | PagePager
   | PageScrollBar
@@ -51,6 +52,7 @@ data Page
   | PageCatNavigation
   | PageBreadcrumb
   | PageNavigationView
+  | PageSegmented
   | PageSelectorBar
   | PageTabview
   | PageCatStatus
@@ -108,8 +110,9 @@ entries =
   , Entry PageDatePicker NavKindChild Nothing (Just "DatePicker") ""
   , Entry PageTimePicker NavKindChild Nothing (Just "TimePicker") ""
   , Entry PageLooping NavKindChild Nothing (Just "LoopingSelector") ""
-  , Entry PageCatLayout NavKindItem (Just "PreviewLink") (Just "Layout & scrolling") "Expander, SplitView, PagerControl, and ScrollBar."
+  , Entry PageCatLayout NavKindItem (Just "PreviewLink") (Just "Layout & scrolling") "Expander, SettingsCard, SplitView, PagerControl, and ScrollBar."
   , Entry PageExpander NavKindChild Nothing (Just "Expander") ""
+  , Entry PageSettingsControls NavKindChild Nothing (Just "SettingsCard & Expander") ""
   , Entry PageSplitView NavKindChild Nothing (Just "SplitView") ""
   , Entry PagePager NavKindChild Nothing (Just "PagerControl") ""
   , Entry PageScrollBar NavKindChild Nothing (Just "ScrollBar") ""
@@ -123,9 +126,10 @@ entries =
   , Entry PageMenus NavKindChild Nothing (Just "Menus & links") ""
   , Entry PageDialog NavKindChild Nothing (Just "ContentDialog") ""
   , Entry PageTeachingTip NavKindChild Nothing (Just "TeachingTip") ""
-  , Entry PageCatNavigation NavKindItem (Just "GlobalNavButton") (Just "Navigation") "BreadcrumbBar, NavigationView, SelectorBar, and TabView."
+  , Entry PageCatNavigation NavKindItem (Just "GlobalNavButton") (Just "Navigation") "BreadcrumbBar, NavigationView, Segmented, SelectorBar, and TabView."
   , Entry PageBreadcrumb NavKindChild Nothing (Just "BreadcrumbBar") ""
   , Entry PageNavigationView NavKindChild Nothing (Just "NavigationView") ""
+  , Entry PageSegmented NavKindChild Nothing (Just "Segmented") ""
   , Entry PageSelectorBar NavKindChild Nothing (Just "SelectorBar") ""
   , Entry PageTabview NavKindChild Nothing (Just "TabView") ""
   , Entry PageCatStatus NavKindItem (Just "Info") (Just "Status & info") "InfoBadge, InfoBar, progress, and tooltips."
@@ -155,4 +159,5 @@ aliases =
   , (PageMenus, "MenuBar")
   , (PageMenus, "MenuFlyout")
   , (PagePullRefresh, "RefreshContainer")
+  , (PageSettingsControls, "SettingsExpander")
   ]

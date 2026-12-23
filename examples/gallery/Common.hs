@@ -80,8 +80,8 @@ category p =
     [gap 20, items #stretch]
     [pageHeader (label p) (blurb p), text "Expand this group in the navigation pane to pick a control." [fontsize 13]]
 
-navItems :: [(NavKind, Maybe Text, Maybe Text)]
-navItems = [(entryKind e, entryIcon e, entryLabel e) | e <- entries]
+navItems :: [NavItem NavKind BadgeMode]
+navItems = [(navItem (entryKind e) "") {navIcon = entryIcon e, navLabel = entryLabel e} | e <- entries]
 
 normalize :: Text -> Text
 normalize = T.map C.toLower . T.filter (\c -> C.isAscii c && C.isAlphaNum c)

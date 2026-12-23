@@ -2,17 +2,27 @@
 {-# LANGUAGE OverloadedLabels #-}
 {-# LANGUAGE OverloadedStrings #-}
 
-module Pages.Textbox (page) where
+module Pages.Textbox (page, leave) where
 
+import Data.Dynamic (Dynamic, fromDynamic, toDyn)
 import qualified Data.Text as T
 import Common
 import Pages.Def
-import Xent.Attr (multiline, readonly)
+import Xent.Attr (multiline, readonly, sellength, selstart)
 import Xent.Prelude
 
-data State = State Text Text Text
+data State = State
+  { nameText :: Text
+  , passwordText :: Text
+  , notesText :: Text
+  , selText :: Text
+  , selStart :: Int
+  , selLength :: Int
+  , pastes :: Int
+  , selPush :: Int
+  }
 
-data Msg = Name Text | Password Text | Notes Text
+data Msg = Name Text | Password Text | Notes Text | SelText Text | Selection Int Int | SelectFive | Paste
 
 readonlyLog :: Text
 readonlyLog =
@@ -27,12 +37,34 @@ readonlyLog =
     ]
 
 update :: Msg -> State -> State
-update (Name t) (State _ p m) = State t p m
-update (Password t) (State n _ m) = State n t m
-update (Notes t) (State n p _) = State n p t
+update (Name t) s = s {nameText = t}
+update (Password t) s = s {passwordText = t}
+update (Notes t) s = s {notesText = t}
+update (SelText t) s = s {selText = t}
+update (Selection from n) s = s {selStart = from, selLength = n}
+update SelectFive s = s {selStart = 0, selLength = 5, selPush = selPush s + 1}
+update Paste s = s {pastes = pastes s + 1}
+
+leave :: Dynamic -> Dynamic
+leave d = maybe d (\s -> toDyn s {selPush = 0}) (fromDynamic d)
+
+selectionBox :: State -> El Msg
+selectionBox s =
+  textbox
+    "Select or paste here"
+    ( [ w 340
+      , text' (selText s)
+      , selstart (selStart s)
+      , sellength (selLength s)
+      , onChange SelText
+      , onSelection (\(RangeEvent from n) -> Selection (truncate from) (truncate n))
+      , onPaste (const Paste)
+      ]
+        ++ [focus (selPush s) | selPush s > 0]
+    )
 
 view :: State -> El Msg
-view (State name' password' notes') =
+view s =
   column
     [gap 20, items #stretch]
     [ pageHeader "TextBox" "A TextBox posts its content on every edit; the model decides what to keep."
@@ -62,11 +94,18 @@ view (State name' password' notes') =
         demo
           [textbox "" [w 380, h 96, text' readonlyLog, multiline True, readonly True]]
           "Scrollable read-only log"
+    , example "Controlled selection and paste notification." $
+        demo
+          [column [gap 8, items #start] [selectionBox s, button "Select first 5" [onInvoke SelectFive]]]
+          ("Selection: " <> shown (selStart s) <> ", " <> shown (selLength s) <> " | Pastes: " <> shown (pastes s))
     ]
   where
+    name' = nameText s
+    password' = passwordText s
+    notes' = notesText s
     chars = T.length password'
     noteChars = T.length notes'
     noteLines = if T.null notes' then 0 else 1 + T.count "\n" notes'
 
 page :: PageDef
-page = PageDef (State "" "" "") update view
+page = PageDef (State "" "" "" "Hello Xent TextBox" 0 0 0 0) update view

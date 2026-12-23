@@ -24,12 +24,23 @@ module Xent.Runtime
   , encodeSelRanges
   , encodeGrad
   , encodeFloats
+  , encodeDates
+  , encodeDensities
   , encodePoints
   , MoveEvent (..)
+  , DateRange (..)
   , ScrollPos (..)
   , Model (..)
   , TreeNode (..)
   , treeNode
+  , TabPage (..)
+  , tabPage
+  , Segment (..)
+  , segment
+  , NavItem (..)
+  , navItem
+  , navItemC
+  , NavBadge (..)
   , A11y
   , atEnd
   , element
@@ -141,20 +152,6 @@ same (VRes a) (VRes b) = a == b
 same (VBytes a) (VBytes b) = a == b
 same _ _ = False
 
-reset :: Word32 -> Word32 -> Value -> Value
-reset _ pid (VF32 _) | pid == propWidth || pid == propHeight = VF32 (0 / 0)
-reset ty pid (VBool _)
-  | pid == propTabStop = VBool (catalogTabstop ty /= 0)
-  | otherwise = VBool (pid == propEnabled)
-reset _ pid (VI32 _) = VI32 (if pid == propTabIndex then 2147483647 else 0)
-reset _ _ (VF32 _) = VF32 0
-reset _ _ (VF64 _) = VF64 0
-reset _ _ (VEnum _) = VEnum 0
-reset _ _ (VColor _) = VColor 0
-reset _ _ (VStr _) = VStr T.empty
-reset _ _ (VRes _) = VRes 0
-reset _ _ (VBytes _) = VBytes B.empty
-
 data QueryEvent = QueryEvent {queryText :: !T.Text, queryIndex :: !Int}
 data RatingEvent = RatingEvent {ratingValue :: !Double, ratingCount :: !Int}
 data IndexBoolEvent = IndexBoolEvent {indexOf :: !Int, indexValue :: !Bool}
@@ -234,6 +231,19 @@ word32LE w = [fromIntegral ((w `shiftR` s) .&. 255) | s <- [0, 8, 16, 24]]
 encodeFloats :: [Float] -> B.ByteString
 encodeFloats = B.pack . concatMap (word32LE . castFloatToWord32)
 
+encodeDates :: [Int] -> B.ByteString
+encodeDates = int32s
+
+densityColors :: Int
+densityColors = 10
+
+encodeDensities :: [(Int, [Word32])] -> B.ByteString
+encodeDensities = B.pack . concatMap one
+  where
+    one (date, colors) =
+      let used = take densityColors colors
+       in concatMap word32LE (fromIntegral date : fromIntegral (length used) : used ++ replicate (densityColors - length used) 0)
+
 encodePoints :: [(Float, Float)] -> B.ByteString
 encodePoints = encodeFloats . concatMap (\(x, y) -> [x, y])
 
@@ -312,6 +322,7 @@ encodeDl cmds = unsafePerformIO $ do
     dlPopClip' = dlPopOpacity
 
 data MoveEvent = MoveEvent {moveFrom :: !Int, moveTo :: !Int}
+data DateRange = DateRange {dateFirst :: !Int, dateLast :: !Int}
 data ScrollPos = ScrollPos {scrollX :: !Float, scrollY :: !Float, scrollMaxX :: !Float, scrollMaxY :: !Float}
 
 atEnd :: ScrollPos -> Bool
@@ -331,6 +342,7 @@ data Handler msg
   | HRanges (RangesEvent -> msg)
   | HMove (MoveEvent -> msg)
   | HScroll (ScrollPos -> msg)
+  | HDates (DateRange -> msg)
   | HKey (Word32 -> Word32 -> Maybe msg)
   deriving (Functor)
 
@@ -339,9 +351,10 @@ data Key = KeyInt !Int | KeyText !T.Text
 
 data Model
   = MStrings [T.Text]
-  | MTabs [(Maybe T.Text, T.Text)]
+  | MTabs [TabPage]
+  | MSegments [Segment]
   | MSelector [(Maybe T.Text, T.Text, Bool)]
-  | MNav [(Word32, Maybe T.Text, Maybe T.Text)] !Int !(Maybe T.Text)
+  | MNav [NavItem Word32 Word32] !Int !(Maybe T.Text)
   | MTree [TreeNode]
   deriving (Eq)
 
@@ -351,12 +364,44 @@ data TreeNode = TreeNode
   , treeExpanded :: Bool
   , treeDisabled :: Bool
   , treeChecked :: Bool
+  , treeUnrealized :: Bool
   , treeChildren :: [TreeNode]
   }
   deriving (Eq)
 
 treeNode :: T.Text -> TreeNode
-treeNode t = TreeNode t Nothing False False False []
+treeNode t = TreeNode t Nothing False False False False []
+
+data TabPage = TabPage {tabText :: T.Text, tabIcon :: Maybe T.Text, tabClosable :: Bool}
+  deriving (Eq)
+
+tabPage :: T.Text -> TabPage
+tabPage t = TabPage t Nothing True
+
+data Segment = Segment {segmentText :: Maybe T.Text, segmentIcon :: Maybe T.Text, segmentTip :: Maybe T.Text, segmentDisabled :: Bool}
+  deriving (Eq)
+
+segment :: T.Text -> Segment
+segment t = Segment (Just t) Nothing Nothing False
+
+data NavBadge mode = NavBadge {badgeMode :: mode, badgeValue :: Int, badgeIcon :: Maybe T.Text}
+  deriving (Eq)
+
+data NavItem kind mode = NavItem
+  { navKind :: kind
+  , navIcon :: Maybe T.Text
+  , navLabel :: Maybe T.Text
+  , navExpanded :: Bool
+  , navUnrealized :: Bool
+  , navBadge :: Maybe (NavBadge mode)
+  }
+  deriving (Eq)
+
+navItem :: kind -> T.Text -> NavItem kind mode
+navItem kind label = NavItem kind Nothing (Just label) False False Nothing
+
+navItemC :: (kind -> Word32) -> (mode -> Word32) -> NavItem kind mode -> NavItem Word32 Word32
+navItemC kindC modeC i = i {navKind = kindC (navKind i), navBadge = fmap (\b -> b {badgeMode = modeC (badgeMode b)}) (navBadge i)}
 
 data Memo = Memo !Int !(Maybe Int)
 
@@ -445,11 +490,11 @@ int32s = B.pack . concatMap word
 model :: Model -> Attr c msg
 model m = Attr (OpModel (const m))
 
-navParts :: Maybe Model -> ([(Word32, Maybe T.Text, Maybe T.Text)], Int, Maybe T.Text)
+navParts :: Maybe Model -> ([NavItem Word32 Word32], Int, Maybe T.Text)
 navParts (Just (MNav xs b t)) = (xs, b, t)
 navParts _ = ([], 0, Nothing)
 
-navItems :: [(Word32, Maybe T.Text, Maybe T.Text)] -> Attr c msg
+navItems :: [NavItem Word32 Word32] -> Attr c msg
 navItems xs = Attr (OpModel (\m -> let (_, b, t) = navParts m in MNav xs b t))
 
 navTitlebar :: Int -> Attr c msg
@@ -551,6 +596,7 @@ data NodeState msg = NodeState
   , nsUser :: IORef Word64
   , nsStale :: IORef Bool
   , nsOwner :: Maybe (NodeState msg)
+  , nsTy :: !Word32
   }
 
 data Sub = Sub {subEvent :: !Word32, subPending :: !Bool, subToken :: !Word32, subId :: !Word64}
@@ -617,6 +663,7 @@ decode (HRange f) ev = f . uncurry RangeEvent <$> evRange ev
 decode (HRanges f) ev = (\(rs, l) -> f (RangesEvent [SelRange (fromIntegral a) (fromIntegral b) | (a, b) <- rs] (fromIntegral l))) <$> evRanges ev
 decode (HMove f) ev = (\(a, b) -> f (MoveEvent (fromIntegral a) (fromIntegral b))) <$> evMove ev
 decode (HScroll f) ev = (\(a, b, c, d) -> f (ScrollPos a b c d)) <$> evScroll ev
+decode (HDates f) ev = (\(a, b, _) -> f (DateRange (fromIntegral a) (fromIntegral b))) <$> evWindow ev
 decode (HKey _) _ = error "unreachable"
 
 text :: Ptr Word8 -> Word32 -> IO T.Text
@@ -633,7 +680,7 @@ trampoline rt arg ev = handle `catch` (\e -> report e >> pure eventContinue)
     handle = do
       st <- deRefStablePtr (castPtrToStablePtr arg)
       eid <- evId ev
-      if eid == eventRealize
+      if eid == eventRealize && nsTy st /= ctrlCalendar
         then do
           evWindow ev >>= writeIORef (nsWindow st) . Just
           markStale st
@@ -697,16 +744,25 @@ applyModel :: Ptr XtkTxn -> Ref -> Model -> IO ()
 applyModel txn (kind, v) m = do
   ok <- case m of
     MStrings xs -> withTexts (map Just xs) (\p -> txnSetItems txn kind v p (count xs))
-    MTabs xs -> withTexts (map fst xs) (\i -> withTexts (map (Just . snd) xs) (\l -> txnSetTabs txn kind v i l (count xs)))
+    MTabs xs ->
+      withTexts (map tabIcon xs) $ \is ->
+        withTexts (map (Just . tabText) xs) $ \ls ->
+          withFlags (map (not . tabClosable) xs) $ \fs -> txnSetTabs txn kind v is ls fs (count xs)
+    MSegments xs ->
+      withTexts (map segmentText xs) $ \ts ->
+        withTexts (map segmentIcon xs) $ \is ->
+          withTexts (map segmentTip xs) $ \tips ->
+            withFlags (map segmentDisabled xs) $ \ds -> txnSetSegItems txn kind v ts is tips ds (count xs)
     MSelector xs ->
       withTexts [Just t | (_, t, _) <- xs] $ \ts ->
         withTexts [i | (i, _, _) <- xs] $ \is ->
-          withArrayLen [fromIntegral (fromEnum d) | (_, _, d) <- xs] $ \_ ds -> txnSetSelItems txn kind v ts is ds (count xs)
+          withFlags [d | (_, _, d) <- xs] $ \ds -> txnSetSelItems txn kind v ts is ds (count xs)
     MNav xs b t ->
-      withArrayLen [k | (k, _, _) <- xs] $ \_ ks ->
-        withTexts [i | (_, i, _) <- xs] $ \is ->
-          withTexts [l | (_, _, l) <- xs] $ \ls ->
-            withText t (txnSetNav txn kind v ks is ls (count xs) (fromIntegral b))
+      withArrayLen (concatMap navFields xs) $ \_ fs ->
+        withTexts (map navIcon xs) $ \is ->
+          withTexts (map navLabel xs) $ \ls ->
+            withTexts [navBadge x >>= badgeIcon | x <- xs] $ \bs ->
+              withText t (txnSetNav txn kind v fs is ls bs (count xs) (fromIntegral b))
     MTree roots ->
       let flat = flattenTree 0 roots
        in withTexts [Just t | (t, _, _, _) <- flat] $ \ts ->
@@ -717,16 +773,26 @@ applyModel txn (kind, v) m = do
   where
     count :: [a] -> CInt
     count = fromIntegral . length
+    withFlags :: [Bool] -> (Ptr Word8 -> IO a) -> IO a
+    withFlags fs k = withArrayLen (map (fromIntegral . fromEnum) fs) (\_ p -> k p)
+    navFields i =
+      [ fromIntegral (navKind i)
+      , fromBits [navExpanded i, navUnrealized i, isJust (navBadge i)]
+      , maybe 0 (fromIntegral . badgeMode) (navBadge i)
+      , maybe 0 (fromIntegral . badgeValue) (navBadge i)
+      ]
+    fromBits bs = sum [2 ^ n | (n, True) <- zip [0 :: Int ..] bs]
 
 flattenTree :: Int -> [TreeNode] -> [(T.Text, Maybe T.Text, Word8, Int)]
 flattenTree depth = concatMap one
   where
     one n = (treeText n, treeIcon n, flags n, depth) : flattenTree (depth + 1) (treeChildren n)
-    flags n = (if treeExpanded n then 1 else 0) .|. (if treeDisabled n then 2 else 0) .|. (if treeChecked n then 4 else 0)
+    flags n = (if treeExpanded n then 1 else 0) .|. (if treeDisabled n then 2 else 0) .|. (if treeChecked n then 4 else 0) .|. (if treeUnrealized n then 8 else 0)
 
 emptyModel :: Model -> Model
 emptyModel (MStrings _) = MStrings []
 emptyModel (MTabs _) = MTabs []
+emptyModel (MSegments _) = MSegments []
 emptyModel (MSelector _) = MSelector []
 emptyModel (MNav {}) = MNav [] 0 Nothing
 emptyModel (MTree _) = MTree []
@@ -735,6 +801,11 @@ setProp :: Ctx msg -> Word64 -> Word32 -> Value -> (Word64, Word64) -> IO ()
 setProp ctx ctrl pid v (src, rev) = do
   ok <- withValue v (\kind iv dv sp sl -> txnSet (cTxn ctx) ctrl pid kind (fromIntegral iv) dv sp sl src rev)
   when (ok == 0) (throwIO (userError ("set property " ++ show pid ++ " failed")))
+
+resetProp :: Ctx msg -> Node msg -> Word32 -> Value -> IO ()
+resetProp ctx node pid old = do
+  ok <- withValue old (\kind _ _ _ _ -> txnReset (cTxn ctx) (nCtrl node) (nTy node) pid kind)
+  when (ok == 0) (throwIO (userError ("reset property " ++ show pid ++ " failed")))
 
 subscribe :: Ctx msg -> Ref -> StablePtr (NodeState msg) -> Word32 -> IO Sub
 subscribe ctx (kind, value) sp event = do
@@ -759,6 +830,7 @@ create ctx memoKey el (pk, pv) (bk, bv) = do
   st <-
     NodeState <$> newIORef (elHandlers e) <*> newIORef Nothing <*> newIORef (0, 0) <*> newIORef 0 <*> newIORef False
       <*> pure (cOwner ctx)
+      <*> pure (elTy e)
   sp <- newStablePtr st
   let me = (refLocal, fromIntegral local)
   mapM_ (applyModel (cTxn ctx) me) (elModel e)
@@ -784,7 +856,7 @@ diffProps ctx node e = do
       Just old | same old v && not (S.member pid force) -> pure ()
       _ -> setProp ctx (nCtrl node) pid v echo
   forM_ (nProps node) $ \(pid, old) ->
-    unless (isJust (lookup pid (elProps e))) (setProp ctx (nCtrl node) pid (reset (nTy node) pid old) (0, 0))
+    unless (isJust (lookup pid (elProps e))) (resetProp ctx node pid old)
 
 diffModel :: Ctx msg -> Node msg -> El msg -> IO ()
 diffModel ctx node e = unless (elModel e == nModel node) $ do

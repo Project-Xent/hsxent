@@ -15,6 +15,7 @@ import Pages.Def (PageDef (..), stepPage, viewPage)
 import qualified Pages.Home as Home
 import qualified Pages.Materials as Materials
 import qualified Pages.Settings as Settings
+import qualified Pages.Textbox as Textbox
 import Xent.Prelude
 import Xent.Attr (appTitle, back_button, display, flow, page_key, settings_visible, slot, transition, windowTitlebar)
 
@@ -37,7 +38,9 @@ data Msg
 go :: Page -> Model -> Model
 go p m
   | p == page m = m
-  | otherwise = m {previous = page m, page = p}
+  | otherwise = m {previous = page m, page = p, states = left}
+  where
+    left = if page m == PageTextbox then M.adjust Textbox.leave PageTextbox (states m) else states m
 
 update :: Msg -> Model -> (Model, IO ())
 update (Pg p d) m = case M.lookup p All.registry of

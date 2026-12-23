@@ -42,7 +42,12 @@ view m =
         ]
     ]
   where
-    pages = [(NavKindItem, Just "Home", Just "Home"), (NavKindItem, Just "List", Just "Library"), (NavKindSeparator, Nothing, Nothing), (NavKindFooter, Just "Help", Just "About")]
+    pages =
+      [ (navItem #item "Home") {navIcon = Just "Home"}
+      , (navItem #item "Library") {navIcon = Just "List"}
+      , navItem #separator ""
+      , (navItem #footer "About") {navIcon = Just "Help"}
+      ]
 
 main :: IO ()
 main = run defaultWindow {title = "hsxent navigation"} (Model 0 0 "" 0) update view
